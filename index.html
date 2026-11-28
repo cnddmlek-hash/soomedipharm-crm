@@ -9149,7 +9149,11 @@
     const lines = (Array.isArray(r && r.summaryLines) ? r.summaryLines : []).map(String).filter(function (s) { return s.trim(); });
     const draftText = String(rawDraft || '');
     const ctxText = [String(NOTICE_DOC.meta.itemName || ''), reasonNote, lines.join(' '), (r && (r.codes || []).join(' ')) || '', draftText].join(' ');
-    const types = noticeCutCauseTypes_(reasonNote + ' ' + lines.join(' ') + ' ' + draftText);
+    // 유형 진단은 «통보서에 적힌 사유»를 우선 보고, 거기서 못 잡으면 사유서 초안까지 넣어 봅니다 (최대 2가지)
+    const noticeText = reasonNote + ' ' + lines.join(' ');
+    let types = noticeCutCauseTypes_(noticeText);
+    if (types.length && types[0].label.indexOf('직접 확인') !== -1) types = noticeCutCauseTypes_(noticeText + ' ' + draftText);
+    types = types.slice(0, 2);
     const guides = noticeCutGuides_(ctxText);
     const st = STATE.settings || {};
     const comp = st['회사명'] || '수메디팜';
