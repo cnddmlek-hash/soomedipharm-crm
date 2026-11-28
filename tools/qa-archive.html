@@ -304,65 +304,98 @@
       checkPrintStyles();
     }
 
-    // ---- 인쇄 색 검사: 실제 인쇄 CSS(@media print)를 화면 규칙으로 바꿔 계산값을 확인
+    // ---- 인쇄 색 검사: 앱의 @media print 규칙을 화면에 그대로 펼쳐 계산값을 확인
     function checkPrintStyles() {
+      var d = frame.contentDocument;
       var printHtml = '';
-      try { printHtml = frame.contentDocument.getElementById('print-area').innerHTML; } catch (e) {}
+      try { printHtml = d.getElementById('print-area').innerHTML; } catch (e) {}
       check('인쇄 영역에 사유서가 준비됨', printHtml.length > 500, String(printHtml.length));
 
-      fetch('../index.html?v=' + encodeURIComponent(qv) + '-css').then(function (r) { return r.text(); }).then(function (html) {
-        var css = '';
-        var re = /<style[^>]*>([\s\S]*?)<\/style>/gi, m;
-        while ((m = re.exec(html))) css += m[1] + '\n';
-        css = css.replace(/@media\s+print/gi, '@media all');   // 인쇄 규칙을 화면에서도 적용해 계산
-        var doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '</style></head>' +
-          '<body><div id="print-area">' + printHtml + '</div></body></html>';
-        var box = document.createElement('iframe');
-        box.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1400px;border:0;';
-        box.srcdoc = doc;
-        box.onload = function () {
-          var bd = box.contentDocument;
-          var bw = box.contentWindow;
-          function cs(sel, prop) {
-            var el = bd.querySelector(sel);
-            if (!el) return 'NOEL';
-            return String(bw.getComputedStyle(el).getPropertyValue(prop) || '').trim();
-          }
-          function both(sel, bg, fg, label) {
-            check(label + ' — 배경 ' + bg, cs(sel, 'background-color') === bg, cs(sel, 'background-color'));
-            check(label + ' — 글씨 ' + fg, cs(sel, 'color') === fg, cs(sel, 'color'));
-          }
-          check('용지 배경 흰색', cs('#print-area', 'background-color') === 'rgb(255, 255, 255)', cs('#print-area', 'background-color'));
-          check('용지 color-scheme: light', cs('#print-area', 'color-scheme') === 'light', cs('#print-area', 'color-scheme'));
-          check('표 머리(th) color-scheme: light', cs('table.appeal-head th', 'color-scheme') === 'light', cs('table.appeal-head th', 'color-scheme'));
-          check('본문 color-scheme: light', cs('.appeal-body', 'color-scheme') === 'light', cs('.appeal-body', 'color-scheme'));
-          both('table.appeal-head th', 'rgb(243, 244, 246)', 'rgb(17, 24, 39)', '사유서 상단표 머리');
-          both('.appeal-box > h2', 'rgb(243, 244, 246)', 'rgb(17, 24, 39)', '사유서 섹션 제목(1·2·3항)');
-          both('#print-area .appeal-title', 'rgba(0, 0, 0, 0)', 'rgb(17, 24, 39)', '사유서 제목');
-          both('.appeal-body', 'rgba(0, 0, 0, 0)', 'rgb(17, 24, 39)', '사유서 본문');
-          both('.p2-box > h2', 'rgb(243, 244, 246)', 'rgb(17, 24, 39)', '2페이지 섹션 제목');
-          both('.p2-note', 'rgb(248, 250, 252)', 'rgb(51, 65, 85)', '2페이지 상·하단 배너');
-          both('.p2-body .ty', 'rgb(255, 251, 235)', 'rgb(120, 53, 15)', '이번 건 유형 박스');
-          check('작은 제목(h1) 도 진한 검정', cs('.p2-title', 'color') === 'rgb(17, 24, 39)', cs('.p2-title', 'color'));
-          check('인쇄 색 보정 print-color-adjust: exact', /exact/.test(cs('#print-area', '-webkit-print-color-adjust') || cs('#print-area', 'print-color-adjust')), cs('#print-area', 'print-color-adjust') + ' / ' + cs('#print-area', '-webkit-print-color-adjust'));
-          check('강제 색(forced-colors) 반전 차단', cs('#print-area', 'forced-color-adjust') === 'none', cs('#print-area', 'forced-color-adjust'));
+      var raw = '';
+      try {
+        raw = w.eval([
+          "(function () {",
+          "  var d = document, css = '', i, j, sh, rules, r;",
+          "  for (i = 0; i < d.styleSheets.length; i++) {",
+          "    sh = d.styleSheets[i];",
+          "    try { rules = sh.cssRules; } catch (e) { continue; }",
+          "    for (j = 0; j < rules.length; j++) {",
+          "      r = rules[j];",
+          "      if (r.type === 4 && String((r.media && r.media.mediaText) || '').indexOf('print') !== -1) {",
+          "        for (var k = 0; k < r.cssRules.length; k++) css += r.cssRules[k].cssText + '\\n';",
+          "      }",
+          "    }",
+          "  }",
+          "  var st = d.createElement('style'); st.id = 'qa-print-css'; st.textContent = css; d.head.appendChild(st);",
+          "  var area = d.getElementById('print-area'); area.style.display = 'block';",
+          "  function cs(sel, prop) { var el = d.querySelector(sel); return el ? getComputedStyle(el).getPropertyValue(prop).trim() : 'NOEL'; }",
+          "  var out = {",
+          "    rules: css.length,",
+          "    pageBg: cs('#print-area', 'background-color'),",
+          "    pageScheme: cs('#print-area', 'color-scheme'),",
+          "    thScheme: cs('table.appeal-head th', 'color-scheme'),",
+          "    bodyScheme: cs('.appeal-body', 'color-scheme'),",
+          "    thBg: cs('table.appeal-head th', 'background-color'), thFg: cs('table.appeal-head th', 'color'),",
+          "    h2Bg: cs('.appeal-box > h2', 'background-color'), h2Fg: cs('.appeal-box > h2', 'color'),",
+          "    h2bBg: cs('.p2-box > h2', 'background-color'), h2bFg: cs('.p2-box > h2', 'color'),",
+          "    titleFg: cs('.appeal-title', 'color'), bodyFg: cs('.appeal-body', 'color'), p2TitleFg: cs('.p2-title', 'color'),",
+          "    noteBg: cs('.p2-note', 'background-color'), noteFg: cs('.p2-note', 'color'),",
+          "    tyBg: cs('.p2-body .ty', 'background-color'), tyFg: cs('.p2-body .ty', 'color'),",
+          "    pcAdjust: cs('#print-area', 'print-color-adjust') || cs('#print-area', '-webkit-print-color-adjust'),",
+          "    forced: cs('#print-area', 'forced-color-adjust'),",
+          "    tableThBg: cs('table.data th', 'background-color')",
+          "  };",
+          "  var dark = d.createElement('style');",
+          "  dark.textContent = '#print-area th{background:#111827;color:#0f172a}#print-area .appeal-box>h2{background:#1e293b;color:#0b1220}#print-area .p2-note{background:#0f172a;color:#94a3b8}';",
+          "  d.head.appendChild(dark);",
+          "  out.afterDarkTh = cs('table.appeal-head th', 'background-color');",
+          "  out.afterDarkH2 = cs('.appeal-box > h2', 'background-color');",
+          "  out.afterDarkNote = cs('.p2-note', 'background-color');",
+          "  if (dark.parentNode) dark.parentNode.removeChild(dark);",
+          "  if (st.parentNode) st.parentNode.removeChild(st);",
+          "  area.style.display = '';",
+          "  return JSON.stringify(out);",
+          "})()"
+        ].join('\n'));
+      } catch (e) {
+        check('인쇄 CSS 계산', false, String(e && e.message || e));
+        finish();
+        return;
+      }
 
-          // 다크 테마 규칙(비-!important)이 나중에 와도 우리 색이 이기는지
-          var dark = bd.createElement('style');
-          dark.textContent = '#print-area th{background:#111827;color:#0f172a}#print-area .appeal-box>h2{background:#1e293b;color:#0b1220}';
-          bd.head.appendChild(dark);
-          check('다크 규칙이 덧붙어도 표 머리 = 연회색', cs('table.appeal-head th', 'background-color') === 'rgb(243, 244, 246)', cs('table.appeal-head th', 'background-color'));
-          check('다크 규칙이 덧붙어도 섹션 제목 = 연회색', cs('.appeal-box > h2', 'background-color') === 'rgb(243, 244, 246)', cs('.appeal-box > h2', 'background-color'));
+      var o = {};
+      try { o = JSON.parse(raw); } catch (e) { o = {}; }
+      check('인쇄 규칙을 읽음', o.rules > 500, String(o.rules) + '자');
+      check('용지 배경 흰색', o.pageBg === 'rgb(255, 255, 255)', o.pageBg);
+      check('용지 color-scheme: light', o.pageScheme === 'light', o.pageScheme);
+      check('표 머리(th) color-scheme: light', o.thScheme === 'light', o.thScheme);
+      check('본문 color-scheme: light', o.bodyScheme === 'light', o.bodyScheme);
+      check('사유서 상단표 머리 = 연회색 #f3f4f6', o.thBg === 'rgb(243, 244, 246)', o.thBg);
+      check('사유서 상단표 머리 = 진한 검정 #111827', o.thFg === 'rgb(17, 24, 39)', o.thFg);
+      check('사유서 섹션 제목(1·2·3항) = 연회색', o.h2Bg === 'rgb(243, 244, 246)', o.h2Bg);
+      check('사유서 섹션 제목 = 진한 검정', o.h2Fg === 'rgb(17, 24, 39)', o.h2Fg);
+      check('2페이지 섹션 제목 = 연회색 + 진한 검정', o.h2bBg === 'rgb(243, 244, 246)' && o.h2bFg === 'rgb(17, 24, 39)', o.h2bBg + ' / ' + o.h2bFg);
+      check('사유서 제목 = 진한 검정', o.titleFg === 'rgb(17, 24, 39)', o.titleFg);
+      check('사유서 본문 = 진한 검정', o.bodyFg === 'rgb(17, 24, 39)', o.bodyFg);
+      check('2페이지 원내 제목 = 진한 검정', o.p2TitleFg === 'rgb(17, 24, 39)', o.p2TitleFg);
+      check('2페이지 상·하단 배너 = #f8fafc', o.noteBg === 'rgb(248, 250, 252)', o.noteBg);
+      check('2페이지 배너 글씨 = #334155', o.noteFg === 'rgb(51, 65, 85)', o.noteFg);
+      check('이번 건 유형 박스 = #fffbeb', o.tyBg === 'rgb(255, 251, 235)', o.tyBg);
+      check('이번 건 유형 박스 글씨 = #78350f', o.tyFg === 'rgb(120, 53, 15)', o.tyFg);
+      check('table.data 머리도 연회색으로 통일', o.tableThBg === 'rgb(243, 244, 246)', o.tableThBg);
+      check('print-color-adjust: exact', /exact/.test(String(o.pcAdjust)), o.pcAdjust);
+      check('forced-color-adjust: none', o.forced === 'none', o.forced);
+      check('다크 규칙이 덧붙어도 표 머리 = 연회색', o.afterDarkTh === 'rgb(243, 244, 246)', o.afterDarkTh);
+      check('다크 규칙이 덧붙어도 섹션 제목 = 연회색', o.afterDarkH2 === 'rgb(243, 244, 246)', o.afterDarkH2);
+      check('다크 규칙이 덧붙어도 배너 = #f8fafc', o.afterDarkNote === 'rgb(248, 250, 252)', o.afterDarkNote);
 
-          // 실제 인쇄(PDF 저장) — 이 브라우저는 인쇄하면 downloads 에 PDF 로 남깁니다
-          try {
-            if (frame.contentWindow.__QA_ORIG_PRINT) frame.contentWindow.print = frame.contentWindow.__QA_ORIG_PRINT;
-            frame.contentWindow.print();
-            check('인쇄(PDF) 호출', true);
-          } catch (e) { check('인쇄(PDF) 호출', false, String(e && e.message || e)); }
-          setTimeout(finish, 1500);
-        };
-      }).catch(function (e) { check('인쇄 CSS 읽기', false, String(e && e.message || e)); finish(); });
+      // 실제 인쇄(PDF 저장) — 이 브라우저는 인쇄하면 downloads 에 PDF 로 남깁니다
+      try {
+        if (frame.contentWindow.__QA_ORIG_PRINT) frame.contentWindow.print = frame.contentWindow.__QA_ORIG_PRINT;
+        frame.contentWindow.print();
+        check('인쇄(PDF) 호출', true);
+      } catch (e) { check('인쇄(PDF) 호출', false, String(e && e.message || e)); }
+      setTimeout(finish, 2500);
     }
 
     function finish() {
