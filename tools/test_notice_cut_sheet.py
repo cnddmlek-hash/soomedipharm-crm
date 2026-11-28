@@ -81,11 +81,17 @@ var CUT = {
 NOTICE_DOC.meta = { clientCode: 'S001', itemName: '케토롤락 트로메타민 주 30mg' };
 NOTICE_DOC.last = CUT;
 DRAFT_VALUE = CUT.appealDraft;
-var html = noticeDocHtml_();
+var full = noticeDocHtml_();
+var P2MARK = '<div class="appeal-p2">';
+var p1 = full.split(P2MARK)[0];
+var p2 = full.split(P2MARK)[1] || '';
+__ok(full.indexOf(P2MARK) !== -1, '2페이지(원내 참고용)가 붙는다');
+__ok(p1.indexOf('appeal-sign') !== -1 && p1.indexOf('담당의사(원장)') !== -1, '1페이지는 서명란으로 끝난다(2페이지는 그 뒤)');
+var html = p1;
 
-__ok(html.indexOf('수메디팜') === -1, 'cut 출력에 수메디팜 없음');
-__ok(html.indexOf('최충의') === -1, 'cut 출력에 담당자명 없음');
-__ok(html.indexOf('010-2227-8668') === -1, 'cut 출력에 담당자연락처 없음');
+__ok(p1.indexOf('수메디팜') === -1, '1페이지에 수메디팜 없음');
+__ok(p1.indexOf('최충의') === -1, '1페이지에 담당자명 없음');
+__ok(p1.indexOf('010-2227-8668') === -1, '1페이지에 담당자연락처 없음');
 __ok(html.indexOf('print-brand-line') === -1, 'cut 출력에 작성자 머리줄(print-brand-line) 없음');
 __ok(html.indexOf('요양급여비용 재심사조정청구 사유서') !== -1, '제목: 요양급여비용 재심사조정청구 사유서');
 __ok(html.indexOf('(이의신청 소견서)') !== -1, '부제: (이의신청 소견서)');
@@ -121,12 +127,47 @@ __ok(html.indexOf('담당의사(원장)') !== -1 && html.indexOf('(서명 또는
 NOTICE_DOC.meta = { clientCode: '', itemName: '' };
 NOTICE_DOC.last = { docKind: '삭감통보서', docKindKey: 'cut', summaryLines: [], codes: [], dates: [], reasonNote: '', appealDraft: '', ocrOk: false };
 DRAFT_VALUE = '';
-var empty = noticeDocHtml_();
+var emptyFull = noticeDocHtml_();
+var empty = emptyFull.split('<div class="appeal-p2">')[0];
 __ok(empty.indexOf('[병원명 기재]') === -1 && empty.indexOf('[품목명 기재]') === -1, '빈 값은 안내문 대신 빈칸');
 __ok(empty.indexOf('[통보서의 심사조정(삭감) 내용을 적어 주세요]') !== -1, '1항 비었을 때 기재 안내');
 __ok(empty.indexOf('[재심사조정청구 사유와 의학적 소견을 적어 주세요]') !== -1, '2항 비었을 때 기재 안내');
 __ok(/요양기관명 : <span class="line">&nbsp;<\/span>/.test(empty), '서명란 요양기관명 빈칸');
-__ok(empty.indexOf('수메디팜') === -1, '빈 결과에서도 CSO 표기 없음');
+__ok(empty.indexOf('수메디팜') === -1, '빈 결과의 1페이지에도 CSO 표기 없음');
+
+// ---------------------------------------------------------------- 2-B) 2페이지(원내 참고용) 내용
+var p2note = '※ 본 2페이지는 원내 처방 셋팅 참고용이며 심평원 제출 서류가 아닙니다 · 제공: 수메디팜';
+__ok(p2.indexOf('[원장님 참고용] 향후 삭감 예방 처방 셋팅 및 재발 방지 가이드') !== -1, '2페이지 제목');
+__ok(p2.indexOf(p2note) !== -1, '2페이지 상단·하단 안내문(제공: 수메디팜)');
+var noteCount = p2.split('원내 처방 셋팅 참고용이며 심평원 제출 서류가 아닙니다').length - 1;
+__eq(noteCount, 2, '안내문이 상단·하단 2번');
+__ok(p2.indexOf('1. 이번 삭감·조정 원인 진단') !== -1, '2페이지 1항(원인 진단)');
+__ok(p2.indexOf('투여 기준(1일 1회) 초과 처방으로 1회분이 삭감 조정되었습니다.') !== -1, '1항에 reasonNote');
+__ok(p2.indexOf('이번 건 유형') !== -1 && p2.indexOf('고시·급여기준 미충족') !== -1, '1항에 유형 진단(기준 유형)');
+__ok(p2.indexOf('병용·중복·용량(횟수) 기준 초과') !== -1, '1항에 유형 진단(용량·횟수 유형)');
+__ok(p2.indexOf('2. 다음 처방부터 삭감 반복 방지 추천 셋팅') !== -1, '2페이지 2항(추천 셋팅)');
+__ok(p2.indexOf('① 상병코드·주상병 매칭 점검') !== -1, '2항 ① 상병코드 점검');
+__ok(p2.indexOf('② 필수 검사결과지(HbA1c·지질검사 등)') !== -1, '2항 ② 검사결과지·주기');
+__ok(p2.indexOf('100/100(전액본인부담)') !== -1 && p2.indexOf('대체 약제·단독요법') !== -1, '2항 ③ 급여 vs 100/100·대체약제');
+__ok(p2.indexOf('3. 반려·기각 시 후속 대응 안내') !== -1, '2페이지 3항');
+__ok(p2.indexOf('보완 재접수') !== -1 && p2.indexOf('90일 이내') !== -1, '3항: 보완 재접수·90일 이내 이의신청');
+
+// 가이드 매칭 — STATE.coverage 와 키워드가 맞으면 ④ 로 출력
+STATE.coverage = { items: [
+  { 구분: '당뇨', 항목: 'HbA1c 기준', 내용: '당뇨 1·2·3제 기준 확인', 근거: '고시 제2026-312호' },
+  { 구분: '용량', 항목: '1일 상한 초과', 내용: '상한 초과 시 100/100 구분청구', 근거: '고시' },
+  { 구분: '기타', 항목: '무관한 항목', 내용: '이번 건과 상관없는 안내', 근거: '내부' }
+] };
+CUT.appealDraft = CUT.appealDraft.replace('[환자 상병/진료내역 기재]', '[환자 상병/진료내역 기재] HbA1c 8.7%');
+NOTICE_DOC.last = CUT;
+DRAFT_VALUE = CUT.appealDraft;
+var withGuides = noticeDocHtml_().split(P2MARK)[1] || '';
+__ok(withGuides.indexOf('④ 원내 급여·삭감 가이드 연계 주의사항') !== -1, '키워드가 맞으면 ④ 가이드가 붙는다');
+__ok(withGuides.indexOf('HbA1c 기준') !== -1 && withGuides.indexOf('당뇨 1·2·3제 기준 확인') !== -1, '④ 에 가이드 항목·내용');
+__ok(withGuides.indexOf('무관한 항목') === -1, '④ 에 상관없는 가이드는 안 붙는다');
+STATE.coverage = null;
+var noGuides = noticeDocHtml_().split(P2MARK)[1] || '';
+__ok(noGuides.indexOf('④ 원내 급여·삭감 가이드') === -1, '매칭되는 가이드가 없으면 ④ 를 비운다');
 
 // ---------------------------------------------------------------- 3) 초안 정제 함수
 var dirty = '[이의신청 / 재심자조정청구 사유서 초안]\n■ 청구기관: 김가정의원\n수메디팜 담당 최충의\n■ 이의신청 사유\n 1. 사유 본문입니다.';
