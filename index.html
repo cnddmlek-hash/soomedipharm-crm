@@ -623,6 +623,30 @@
    /* Print Container (Hidden on Screen) */
    #print-area { display: none; }
 
+   /* ---------------- v1.34 — 인쇄물 다크모드 안전 색 ----------------
+     삼성 인터넷 등 기기의 «자동 어둡게(다크모드)»가 인쇄물까지 반전시켜
+     표 머리·섹션 제목·안내 박스가 검은 배경 + 검은 글씨로 나오는 문제를 막습니다.
+     · 인쇄 영역과 그 안의 모든 요소에 color-scheme: light 를 강제(자동 반전 대상에서 제외)
+     · 배경/글자색을 !important 로 못박고 -webkit-text-fill-color 까지 같이 지정
+     · 종이는 항상 흰색, 글자는 항상 진한 검정 — 색이 진한 머리글은 모두 연회색으로 통일 */
+   #print-area {
+     color-scheme: light !important;
+     background: #ffffff !important;
+     color: #111827 !important;
+   }
+   #print-area, #print-area * {
+     color-scheme: light !important;
+     -webkit-print-color-adjust: exact !important;
+     print-color-adjust: exact !important;
+     forced-color-adjust: none !important;
+     -webkit-text-fill-color: currentColor !important;
+   }
+   #print-area th, #print-area .meta .lbl {
+     background: #f3f4f6 !important;
+     color: #111827 !important;
+     -webkit-text-fill-color: #111827 !important;
+   }
+
    /* ---------------- v1.3: 월별 실적 · 처방전 빠른 입력 ---------------- */
    .perf-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; min-width: 70px; }
    .perf-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
@@ -690,21 +714,69 @@
      margin: 14mm;
    }
    @media print {
+     html, body { color-scheme: light !important; background: #fff !important; color: #000 !important; font-size: 11px; }
      body { background: #fff !important; color: #000 !important; font-size: 11px; }
      .sidebar, .mobile-header, .mobile-nav, .app-shell, .modal-backdrop, .toast, .loader-overlay, .no-print {
        display: none !important;
      }
+     /* v1.34 — 인쇄 영역 전체를 «자동 어둡게» 반전에서 제외 (기기 다크모드에서도 흰 종이 + 검은 글씨) */
      #print-area {
        display: block !important;
        width: 100%;
-       color-scheme: only light;   /* v1.23 — 기기 다크모드(자동 어둡게)가 출력물 색을 바꾸지 않게 */
+       color-scheme: light !important;
+       background: #ffffff !important;
+       color: #111827 !important;
      }
+     #print-area, #print-area * {
+       color-scheme: light !important;
+       -webkit-print-color-adjust: exact !important;
+       print-color-adjust: exact !important;
+       forced-color-adjust: none !important;
+       -webkit-text-fill-color: currentColor !important;
+     }
+     /* 표 머리글은 진한 남색·흰 글씨 대신 연회색 + 진한 검정으로 통일 (흑백·다크모드에서도 선명) */
+     #print-area th,
+     #print-area table.data th,
+     #print-area table.appeal-head th,
+     #print-area .meta .lbl {
+       background: #f3f4f6 !important;
+       color: #111827 !important;
+       -webkit-text-fill-color: #111827 !important;
+       border: 1px solid #111827 !important;
+     }
+     /* 섹션 제목 (_1. 심사조정…_ 등) — 연회색 배경 + 진한 검정 */
+     #print-area .appeal-box > h2,
+     #print-area .p2-box > h2 {
+       background: #f3f4f6 !important;
+       color: #111827 !important;
+       -webkit-text-fill-color: #111827 !important;
+       border-bottom: 1px solid #64748b !important;
+     }
+     /* 안내·유형 박스 — 밝은 크림 배경 + 진한 갈색 글씨 */
+     #print-area .p2-body .ty {
+       background: #fffbeb !important;
+       color: #78350f !important;
+       -webkit-text-fill-color: #78350f !important;
+       border-left: 3px solid #b45309 !important;
+     }
+     #print-area .p2-body .ty b,
+     #print-area .p2-body .ty strong { color: #78350f !important; -webkit-text-fill-color: #78350f !important; }
+     /* 2페이지 상·하단 안내 배너 */
+     #print-area .p2-note {
+       background: #f8fafc !important;
+       color: #334155 !important;
+       -webkit-text-fill-color: #334155 !important;
+       border: 1px dashed #94a3b8 !important;
+     }
+     #print-area h1,
+     #print-area .appeal-title,
+     #print-area .p2-title { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
      #print-area h1 { font-size: 18px; margin: 0 0 10px; color: #1e3a5f; border-bottom: 2px solid #1e3a5f; padding-bottom: 6px; }
      #print-area .meta { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
      #print-area .meta td { border: 1px solid #94a3b8; padding: 5px 8px; font-size: 11px; }
      #print-area .meta .lbl { background: #f1f5f9; font-weight: bold; width: 16%; }
      #print-area table.data { width: 100%; border-collapse: collapse; margin-top: 8px; }
-     #print-area table.data th { background: #1e3a5f !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #1e3a5f; padding: 6px 5px; font-size: 10.5px; }
+     #print-area table.data th { background: #f3f4f6 !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border: 1px solid #111827; padding: 6px 5px; font-size: 10.5px; font-weight: 700; }
      #print-area table.data td { border: 1px solid #cbd5e1; padding: 5px; font-size: 10.5px; }
      /* v1.23 — 합계·총합계 행: 테두리로도 어디까지가 합계인지 보이게 (배경 인쇄가 막힌 기기 대비) */
      #print-area .tot { background: #f1f5f9 !important; color: #0f172a !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-top: 2px solid #334155; }
@@ -722,10 +794,10 @@
      #print-area .appeal-title { font-size: 19px; line-height: 1.35; text-align: center; color: #111 !important; border-bottom: none; padding-bottom: 0; margin: 0 0 3px; letter-spacing: -0.3px; }
      #print-area .appeal-sub { text-align: center; font-size: 11.5px; color: #1e3a5f !important; margin: 0 0 12px; padding-bottom: 7px; border-bottom: 2px solid #1e3a5f; }
      #print-area table.appeal-head { width: 100%; border-collapse: collapse; margin: 0 0 12px; table-layout: fixed; }
-     #print-area table.appeal-head th { width: 14%; background: #f1f5f9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #64748b; padding: 4px 4px; font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.35; }
+     #print-area table.appeal-head th { width: 14%; background: #f3f4f6 !important; color: #111827 !important; -webkit-text-fill-color: #111827 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border: 1px solid #64748b; padding: 4px 4px; font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.35; }
      #print-area table.appeal-head td { width: 36%; border: 1px solid #64748b; padding: 5px 7px; font-size: 10.5px; color: #111 !important; height: 20px; line-height: 1.4; }
      #print-area .appeal-box { border: 1px solid #94a3b8; margin: 0 0 10px; page-break-inside: avoid; }
-     #print-area .appeal-box > h2 { margin: 0; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: #0f172a !important; background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-bottom: 1px solid #94a3b8; }
+     #print-area .appeal-box > h2 { margin: 0; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: #111827 !important; -webkit-text-fill-color: #111827 !important; background: #f3f4f6 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-bottom: 1px solid #64748b; }
      #print-area .appeal-box > .appeal-body { padding: 7px 10px 8px; font-size: 10.5px; line-height: 1.72; color: #111 !important; }
      #print-area .appeal-body .rnote { margin: 0 0 4px; }
      #print-area .appeal-body .bl { margin: 0; }
@@ -740,16 +812,16 @@
      #print-area .appeal-sign .line.wide { min-width: 170px; }
      /* v1.32 — 2페이지(원내 참고용) : 반드시 새 장에서 시작 */
      #print-area .appeal-p2 { page-break-before: always; break-before: page; padding-top: 2px; }
-     #print-area .p2-note { border: 1px dashed #94a3b8; background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #475569 !important; font-size: 9px; line-height: 1.5; padding: 3px 7px; margin: 0 0 9px; }
+     #print-area .p2-note { border: 1px dashed #94a3b8; background: #f8fafc !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; font-size: 9px; line-height: 1.5; padding: 3px 7px; margin: 0 0 9px; }
      #print-area .p2-note.bottom { margin: 11px 0 0; }
      #print-area .p2-title { font-size: 15px; line-height: 1.35; text-align: center; color: #111 !important; border-bottom: none; padding: 0; margin: 0 0 3px; letter-spacing: -0.3px; }
      #print-area .p2-sub { text-align: center; font-size: 9.5px; color: #334155 !important; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #334155; }
      #print-area .p2-box { border: 1px solid #94a3b8; margin: 0 0 8px; page-break-inside: avoid; }
-     #print-area .p2-box > h2 { margin: 0; padding: 3px 8px; font-size: 10.5px; font-weight: 700; color: #0f172a !important; background: #eef2f7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-bottom: 1px solid #94a3b8; }
+     #print-area .p2-box > h2 { margin: 0; padding: 3px 8px; font-size: 10.5px; font-weight: 700; color: #111827 !important; -webkit-text-fill-color: #111827 !important; background: #f3f4f6 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-bottom: 1px solid #64748b; }
      #print-area .p2-box > .p2-body { padding: 6px 10px 7px; font-size: 9.5px; line-height: 1.62; color: #111 !important; }
      #print-area .p2-body .lead { margin: 0 0 3px; }
      #print-area .p2-body .bl { margin: 0; }
-     #print-area .p2-body .ty { margin: 5px 0 0; padding: 3px 6px; background: #fff7ed !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-left: 3px solid #f59e0b; }
+     #print-area .p2-body .ty { margin: 5px 0 0; padding: 3px 6px; background: #fffbeb !important; color: #78350f !important; -webkit-text-fill-color: #78350f !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-left: 3px solid #b45309; }
      #print-area .p2-body .it { margin: 0 0 3px; }
      #print-area .p2-body .it b { color: #1e3a5f !important; }
      #print-area .p2-body ul { margin: 2px 0 0 0; padding-left: 14px; }
