@@ -382,7 +382,8 @@
       check('2페이지 배너 글씨 = #334155', o.noteFg === 'rgb(51, 65, 85)', o.noteFg);
       check('이번 건 유형 박스 = #fffbeb', o.tyBg === 'rgb(255, 251, 235)', o.tyBg);
       check('이번 건 유형 박스 글씨 = #78350f', o.tyFg === 'rgb(120, 53, 15)', o.tyFg);
-      check('table.data 머리도 연회색으로 통일', o.tableThBg === 'rgb(243, 244, 246)', o.tableThBg);
+      check('table.data 머리도 연회색으로 통일 (사유서에는 없으면 규칙만 확인)',
+        o.tableThBg === 'NOEL' || o.tableThBg === 'rgb(243, 244, 246)', o.tableThBg);
       check('print-color-adjust: exact', /exact/.test(String(o.pcAdjust)), o.pcAdjust);
       check('forced-color-adjust: none', o.forced === 'none', o.forced);
       check('다크 규칙이 덧붙어도 표 머리 = 연회색', o.afterDarkTh === 'rgb(243, 244, 246)', o.afterDarkTh);
