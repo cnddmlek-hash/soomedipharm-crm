@@ -718,6 +718,26 @@
      #print-area .maker-tag { color: #334155; font-size: 10.5px; }
      #print-area .print-brand-line { color: #334155; }
      #print-area .print-note-line { color: #475569; }
+     /* v1.31 — 삭감통보서(cut) : 심평원 제출용 이의신청 사유서 양식 */
+     #print-area .appeal-title { font-size: 19px; line-height: 1.35; text-align: center; color: #111 !important; border-bottom: none; padding-bottom: 0; margin: 0 0 3px; letter-spacing: -0.3px; }
+     #print-area .appeal-sub { text-align: center; font-size: 11.5px; color: #1e3a5f !important; margin: 0 0 12px; padding-bottom: 7px; border-bottom: 2px solid #1e3a5f; }
+     #print-area table.appeal-head { width: 100%; border-collapse: collapse; margin: 0 0 12px; table-layout: fixed; }
+     #print-area table.appeal-head th { width: 14%; background: #f1f5f9 !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #64748b; padding: 4px 4px; font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.35; }
+     #print-area table.appeal-head td { width: 36%; border: 1px solid #64748b; padding: 5px 7px; font-size: 10.5px; color: #111 !important; height: 20px; line-height: 1.4; }
+     #print-area .appeal-box { border: 1px solid #94a3b8; margin: 0 0 10px; page-break-inside: avoid; }
+     #print-area .appeal-box > h2 { margin: 0; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: #0f172a !important; background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-bottom: 1px solid #94a3b8; }
+     #print-area .appeal-box > .appeal-body { padding: 7px 10px 8px; font-size: 10.5px; line-height: 1.72; color: #111 !important; }
+     #print-area .appeal-body .rnote { margin: 0 0 4px; }
+     #print-area .appeal-body .bl { margin: 0; }
+     #print-area .appeal-empty { color: #64748b !important; }
+     #print-area .appeal-blank { margin: 7px 0 0; padding: 4px 7px 5px; min-height: 100px; border: 1px dashed #94a3b8; font-size: 9.5px; color: #64748b !important; line-height: 1.6; }
+     #print-area .appeal-checks { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 10.5px; }
+     #print-area .appeal-checks span { white-space: nowrap; }
+     #print-area .appeal-sign { margin-top: 16px; border-top: 1px solid #334155; padding-top: 9px; font-size: 10.5px; line-height: 1.9; color: #111 !important; page-break-inside: avoid; }
+     #print-area .appeal-sign .lead { margin: 0 0 8px; }
+     #print-area .appeal-sign .who { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: baseline; }
+     #print-area .appeal-sign .line { display: inline-block; min-width: 130px; border-bottom: 1px solid #334155; }
+     #print-area .appeal-sign .line.wide { min-width: 170px; }
    }
 
    /* ---------------- PWA: 시트 서버 연결 화면 ---------------- */
@@ -1295,7 +1315,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.30';   // v1.30 — 🤖 고시문·삭감통보서 Gemini AI 분석 (키 없거나 실패하면 무료 OCR)
+   const APP_VERSION = 'v1.31';   // v1.31 — 📄 삭감통보서 PDF를 심평원 제출용 이의신청 사유서(CSO 표기 제거)로
 
    const STATE = {
      // 로그인/권한
@@ -8853,7 +8873,8 @@
      const lines = Array.isArray(r.summaryLines) ? r.summaryLines : [];
      const codes = Array.isArray(r.codes) ? r.codes : [];
      const dates = Array.isArray(r.dates) ? r.dates : [];
-     const draft = String(r.appealDraft || '');
+     // v1.31 — 삭감통보서 초안은 화면에서도 CSO 표기를 지운 «요양기관» 기준 글로 보여 줍니다
+     const draft = key === 'cut' ? noticeCutCleanDraft_(String(r.appealDraft || '')) : String(r.appealDraft || '');
      const chip = function (text, cls) {
        return '<span class="badge ' + cls + '" style="margin-right:4px;">' + esc(text) + '</span>';
      };
@@ -8942,12 +8963,135 @@
      showToast(ok ? '초안을 복사했습니다. 원장님께 붙여넣어 보내세요.' : '복사하지 못했습니다. 초안 상자를 길게 눌러 직접 복사해 주세요.');
    }
 
-   /** 인쇄·이메일용 A4 문서 — 초안 상자에 지금 적혀 있는 글자를 그대로 씁니다 */
+   /* ---------------- v1.31 — 삭감통보서 : 심평원 제출용 이의신청 사유서 양식 ----------------
+     병원에서 환자 정보만 채워 그대로 제출할 수 있게, 영업대행사(CSO) 표기는 한 줄도 남기지 않습니다. */
+
+  /** 출력물에서 지워야 하는 CSO 표기(회사명·담당자명·연락처) — 설정 값이 바뀌어도 따라갑니다 */
+  function noticeCutCsoTokens_() {
+    const st = STATE.settings || {};
+    const out = [];
+    const push = function (v) {
+      const s = String(v == null ? '' : v).trim();
+      if (s && out.indexOf(s) === -1) out.push(s);
+    };
+    push('수메디팜');            // 영업대행사 이름은 제출 문서에 남기지 않습니다
+    push(st['회사명']);
+    push(st['담당자명']);
+    push(st['담당자연락처']);
+    return out;
+  }
+
+  /** 초안 글에서 CSO 서명·연락처가 들어간 줄을 통째로 빼고, 첫 제목을 공식 문서 제목으로 바꿉니다 */
+  function noticeCutCleanDraft_(raw) {
+    const toks = noticeCutCsoTokens_();
+    const src = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    for (let i = 0; i < src.length; i++) {
+      const line = src[i];
+      let hit = false;
+      for (let t = 0; t < toks.length; t++) { if (line.indexOf(toks[t]) !== -1) { hit = true; break; } }
+      if (hit) {
+        if (String(line).trim()) continue;   // CSO 표기가 있는 줄은 삭제
+      }
+      out.push(line);
+    }
+    if (out.length && /^\s*\[.+\]\s*$/.test(out[0])) out[0] = '[요양급여비용 재심사조정청구 사유서 (이의신청 소견서)]';
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  /** 초안에서 «2. 사유 및 의학적 소견» 에 들어갈 본문만 뽑습니다 (상단 표에 이미 있는 머리 항목은 뺍니다) */
+  function noticeCutDraftSections_(raw) {
+    const lines = noticeCutCleanDraft_(raw).split('\n');
+    if (lines.length && /^\s*\[.+\]\s*$/.test(lines[0])) lines.shift();
+    const metaRe = /^\s*■\s*(청구\s*기관|대상\s*품목|관련\s*(고시|문서)|시행일|적용일|작성일|첨부\s*서류|첨부서류|병원|품목|문서\s*번호|날짜)/;
+    const dropRe = /^\s*(※|·\s*이 초안|이 초안은)/;
+    const reasonRe = /^\s*(■\s*)?(이의신청|재심사조정청구)\s*(사유|소견)/;
+    let start = -1;
+    for (let i = 0; i < lines.length; i++) { if (reasonRe.test(lines[i])) { start = i; break; } }
+    const src = start >= 0 ? lines.slice(start + 1) : lines;
+    const out = [];
+    for (let i = 0; i < src.length; i++) {
+      const s = src[i];
+      if (metaRe.test(s) || dropRe.test(s)) continue;
+      out.push(String(s).replace(/\s+$/, ''));
+    }
+    while (out.length && !String(out[0]).trim()) out.shift();
+    while (out.length && !String(out[out.length - 1]).trim()) out.pop();
+    return out;
+  }
+
+  /** 상단 기본정보 표에 넣을 값 — 병원·품목·통보번호·조정코드·금액 (없으면 빈칸) */
+  function noticeCutMeta_(r) {
+    const client = NOTICE_DOC.meta.clientCode ? findClient(NOTICE_DOC.meta.clientCode) : null;
+    const clinic = client ? String(client.거래처명 || '').trim() : '';
+    const item = String(NOTICE_DOC.meta.itemName || '').trim();
+    const codes = (Array.isArray(r && r.codes) ? r.codes : []).map(function (c) { return String(c == null ? '' : c).trim(); }).filter(Boolean);
+    const insCodes = codes.filter(function (c) { return /보험\s*코드/.test(c); });
+    const noticeCodes = codes.filter(function (c) { return insCodes.indexOf(c) === -1 && /(통보서|접수|문서|고시|번호|제\s*\d{4})/.test(c); });
+    const adjCodes = codes.filter(function (c) { return insCodes.indexOf(c) === -1 && noticeCodes.indexOf(c) === -1; });
+    let amount = '';
+    const pool = [String((r && r.reasonNote) || '')].concat((Array.isArray(r && r.summaryLines) ? r.summaryLines : []).map(String));
+    for (let i = 0; i < pool.length && !amount; i++) {
+      const m = pool[i].match(/([0-9][0-9,]{2,})\s*원/);
+      if (m) amount = m[1] + '원';
+    }
+    return {
+      clinic: clinic,
+      itemWithCode: item + (insCodes.length ? ' (' + insCodes.join(', ') + ')' : ''),
+      noticeNo: noticeCodes.join(', '),
+      adjust: [adjCodes.join(', '), amount].filter(Boolean).join(' · ')
+    };
+  }
+
+  /** 심평원 제출용 이의신청 사유서 A4 양식 (CSO 표기 없음) */
+  function noticeCutSheetHtml_(r, rawDraft) {
+    const meta = noticeCutMeta_(r);
+    const reasons = noticeCutDraftSections_(rawDraft);
+    const lines = (Array.isArray(r && r.summaryLines) ? r.summaryLines : []).map(String).filter(function (s) { return s.trim(); });
+    const reasonNote = String((r && r.reasonNote) || '').trim();
+    const sumHtml = (reasonNote ? '<div class="rnote"><b>· 조정 사유</b> — ' + esc(reasonNote) + '</div>' : '') +
+      lines.map(function (s) { return '<div class="bl">· ' + esc(s) + '</div>'; }).join('');
+    const bodyHtml = reasons.map(function (s) {
+      return String(s).trim() ? '<div>' + esc(String(s).replace(/\s+$/, '')) + '</div>' : '<div style="height:5px;"></div>';
+    }).join('');
+    const year = new Date().getFullYear();
+    const cell = function (v) { return v ? esc(v) : '&nbsp;'; };
+    return '<h1 class="appeal-title">요양급여비용 재심사조정청구 사유서</h1>' +
+      '<div class="appeal-sub">(이의신청 소견서)</div>' +
+      '<table class="appeal-head">' +
+        '<tr><th>요양기관명</th><td>' + cell(meta.clinic) + '</td><th>요양기관기호</th><td>&nbsp;</td></tr>' +
+        '<tr><th>수신</th><td>건강보험심사평가원 귀중</td><th>작성일자</th><td>' + year + '년&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;일</td></tr>' +
+        '<tr><th>진료년월</th><td>&nbsp;</td><th>통보서(접수) 번호</th><td>' + cell(meta.noticeNo) + '</td></tr>' +
+        '<tr><th>환자 성명 / 생년월일</th><td>&nbsp;</td><th>주상병(상병기호)</th><td>&nbsp;</td></tr>' +
+        '<tr><th>청구(대상) 품목</th><td>' + cell(meta.itemWithCode) + '</td><th>조정 코드 · 금액</th><td>' + cell(meta.adjust) + '</td></tr>' +
+      '</table>' +
+      '<div class="appeal-box"><h2>1. 심사조정(삭감) 통보 내용 요지</h2><div class="appeal-body">' +
+        (sumHtml || '<div class="appeal-empty">[통보서의 심사조정(삭감) 내용을 적어 주세요]</div>') +
+      '</div></div>' +
+      '<div class="appeal-box"><h2>2. 재심사조정청구(이의신청) 사유 및 의학적 소견</h2><div class="appeal-body">' +
+        (bodyHtml || '<div class="appeal-empty">[재심사조정청구 사유와 의학적 소견을 적어 주세요]</div>') +
+        '<div class="appeal-blank">[환자 임상경과·검사수치 추가 기재란] — 진료기록상 경과, 검사 결과(HbA1c·지질·영상 등), 투여 기간·용량을 적어 주세요.</div>' +
+      '</div></div>' +
+      '<div class="appeal-box"><h2>3. 첨부 서류</h2><div class="appeal-body"><div class="appeal-checks">' +
+        '<span>□ 진료기록부 사본</span><span>□ 검사결과지 (HbA1c, 지질·영상검사 등)</span><span>□ 처방전 및 투약기록</span><span>□ 관련 요양급여 기준 고시 사본</span>' +
+      '</div></div></div>' +
+      '<div class="appeal-sign">' +
+        '<p class="lead">위와 같이 관련 자료를 첨부하여 요양급여비용 재심사조정청구(이의신청)를 제출합니다.</p>' +
+        '<div class="who">' +
+          '<span>요양기관명 : <span class="line">' + (meta.clinic ? esc(meta.clinic) : '&nbsp;') + '</span></span>' +
+          '<span>담당의사(원장) : <span class="line wide">&nbsp;</span> (서명 또는 인)</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /** 인쇄·이메일용 A4 문서 — 초안 상자에 지금 적혀 있는 글자를 그대로 씁니다 */
    function noticeDocHtml_() {
      const r = NOTICE_DOC.last;
      if (!r) return '';
      const ta = document.getElementById('notice-draft');
      const rawDraft = String(ta ? ta.value : (r.appealDraft || ''));
+     // v1.31 — 삭감통보서는 심평원 제출용 공식 양식(CSO 표기 없음)으로 출력합니다
+     if (String(r.docKindKey || '') === 'cut') return noticeCutSheetHtml_(r, rawDraft);
      const lines = rawDraft.replace(/\r\n?/g, '\n').split('\n');
      let heading = '';
      if (lines.length && /^\s*\[.+\]\s*$/.test(lines[0])) {
