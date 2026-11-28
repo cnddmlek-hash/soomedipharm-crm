@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA — v1.33 고시·삭감 분석 자료 아카이브 (임시 확인용, 확인 후 삭제)</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+  #wrap { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+  #stage { flex: 1 1 760px; max-width: 820px; background: #fff; border-radius: 8px; overflow: hidden; }
+  #stage iframe { width: 100%; height: 1700px; border: 0; display: block; }
+  #panel { flex: 0 0 380px; background: #111827; border-radius: 8px; padding: 12px; font-size: 12px; }
+  #qa-log { white-space: pre-wrap; line-height: 1.55; font-family: ui-monospace, monospace; font-size: 11.5px; }
+  .ok { color: #4ade80; } .bad { color: #f87171; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage"><iframe id="app" src="about:blank"></iframe></div>
+  <div id="panel">
+    <h1>QA — v1.33 📚 분석·교육 자료 아카이브</h1>
+    <div id="qa-log">준비 중…</div>
+  </div>
+</div>
+<script>
+(function () {
+  var logEl = document.getElementById('qa-log');
+  var out = [];
+  var fails = 0;
+  function say(text) { out.push(text); logEl.innerHTML = out.join(''); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function check(name, cond, detail) {
+    if (cond) say('<div class="ok">✔ ' + esc(name) + '</div>');
+    else { fails++; say('<div class="bad">✘ ' + esc(name) + (detail ? ' → ' + esc(detail) : '') + '</div>'); }
+  }
+
+  var frame = document.getElementById('app');
+  var qv = (new URLSearchParams(location.search)).get('v') || '0';
+
+  var ITEMS = [
+    {
+      archiveId: 'NR-20261122-113000-1003', analyzedAt: '2026-11-22 11:30:00',
+      docKind: '고시·공지', docKindKey: 'notice', clientCode: '', clientName: '', itemName: '',
+      docNo: '제2026-312호', effectiveDate: '시행일 2026-12-01',
+      gist: '리투아민 성분 주사제의 급여 기준을 명확히 하는 개정 고시',
+      summary: '리투아민 성분 주사제는 다음 상병에 한하여 급여를 인정함.\n수액제 세트의 산정 기준을 1일 1회로 명확히 함.',
+      draft: '[고시·공지 요약 및 이의신청 근거 메모 초안]\n\n■ 고시·문서번호: 제2026-312호\n\n■ 원내 확인 사항\n 1. 이 고시의 적용 대상에 우리 처방 품목이 해당하는지 확인해 주세요.',
+      fileUrl: '', fileName: '', engine: 'Gemini (gemini-4-neon)', author: '마스터'
+    },
+    {
+      archiveId: 'NR-20261121-090000-1002', analyzedAt: '2026-11-21 09:00:00',
+      docKind: '삭감통보서', docKindKey: 'cut', clientCode: 'S002', clientName: '부산정형외과', itemName: '리투아민 주',
+      docNo: '조정코드 0455', effectiveDate: '통보일 2026-11-18',
+      gist: '상병 기준 미충족 — 인정 상병 외 처방으로 1회분 삭감',
+      summary: '상병 기준을 충족하지 못해 1회분이 삭감 조정되었습니다.\n조정코드 0455, 불인정 금액 8,900원입니다.',
+      draft: '[이의신청 / 재심사조정청구 사유서 초안]\n\n■ 청구기관: 부산정형외과\n■ 대상 품목: 리투아민 주\n\n■ 이의신청 사유\n 1. 해당 약제는 관련 고시에서 정한 산정 기준에 따라 처방되었습니다.\n 2. [환자 상병/진료내역 기재] — 상병명, 처방일자, 투여량·기간을 적어 주세요.\n 3. 따라서 해당 삭감(조정) 처분은 재검토되어 주시기를 요청드립니다.\n\n■ 첨부서류: 진료기록부 사본, 처방전·투약기록, 관련 고시문 사본',
+      fileUrl: 'https://drive.google.com/file/d/BBB222BBB222/view', fileName: '고시삭감_20261121_090000_리투아민주.jpg',
+      engine: '무료 OCR', author: '최충의'
+    },
+    {
+      archiveId: 'NR-20261120-101500-1001', analyzedAt: '2026-11-20 10:15:00',
+      docKind: '삭감통보서', docKindKey: 'cut', clientCode: 'S001', clientName: '서울연세내과의원', itemName: '케토롤락 주',
+      docNo: '조정코드 0231, 보험코드 645001230', effectiveDate: '통보일 2026-11-20',
+      gist: '투여 기준(1일 1회) 초과 처방으로 1회분 삭감',
+      summary: '약제 투여 기준(1일 1회)을 초과하여 처방된 건으로 확인되어 1회분을 삭감 조정함.\n요양급여의 적용기준 및 방법에 관한 세부사항에 따라 1일 1회만 인정됨.\n이의신청은 통보일로부터 90일 이내에 가능합니다.',
+      draft: '[이의신청 / 재심사조정청구 사유서 초안]\n\n■ 청구기관: 서울연세내과의원\n■ 대상 품목: 케토롤락 트로메타신 주 30mg\n\n■ 이의신청 사유\n 1. 해당 약제는 실제 진료기록상 처방·투여 내역이 확인됩니다.\n 2. [환자 상병/진료내역 기재] — 상병명, 처방일자, 투여량·기간을 적어 주세요.\n 3. 따라서 해당 삭감(조정) 처분은 재검토되어 주시기를 요청드립니다.',
+      fileUrl: 'https://drive.google.com/file/d/AAA111AAA111/view', fileName: '고시삭감_20261120_101500_cut-notice.jpg',
+      engine: '무료 OCR', author: '마스터'
+    }
+  ];
+
+  frame.addEventListener('load', function () {
+    var d0 = frame.contentWindow && frame.contentWindow.document;
+    if (!d0 || !frame.contentWindow.document.getElementById('main-content')) return;
+    var w = frame.contentWindow;
+    var errors = [];
+    w.addEventListener('error', function (e) { errors.push(String(e.message || e)); });
+
+    w.__QA = { calls: [], deleted: [], printed: 0 };
+    w.runServer = function (fn, args) {
+      w.__QA.calls.push({ fn: fn, args: (args || []).slice() });
+      if (fn === 'getNoticeArchive') {
+        var q = String((args && args[0]) || '').toLowerCase();
+        var kind = String((args && args[1]) || 'all');
+        var res = ITEMS.filter(function (it) {
+          if (kind === 'cut' && it.docKindKey !== 'cut') return false;
+          if (kind === 'notice' && it.docKindKey !== 'notice') return false;
+          if (!q) return true;
+          return [it.clientName, it.itemName, it.docNo, it.gist, it.summary].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+        return new Promise(function (resolve) { setTimeout(function () { resolve(res); }, 80); });
+      }
+      if (fn === 'deleteNoticeArchive') {
+        w.__QA.deleted.push(String((args && args[0]) || ''));
+        return new Promise(function (resolve) { setTimeout(function () { resolve({ success: true, archiveId: args[0] }); }, 60); });
+      }
+      if (fn === 'analyzeNoticeOrCutDoc') {
+        return Promise.resolve({
+          success: true, ocrOk: true, docKind: '삭감통보서', docKindKey: 'cut',
+          summaryLines: ['투여 기준 초과로 1회분 삭감'], codes: ['조정코드 0231'], dates: ['통보일 2026-11-20'],
+          appealDraft: '초안', rawTextPreview: '심사결과통보서', message: '삭감통보서 로 읽었습니다 — 요약 1줄.',
+          archiveId: 'NR-20261129-120000-9999', fileUrl: 'https://drive.google.com/file/d/NEWNEWNEW999/view',
+          archiveFileName: '고시삭감_20261129_120000_qa.jpg', analysisEngine: 'ocr'
+        });
+      }
+      if (fn === 'guideMakers') return Promise.resolve({ makers: [] });
+      if (fn === 'getDeptGuide') return Promise.resolve({ depts: [] });
+      if (fn === 'getCoverageNotes') return Promise.resolve({ items: [], categories: [], total: 0 });
+      return Promise.resolve({});
+    };
+    w.print = function () { w.__QA.printed++; };
+    w.confirm = function () { return true; };
+
+    try {
+      w.eval([
+        "STATE.user = { 아이디: 'qa', 담당자명: 'QA', 권한: 'MASTER' };",
+        "STATE.authToken = 'qa-token'; STATE.isMaster = true; STATE.guestMode = false;",
+        "STATE.settings = { '회사명': '수메디팜', '담당자명': '최충의', '담당자연락처': '010-2227-8668' };",
+        "STATE.today = '2026-11-29';",
+        "STATE.clients = [{ 거래처코드: 'S001', 거래처명: '서울연세내과의원', 사용여부: 'Y', 이메일: 'doctor@example.com' },",
+        "                 { 거래처코드: 'S002', 거래처명: '부산정형외과', 사용여부: 'Y' }];",
+        "STATE.products = [{ 제품명: '케토롤락 트로메타신 주 30mg' }];",
+        "document.getElementById('login-overlay').classList.add('hidden');",
+        "document.getElementById('setup-overlay').classList.add('hidden');",
+        "switchMenu('guide');"
+      ].join('\n'));
+    } catch (e) { check('처방 셋팅 화면 그리기', false, String(e && e.message || e)); }
+
+    setTimeout(step2, 500);
+
+    function step2() {
+      var d = frame.contentDocument;
+      check('📚 아카이브 카드가 고시문 카드 바로 아래에 있다',
+        !!(d.getElementById('notice-card') && d.getElementById('notice-archive-card') &&
+           d.getElementById('notice-card').nextElementSibling === d.getElementById('notice-archive-card')));
+      check('기본은 접힘 — 목록 영역이 display:none',
+        d.getElementById('na-body') && d.getElementById('na-body').style.display === 'none',
+        d.getElementById('na-body') ? d.getElementById('na-body').style.display : 'no body');
+      check('접힘 요약 문구', d.getElementById('na-summary').textContent.indexOf('클릭해서 펼치기') !== -1,
+        d.getElementById('na-summary').textContent);
+      check('개인정보 보호 안내 한 줄', d.getElementById('notice-card').textContent.indexOf('개인정보는 가리고 올려 주세요') !== -1);
+      check('안내에 자료실 자동 저장 문구', d.getElementById('notice-card').textContent.indexOf('자료실(고시삭감기록)에 자동 저장') !== -1);
+
+      // ---- 펼치기 → 서버 조회
+      d.getElementById('na-head').click();
+      setTimeout(step3, 500);
+    }
+
+    function step3() {
+      var d = frame.contentDocument;
+      var call = (w.__QA.calls || []).filter(function (c) { return c.fn === 'getNoticeArchive'; })[0];
+      check('펼치면 getNoticeArchive(\'\', all) 호출', !!call, JSON.stringify(w.__QA.calls));
+      if (call) {
+        check('토큰이 마지막 인자로 전달', call.args.length === 3 && call.args[2] === 'qa-token', JSON.stringify(call.args));
+      }
+      check('펼치면 목록 영역이 보임', d.getElementById('na-body').style.display !== 'none');
+      var cards = d.querySelectorAll('#na-list [data-archive-id]');
+      check('목록 3건 렌더', cards.length === 3, String(cards.length));
+      check('최신순 (고시·공지 2026-11-22가 맨 위)',
+        cards.length > 0 && cards[0].getAttribute('data-archive-id') === 'NR-20261122-113000-1003');
+      var first = cards[0] ? cards[0].textContent : '';
+      check('문서종류 배지·날짜·핵심취지 표시',
+        first.indexOf('고시·공지') !== -1 && first.indexOf('2026-11-22 11:30') !== -1 && first.indexOf('리투아민') !== -1, first.slice(0, 120));
+      var cut = cards[2] ? cards[2].textContent : '';
+      check('삭감통보서 항목에 병원·품목 배지', cut.indexOf('서울연세내과의원') !== -1 && cut.indexOf('케토롤락 주') !== -1, cut.slice(0, 120));
+      check('원본 파일 열기 링크(href)', !!d.querySelector('#na-list a[href="https://drive.google.com/file/d/AAA111AAA111/view"]'));
+      check('마스터 삭제 버튼 표시', d.querySelectorAll('#na-list button[onclick^="noticeArchiveDelete"]').length === 3);
+      check('요약 미리보기(접힌 상태)는 110자 제한', (function () {
+        var box = cards[2] ? cards[2].querySelectorAll('div') : [];
+        for (var i = 0; i < box.length; i++) if (box[i].textContent.indexOf('조정') !== -1) return box[i].textContent.length <= 130;
+        return false;
+      })());
+      setTimeout(step4, 200);
+    }
+
+    function step4() {
+      var d = frame.contentDocument;
+      // ---- 항목 펼치기 (삭감통보서 1건)
+      var btn = d.querySelector('#na-list [data-archive-id="NR-20261120-101500-1001"] button[onclick^="noticeArchiveToggleItem"]');
+      check('📄 초안/요약 다시 보기 버튼', !!btn);
+      if (btn) btn.click();
+      setTimeout(step5, 300);
+    }
+
+    function step5() {
+      var d = frame.contentDocument;
+      var card = d.querySelector('#na-list [data-archive-id="NR-20261120-101500-1001"]');
+      check('펼치면 요약 목록', card && card.querySelectorAll('ul li').length === 3,
+        card ? String(card.querySelectorAll('ul li').length) : 'no card');
+      var ta = d.getElementById('na-draft-NR-20261120-101500-1001');
+      check('펼치면 초안 상자(읽기 전용)', !!ta && ta.readOnly && ta.value.indexOf('이의신청') !== -1);
+      check('펼치면 🖨️ PDF 출력 버튼', !!card.querySelector('button[onclick^="noticeArchivePrint"]'));
+      check('펼치면 📋 초안 복사 버튼', !!card.querySelector('button[onclick^="noticeArchiveCopyDraft"]'));
+
+      // ---- PDF 출력 → 심평원 제출용 사유서 양식 + 병원명
+      var pbtn = card.querySelector('button[onclick^="noticeArchivePrint"]');
+      if (pbtn) pbtn.click();
+      var area = d.getElementById('print-area');
+      var html = area ? area.innerHTML : '';
+      check('PDF 출력 호출됨', w.__QA.printed >= 1, String(w.__QA.printed));
+      check('삭감통보서는 심평원 제출용 사유서 양식', html.indexOf('요양급여비용 재심사조정청구 사유서') !== -1);
+      check('기록의 병원명이 양식에 들어감', html.indexOf('서울연세내과의원') !== -1);
+      check('기록의 대상 품목이 양식에 들어감', html.indexOf('케토롤락 주') !== -1);
+      check('기록의 조정코드가 양식에 들어감', html.indexOf('조정코드 0231') !== -1);
+      check('CSO(수메디팜·담당자) 표기는 없음', html.indexOf('수메디팜') === -1 && html.indexOf('010-2227-8668') === -1);
+
+      // ---- 검색어로 걸러 보기
+      var q = d.getElementById('na-q');
+      q.value = '부산';
+      q.dispatchEvent(new w.Event('input'));
+      var shown = d.querySelectorAll('#na-list [data-archive-id]');
+      check('검색어 "부산" → 1건', shown.length === 1, String(shown.length));
+      q.value = '';
+      q.dispatchEvent(new w.Event('input'));
+      check('검색어 지우면 다시 3건', d.querySelectorAll('#na-list [data-archive-id]').length === 3);
+
+      // ---- 종류 필터 → 서버 재조회
+      var kind = d.getElementById('na-kind');
+      kind.value = 'notice';
+      kind.dispatchEvent(new w.Event('change'));
+      setTimeout(step6, 400);
+    }
+
+    function step6() {
+      var d = frame.contentDocument;
+      var calls = (w.__QA.calls || []).filter(function (c) { return c.fn === 'getNoticeArchive'; });
+      var last = calls[calls.length - 1];
+      check('종류 필터 변경 시 getNoticeArchive(kind=notice) 호출', !!last && last.args[1] === 'notice', JSON.stringify(last && last.args));
+      check('고시·공지만 1건', d.querySelectorAll('#na-list [data-archive-id]').length === 1);
+
+      // ---- 삭제
+      var dbtn = d.querySelector('#na-list button[onclick^="noticeArchiveDelete"]');
+      if (dbtn) dbtn.click();
+      setTimeout(step7, 300);
+    }
+
+    function step7() {
+      var d = frame.contentDocument;
+      check('🗑️ 삭제 → deleteNoticeArchive 호출', w.__QA.deleted.indexOf('NR-20261122-113000-1003') !== -1, JSON.stringify(w.__QA.deleted));
+      check('삭제한 항목이 목록에서 사라짐', d.querySelectorAll('#na-list [data-archive-id]').length === 0,
+        String(d.querySelectorAll('#na-list [data-archive-id]').length));
+
+      // ---- 새 분석 → 자료실 저장 안내 + 펼쳐 둔 목록 새로고침
+      try {
+        var c = d.createElement('canvas');
+        c.width = 900; c.height = 1200;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#111'; ctx.font = 'bold 48px sans-serif';
+        ctx.fillText('심사결과통보서 (QA)', 60, 160);
+      } catch (e) { check('시험용 사진 만들기', false, String(e && e.message || e)); }
+      c.toBlob(function (blob) {
+        var file = new w.File([blob], 'qa-archive.jpg', { type: 'image/jpeg' });
+        w.eval("NOTICE_DOC.last = null; NOTICE_DOC.meta = { clientCode: 'S001', itemName: '케토롤락 주', docType: 'cut' };");
+        w.NOTICE_DOC.file = file;
+        w.eval("noticeAnalyze();");
+        setTimeout(step8, 900);
+      }, 'image/jpeg', 0.9);
+    }
+
+    function step8() {
+      var d = frame.contentDocument;
+      var status = d.getElementById('notice-status').textContent;
+      check('분석 후 “자료실(고시삭감기록)에 저장했습니다” 안내', status.indexOf('자료실(고시삭감기록)에 저장했습니다') !== -1, status.slice(-120));
+      var calls = (w.__QA.calls || []).filter(function (c) { return c.fn === 'getNoticeArchive'; });
+      check('펼쳐 둔 자료실이 자동 새로고침', calls.length >= 3, String(calls.length));
+
+      // ---- STAFF 로 다시 그리면 삭제 버튼이 없어야 함
+      w.eval("STATE.isMaster = false; STATE.user = { 아이디: 'choi', 담당자명: '최충의', 권한: 'STAFF' };");
+      w.eval("noticeArchiveRestoreUi_();");
+      setTimeout(step9, 300);
+    }
+
+    function step9() {
+      var d = frame.contentDocument;
+      check('STAFF 에게는 삭제 버튼이 없음', d.querySelectorAll('#na-list button[onclick^="noticeArchiveDelete"]').length === 0);
+      check('STAFF 도 다시 보기·원본 열기는 그대로',
+        d.querySelectorAll('#na-list button[onclick^="noticeArchiveToggleItem"]').length >= 1);
+
+      check('자바스크립트 오류 0건', errors.length === 0, errors.join(' | '));
+      window.__QA_DONE = (fails === 0);
+      say('<div style="margin-top:8px;color:' + (fails === 0 ? '#4ade80' : '#f87171') + ';">결과: ' +
+        (fails === 0 ? '모두 통과' : fails + '건 실패') + '</div>');
+    }
+  });
+
+  setTimeout(function () { frame.src = '../index.html?qa=archive&v=' + encodeURIComponent(qv); }, 30);
+})();
+</script>
+</body>
+</html>

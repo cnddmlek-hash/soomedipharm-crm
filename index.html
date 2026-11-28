@@ -1332,7 +1332,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.32';   // v1.32 — 📄 삭감통보서 PDF 2페이지 구성(1p 심평원 제출용 · 2p 원내 참고용 삭감 예방 가이드)
+   const APP_VERSION = 'v1.33';   // v1.33 — 📚 고시·삭감 분석 자료 자동 아카이브(고시삭감기록 시트 + 드라이브 원본 + 다시 보기)
 
    const STATE = {
      // 로그인/권한
@@ -8114,6 +8114,7 @@
        '<div id="guide-picked"></div>' +          /* v1.21 — 담은 품목 목록 (검색 결과 바로 아래) */
        '<div id="guide-coverage"></div>' +
        noticeDocCardHtml_() +                     /* v1.28 — 고시문·삭감통보서 자동 읽기 */
+       noticeArchiveCardHtml_() +                 /* v1.33 — 📚 분석·교육 자료 아카이브 (기본 접힘) */
        '<div id="guide-body"></div>';
    }
 
@@ -8708,6 +8709,9 @@
              ? '🤖 Gemini AI가 직접 읽어 요약·이의신청 초안을 만듭니다.'
              : '무료 드라이브 OCR로 읽습니다. [✉️ 발송이력 · 설정]에 GEMINI_API_KEY를 넣으면 AI 분석으로 바뀝니다.') +
          '</div>' +
+         '<div style="font-size:11.5px;line-height:1.65;color:var(--muted);margin-top:6px;background:#faf5ff;border:1px dashed #ddd6fe;border-radius:8px;padding:7px 10px;">' +
+           '※ 실제 통보서 업로드 시 환자 성명·주민번호 등 개인정보는 가리고 올려 주세요. 분석 결과와 원본은 자료실(고시삭감기록)에 자동 저장됩니다.' +
+         '</div>' +
          '<div id="notice-result"></div>' +
        '</div>';
    }
@@ -8726,6 +8730,7 @@
        noticeStatus_('📄 <b>' + esc(NOTICE_DOC.file.name || '문서') + '</b> 선택됨 — [🔍 문서 읽고 초안 만들기]를 눌러 주세요.', '', true);
      }
      renderNoticeResult_();
+     noticeArchiveRestoreUi_();   // v1.33 — 펼쳐 둔 자료실 목록·검색어 유지
    }
 
    function noticeStatus_(html, kind, keep) {
@@ -8865,7 +8870,12 @@
        renderNoticeResult_();
        const r = NOTICE_DOC.last;
        const ok = Boolean(r && r.ocrOk && ((r.summaryLines && r.summaryLines.length) || (r.codes && r.codes.length)));
-       noticeStatus_(esc((r && r.message) || '문서를 읽었습니다.'), ok ? 'ok' : 'warn');
+       // v1.33 — 분석이 끝나면 서버가 자료실(고시삭감기록)에 자동 저장합니다
+       let statusMsg = (r && r.message) || '문서를 읽었습니다.';
+       if (r && r.archiveId) statusMsg += ' 📚 자료실(고시삭감기록)에 저장했습니다 — 아래 [📚 분석·교육 자료 아카이브]에서 다시 볼 수 있어요.';
+       else if (r && r.archiveError) statusMsg += ' (자료실 저장은 실패 — ' + r.archiveError + ') 분석 결과는 그대로입니다.';
+       noticeStatus_(esc(statusMsg), ok ? 'ok' : 'warn');
+       if (NOTICE_ARCHIVE.open) loadNoticeArchive();   // 펼쳐 둔 자료실이 있으면 새 기록까지 바로 반영
      } catch (e) {
        noticeStatus_('❌ ' + esc(friendlyError_(e)), 'err');
      } finally {
@@ -9038,10 +9048,11 @@
   }
 
   /** 상단 기본정보 표에 넣을 값 — 병원·품목·통보번호·조정코드·금액 (없으면 빈칸) */
-  function noticeCutMeta_(r) {
-    const client = NOTICE_DOC.meta.clientCode ? findClient(NOTICE_DOC.meta.clientCode) : null;
+  function noticeCutMeta_(r, useMeta) {
+    const docMeta = useMeta || NOTICE_DOC.meta;   // v1.33 — 아카이브 기록 출력 때는 그 기록의 병원·품목
+    const client = docMeta.clientCode ? findClient(docMeta.clientCode) : null;
     const clinic = client ? String(client.거래처명 || '').trim() : '';
-    const item = String(NOTICE_DOC.meta.itemName || '').trim();
+    const item = String(docMeta.itemName || '').trim();
     const codes = (Array.isArray(r && r.codes) ? r.codes : []).map(function (c) { return String(c == null ? '' : c).trim(); }).filter(Boolean);
     const insCodes = codes.filter(function (c) { return /보험\s*코드/.test(c); });
     const noticeCodes = codes.filter(function (c) { return insCodes.indexOf(c) === -1 && /(통보서|접수|문서|고시|번호|제\s*\d{4})/.test(c); });
@@ -9209,8 +9220,8 @@
   }
 
   /** 심평원 제출용 이의신청 사유서 A4 양식 (1페이지) + 원내 참고용 가이드 (2페이지) */
-  function noticeCutSheetHtml_(r, rawDraft) {
-    const meta = noticeCutMeta_(r);
+  function noticeCutSheetHtml_(r, rawDraft, useMeta) {
+    const meta = noticeCutMeta_(r, useMeta);
     const reasons = noticeCutDraftSections_(rawDraft);
     const lines = (Array.isArray(r && r.summaryLines) ? r.summaryLines : []).map(String).filter(function (s) { return s.trim(); });
     const reasonNote = String((r && r.reasonNote) || '').trim();
@@ -9254,13 +9265,19 @@
   }
 
   /** 인쇄·이메일용 A4 문서 — 초안 상자에 지금 적혀 있는 글자를 그대로 씁니다 */
-   function noticeDocHtml_() {
-     const r = NOTICE_DOC.last;
+   function noticeDocHtml_(src) {
+     // v1.33 — src({r, draft, clientCode, itemName}) 를 넘기면 아카이브 기록도 같은 A4 양식으로 출력합니다
+     const useSrc = (src && src.r) ? src : null;
+     const r = useSrc ? useSrc.r : NOTICE_DOC.last;
      if (!r) return '';
      const ta = document.getElementById('notice-draft');
-     const rawDraft = String(ta ? ta.value : (r.appealDraft || ''));
+     const rawDraft = useSrc
+       ? String(useSrc.draft === undefined || useSrc.draft === null ? (r.appealDraft || '') : useSrc.draft)
+       : String(ta ? ta.value : (r.appealDraft || ''));
      // v1.31 — 삭감통보서는 심평원 제출용 공식 양식(CSO 표기 없음)으로 출력합니다
-     if (String(r.docKindKey || '') === 'cut') return noticeCutSheetHtml_(r, rawDraft);
+     if (String(r.docKindKey || '') === 'cut') {
+       return noticeCutSheetHtml_(r, rawDraft, useSrc ? { clientCode: useSrc.clientCode, itemName: useSrc.itemName } : null);
+     }
      const lines = rawDraft.replace(/\r\n?/g, '\n').split('\n');
      let heading = '';
      if (lines.length && /^\s*\[.+\]\s*$/.test(lines[0])) {
@@ -9268,7 +9285,8 @@
        lines.shift();
        while (lines.length && !String(lines[0]).trim()) lines.shift();
      }
-     const client = NOTICE_DOC.meta.clientCode ? findClient(NOTICE_DOC.meta.clientCode) : null;
+     const curMeta = useSrc ? { clientCode: useSrc.clientCode, itemName: useSrc.itemName } : NOTICE_DOC.meta;
+     const client = curMeta.clientCode ? findClient(curMeta.clientCode) : null;
      const st = STATE.settings || {};
      const comp = st['회사명'] || '수메디팜';
      const rep = st['담당자명'] || '';
@@ -9279,7 +9297,7 @@
      const pairs = [
        ['문서 종류', r.docKind || '미확인'],
        ['병원(거래처)', client ? client.거래처명 + ' (' + client.거래처코드 + ')' : '[병원명 기재]'],
-       ['대상 품목', NOTICE_DOC.meta.itemName || '[품목명 기재]'],
+       ['대상 품목', curMeta.itemName || '[품목명 기재]'],
        ['문서번호·코드', (r.codes || []).join(', ') || '-'],
        ['시행일·적용일', (r.dates || []).join(', ') || '-'],
        ['작성', comp + (rep ? ' · ' + rep : '') + (phone ? ' · ' + phone : '')]
@@ -9344,6 +9362,296 @@
        '감사합니다.\n' + comp + ' ' + rep + (phone ? ' (' + phone + ')' : '');
      document.getElementById('em-preview').innerHTML = noticeDocHtml_();
      openModal('email-modal');
+   }
+
+   // =========================================================================
+   // v1.33 — 📚 분석·교육 자료 아카이브 (시트 «고시삭감기록» 다시 보기)
+   //   · 분석이 끝나면 서버가 «고시삭감기록» 시트에 한 줄 + 원본 드라이브 파일을 남깁니다.
+   //   · 이 카드는 기본 접힘이고, 펼치면 getNoticeArchive 로 최신순 최대 50건을 받아 보여 줍니다.
+   //   · 항목을 펼치면 요약·초안을 그대로 다시 보고, PDF 출력(기존 A4 양식 재사용)·원본 열기·삭제(마스터).
+   // =========================================================================
+   const NOTICE_ARCHIVE = {
+     open: false,        // 카드 접기/펼치기 (기본 접힘)
+     loaded: false,      // 서버에서 한 번이라도 받았는지
+     busy: false,
+     query: '',
+     kind: 'all',
+     items: [],
+     error: '',
+     expanded: ''        // 펼쳐 둔 기록ID
+   };
+
+   /** 문서종류 이름 → 필터 키 (서버와 같은 규칙) */
+   function noticeArchiveKindKey_(name) {
+     const s = String(name === null || name === undefined ? '' : name);
+     if (s.indexOf('삭감') !== -1) return 'cut';
+     if (s.indexOf('고시') !== -1 || s.indexOf('공지') !== -1) return 'notice';
+     return '';
+   }
+
+   /** 📚 카드 틀 — 머리(접기/펼치기) + 검색·필터·새로고침 + 목록 */
+   function noticeArchiveCardHtml_() {
+     const open = Boolean(NOTICE_ARCHIVE.open);
+     const count = (NOTICE_ARCHIVE.items || []).length;
+     return '<div class="card" id="notice-archive-card" style="border-color:#e9d5ff;background:#fdfaff;">' +
+         '<div class="collapse-head" id="na-head" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '"' +
+           ' onclick="toggleNoticeArchive()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleNoticeArchive();}">' +
+           '<div class="card-title cp-card-title"><span>📚 분석·교육 자료 아카이브</span>' +
+             '<small style="font-weight:500;font-size:12px;color:var(--muted);">지난 고시문·삭감통보서 분석을 다시 보고 교육 자료로 씁니다 · 로그인 회원 전용</small></div>' +
+           '<span class="collapse-caret" id="na-caret">' + (open ? '접기 ▲' : '펼치기 ▼') + '</span>' +
+         '</div>' +
+         '<div class="collapse-summary muted" id="na-summary"' + (open ? ' style="display:none;"' : '') + '>' +
+           (count ? '최근 분석 ' + count + '건 · 클릭해서 펼치기' : '클릭해서 펼치기') +
+         '</div>' +
+         '<div id="na-body"' + (open ? '' : ' style="display:none;"') + '>' +
+           '<div class="toolbar" style="gap:6px;flex-wrap:wrap;align-items:center;">' +
+             '<input type="text" id="na-q" style="flex:1 1 190px;max-width:320px;" placeholder="병원명 · 품목명 · 문서번호 · 핵심취지 검색" autocomplete="off" value="' + esc(NOTICE_ARCHIVE.query) + '" oninput="noticeArchiveQueryChanged()" onkeydown="if(event.key===\'Enter\'){loadNoticeArchive();}" />' +
+             '<select id="na-kind" style="max-width:150px;" onchange="noticeArchiveKindChanged()">' +
+               '<option value="all"' + (NOTICE_ARCHIVE.kind === 'all' ? ' selected' : '') + '>전체</option>' +
+               '<option value="cut"' + (NOTICE_ARCHIVE.kind === 'cut' ? ' selected' : '') + '>삭감통보서</option>' +
+               '<option value="notice"' + (NOTICE_ARCHIVE.kind === 'notice' ? ' selected' : '') + '>고시·공지</option>' +
+             '</select>' +
+             '<button class="btn btn-outline btn-sm" onclick="loadNoticeArchive()">🔄 새로고침</button>' +
+           '</div>' +
+           '<div id="na-list" style="margin-top:8px;"></div>' +
+         '</div>' +
+       '</div>';
+   }
+
+   /** 화면을 다시 그린 뒤 펼쳐 둔 자료실 목록·검색어를 되살립니다 */
+   function noticeArchiveRestoreUi_() {
+     renderNoticeArchiveList_();
+     noticeArchiveRefreshSummary_();
+     if (NOTICE_ARCHIVE.open && !NOTICE_ARCHIVE.loaded && !NOTICE_ARCHIVE.busy) loadNoticeArchive();
+   }
+
+   function toggleNoticeArchive() {
+     NOTICE_ARCHIVE.open = !NOTICE_ARCHIVE.open;
+     const body = document.getElementById('na-body');
+     const caret = document.getElementById('na-caret');
+     const sum = document.getElementById('na-summary');
+     const head = document.getElementById('na-head');
+     if (body) body.style.display = NOTICE_ARCHIVE.open ? '' : 'none';
+     if (caret) caret.textContent = NOTICE_ARCHIVE.open ? '접기 ▲' : '펼치기 ▼';
+     if (sum) sum.style.display = NOTICE_ARCHIVE.open ? 'none' : '';
+     if (head) head.setAttribute('aria-expanded', NOTICE_ARCHIVE.open ? 'true' : 'false');
+     if (NOTICE_ARCHIVE.open && !NOTICE_ARCHIVE.loaded) { loadNoticeArchive(); return; }
+     renderNoticeArchiveList_();
+   }
+
+   /** 서버에서 자료실 목록을 받아 옵니다 (검색어·종류는 서버에서도 걸러 50건 제한을 지킴) */
+   async function loadNoticeArchive() {
+     if (NOTICE_ARCHIVE.busy) return;
+     NOTICE_ARCHIVE.busy = true;
+     NOTICE_ARCHIVE.error = '';
+     renderNoticeArchiveList_();
+     try {
+       const q = String(NOTICE_ARCHIVE.query || '').trim();
+       const kind = String(NOTICE_ARCHIVE.kind || 'all');
+       const res = await runServer('getNoticeArchive', [q, kind], { silent: true });
+       NOTICE_ARCHIVE.items = Array.isArray(res) ? res : [];
+       NOTICE_ARCHIVE.loaded = true;
+     } catch (e) {
+       NOTICE_ARCHIVE.loaded = false;
+       NOTICE_ARCHIVE.error = friendlyError_(e);
+     } finally {
+       NOTICE_ARCHIVE.busy = false;
+       renderNoticeArchiveList_();
+       noticeArchiveRefreshSummary_();
+     }
+   }
+
+   function noticeArchiveRefreshSummary_() {
+     const el = document.getElementById('na-summary');
+     if (!el) return;
+     const n = (NOTICE_ARCHIVE.items || []).length;
+     el.textContent = n ? '최근 분석 ' + n + '건 · 클릭해서 펼치기' : '클릭해서 펼치기';
+   }
+
+   /** 검색어 — 이미 받아 둔 목록에서 바로 걸러 보여 줍니다(빠름). Enter 를 누르면 서버에서 다시 조회 */
+   function noticeArchiveQueryChanged() {
+     const el = document.getElementById('na-q');
+     NOTICE_ARCHIVE.query = el ? String(el.value || '') : '';
+     renderNoticeArchiveList_();
+   }
+
+   function noticeArchiveKindChanged() {
+     const el = document.getElementById('na-kind');
+     NOTICE_ARCHIVE.kind = el ? String(el.value || 'all') : 'all';
+     NOTICE_ARCHIVE.loaded = false;
+     loadNoticeArchive();
+   }
+
+   function noticeArchiveFiltered_() {
+     const q = String(NOTICE_ARCHIVE.query || '').trim().toLowerCase();
+     const kind = NOTICE_ARCHIVE.kind || 'all';
+     return (NOTICE_ARCHIVE.items || []).filter(function (it) {
+       if (kind === 'cut' && it.docKindKey !== 'cut') return false;
+       if (kind === 'notice' && it.docKindKey !== 'notice') return false;
+       if (!q) return true;
+       const hay = [it.clientName, it.itemName, it.docNo, it.gist, it.summary].join(' ').toLowerCase();
+       return hay.indexOf(q) !== -1;
+     });
+   }
+
+   function noticeArchiveClip_(text, max) {
+     const s = String(text === null || text === undefined ? '' : text).replace(/\s+/g, ' ').trim();
+     return s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s;
+   }
+
+   function renderNoticeArchiveList_() {
+     const el = document.getElementById('na-list');
+     if (!el) return;
+     if (NOTICE_ARCHIVE.busy) {
+       el.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">📚 자료실을 불러오는 중...</div>';
+       return;
+     }
+     if (NOTICE_ARCHIVE.error) {
+       el.innerHTML = '<div style="font-size:12.5px;color:var(--danger);">❌ ' + esc(NOTICE_ARCHIVE.error) + '</div>' +
+         '<button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="loadNoticeArchive()">🔄 다시 시도</button>';
+       return;
+     }
+     if (!NOTICE_ARCHIVE.loaded) {
+       el.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">불러오는 중...</div>';
+       return;
+     }
+     const items = noticeArchiveFiltered_();
+     if (!items.length) {
+       el.innerHTML = '<div style="font-size:12.5px;color:var(--muted);line-height:1.7;">' +
+         ((NOTICE_ARCHIVE.items || []).length
+           ? '조건에 맞는 기록이 없습니다. 검색어를 지우거나 [🔄 새로고침]을 눌러 주세요.'
+           : '아직 저장된 분석 자료가 없습니다. 위 카드에서 고시문·삭감통보서를 읽으면 자동으로 쌓입니다.') + '</div>';
+       return;
+     }
+     el.innerHTML = items.map(noticeArchiveItemHtml_).join('');
+   }
+
+   function noticeArchiveItemHtml_(it) {
+     const key = String(it.docKindKey || noticeArchiveKindKey_(it.docKind));
+     const badge = key === 'cut' ? 'badge-danger' : (key === 'notice' ? 'badge-blue' : 'badge-amber');
+     const id = String(it.archiveId || '');
+     const expanded = id !== '' && NOTICE_ARCHIVE.expanded === id;
+     const summary = String(it.summary || '').replace(/\n/g, ' · ');
+     return '<div class="m-card" data-archive-id="' + esc(id) + '" style="border:1px solid #ede9fe;background:#fff;margin-top:8px;padding:10px 12px;">' +
+         '<div class="toolbar" style="gap:6px;flex-wrap:wrap;align-items:center;">' +
+           '<span class="badge ' + badge + '">' + esc(it.docKind || '문서') + '</span>' +
+           '<span style="font-size:11.5px;color:var(--muted);">' + esc(it.analyzedAt || '') + '</span>' +
+           (it.clientName ? '<b style="font-size:13px;">' + esc(it.clientName) + '</b>' : '') +
+           (it.itemName ? '<span class="badge badge-muted">' + esc(it.itemName) + '</span>' : '') +
+           (it.engine ? '<span class="badge badge-muted" style="font-size:10.5px;">' + esc(it.engine) + '</span>' : '') +
+         '</div>' +
+         (it.gist ? '<div style="margin-top:6px;font-size:12.5px;line-height:1.65;color:var(--text);">🧾 ' + esc(it.gist) + '</div>' : '') +
+         (summary ? '<div style="margin-top:4px;font-size:12px;line-height:1.6;color:var(--muted);">' + esc(noticeArchiveClip_(summary, expanded ? 400 : 110)) + '</div>' : '') +
+         (expanded ? noticeArchiveDetailHtml_(it) : '') +
+         '<div class="toolbar" style="gap:6px;flex-wrap:wrap;margin-top:8px;">' +
+           '<button class="btn btn-outline btn-sm" onclick="noticeArchiveToggleItem(\'' + esc(id) + '\')">' +
+             (expanded ? '▲ 접기' : '📄 초안/요약 다시 보기') + '</button>' +
+           (it.fileUrl ? '<a class="btn btn-outline btn-sm" href="' + esc(it.fileUrl) + '" target="_blank" rel="noopener">📎 원본 파일 열기</a>' : '') +
+           (expanded ? '<button class="btn btn-outline btn-sm" onclick="noticeArchivePrint(\'' + esc(id) + '\')">🖨️ PDF 출력</button>' : '') +
+           (STATE.isMaster ? '<button class="btn btn-danger-soft btn-sm" onclick="noticeArchiveDelete(\'' + esc(id) + '\')">🗑️ 삭제</button>' : '') +
+         '</div>' +
+       '</div>';
+   }
+
+   function noticeArchiveDetailHtml_(it) {
+     const id = String(it.archiveId || '');
+     const lines = String(it.summary || '').split('\n').map(function (s) { return String(s).trim(); }).filter(Boolean);
+     return '<div style="margin-top:10px;border-top:1px dashed #e5e7eb;padding-top:10px;">' +
+         (lines.length
+           ? '<ul style="margin:0 0 8px;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--text);">' +
+               lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'
+           : '') +
+         (it.docNo || it.effectiveDate
+           ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">' +
+               [it.docNo ? '문서번호 ' + esc(it.docNo) : '', it.effectiveDate ? '시행·적용 ' + esc(it.effectiveDate) : ''].filter(Boolean).join(' · ') + '</div>'
+           : '') +
+         (String(it.draft || '').trim()
+           ? '<div class="card-title" style="margin-bottom:6px;"><span>📝 초안</span>' +
+               '<small style="font-weight:500;font-size:11.5px;color:var(--muted);">' + esc(it.author || '') + (it.fileName ? ' · ' + esc(it.fileName) : '') + '</small></div>' +
+             '<textarea id="na-draft-' + esc(id) + '" readonly style="width:100%;min-height:220px;font-size:12.5px;line-height:1.7;font-family:inherit;box-sizing:border-box;background:#fafafa;">' + esc(String(it.draft || '')) + '</textarea>' +
+             '<div class="toolbar" style="gap:6px;flex-wrap:wrap;margin-top:6px;">' +
+               '<button class="btn btn-outline btn-sm" onclick="noticeArchiveCopyDraft(\'' + esc(id) + '\')">📋 초안 복사</button>' +
+             '</div>'
+           : '') +
+       '</div>';
+   }
+
+   function noticeArchiveFindItem_(id) {
+     const list = NOTICE_ARCHIVE.items || [];
+     for (let i = 0; i < list.length; i++) {
+       if (String(list[i].archiveId) === String(id)) return list[i];
+     }
+     return null;
+   }
+
+   function noticeArchiveToggleItem(id) {
+     NOTICE_ARCHIVE.expanded = (NOTICE_ARCHIVE.expanded === String(id)) ? '' : String(id);
+     renderNoticeArchiveList_();
+   }
+
+   /** 🖨️ PDF 출력 — 저장된 기록을 기존 A4 양식(삭감통보서=심평원 제출용 사유서)으로 그대로 출력 */
+   function noticeArchivePrint(id) {
+     const it = noticeArchiveFindItem_(id);
+     if (!it) { showToast('기록을 찾지 못했습니다. [🔄 새로고침]을 눌러 주세요.'); return; }
+     const rec = {
+       docKind: it.docKind,
+       docKindKey: it.docKindKey || noticeArchiveKindKey_(it.docKind),
+       summaryLines: String(it.summary || '').split('\n').map(function (s) { return String(s).trim(); }).filter(Boolean),
+       codes: String(it.docNo || '').split(',').map(function (s) { return String(s).trim(); }).filter(Boolean),
+       dates: String(it.effectiveDate || '').split(',').map(function (s) { return String(s).trim(); }).filter(Boolean),
+       reasonNote: String(it.gist || ''),
+       appealDraft: String(it.draft || '')
+     };
+     const html = noticeDocHtml_({ r: rec, draft: String(it.draft || ''), clientCode: it.clientCode || '', itemName: it.itemName || '' });
+     if (!html) { showToast('인쇄할 내용이 없습니다.'); return; }
+     printArea_(html);
+   }
+
+   /** 📋 저장된 초안 복사 — 클립보드가 막힌 환경은 임시 상자로 대신합니다 */
+   async function noticeArchiveCopyDraft(id) {
+     const ta = document.getElementById('na-draft-' + id);
+     const it = noticeArchiveFindItem_(id);
+     const text = ta ? String(ta.value || '') : String((it && it.draft) || '');
+     if (!text.trim()) { showToast('복사할 초안이 없습니다.'); return; }
+     let ok = false;
+     try {
+       if (navigator.clipboard && navigator.clipboard.writeText) {
+         await navigator.clipboard.writeText(text);
+         ok = true;
+       }
+     } catch (e) { ok = false; }
+     if (!ok) {
+       try {
+         const tmp = document.createElement('textarea');
+         tmp.value = text;
+         tmp.style.position = 'fixed';
+         tmp.style.left = '-9999px';
+         tmp.style.top = '0';
+         document.body.appendChild(tmp);
+         tmp.focus();
+         tmp.select();
+         ok = document.execCommand('copy');
+         document.body.removeChild(tmp);
+       } catch (e2) { ok = false; }
+     }
+     showToast(ok ? '초안을 복사했습니다.' : '복사하지 못했습니다. 초안 상자를 길게 눌러 직접 복사해 주세요.');
+   }
+
+   /** 🗑️ 삭제 — 마스터만 (시트 한 줄 + 드라이브 원본 휴지통). 한 번 더 확인합니다. */
+   async function noticeArchiveDelete(id) {
+     const it = noticeArchiveFindItem_(id);
+     const label = it ? [it.analyzedAt, it.clientName, it.itemName].filter(Boolean).join(' · ') : String(id);
+     if (!confirm('이 기록을 삭제할까요?\n\n' + label + '\n\n· 시트 «고시삭감기록» 에서 줄이 지워지고, 원본 파일은 드라이브 휴지통으로 보냅니다.')) return;
+     try {
+       await runServer('deleteNoticeArchive', [id], { silent: true });
+       NOTICE_ARCHIVE.items = (NOTICE_ARCHIVE.items || []).filter(function (x) { return String(x.archiveId) !== String(id); });
+       if (NOTICE_ARCHIVE.expanded === String(id)) NOTICE_ARCHIVE.expanded = '';
+       renderNoticeArchiveList_();
+       noticeArchiveRefreshSummary_();
+       showToast('자료실에서 기록을 삭제했습니다.');
+     } catch (e) {
+       showToast('삭제하지 못했습니다: ' + friendlyError_(e));
+     }
    }
 
    // ---------------------------------------------------------------- 급여·삭감 가이드 (v1.5)

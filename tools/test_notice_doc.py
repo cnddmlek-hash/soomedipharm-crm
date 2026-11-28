@@ -172,7 +172,7 @@ __FETCH.mode = 'ok';
 __FETCH.ocrText = CUT_TEXT;
 var __CUT = null;
 
-__t('analyze: 삭감통보서 OCR 성공 · 임시문서 삭제 · 파일 미보관', function () {
+__t('analyze: 삭감통보서 OCR 성공 · 임시문서 삭제 · 원본은 자료실 보관(v1.33)', function () {
   __DRIVE_CALLS.created = []; __DRIVE_CALLS.deleted = []; __FETCH.calls = [];
   __CUT = analyzeNoticeOrCutDoc({
     fileName: 'cut.jpg', mimeType: 'image/jpeg', base64: 'aGVsbG8=',
@@ -187,7 +187,8 @@ __t('analyze: 삭감통보서 OCR 성공 · 임시문서 삭제 · 파일 미보
   __ok(__CUT.appealDraft.indexOf('[이의신청 / 재심사조정청구 사유서 초안]') === 0, '초안 제목');
   __ok(__CUT.rawTextPreview.indexOf('심사결과통보서') !== -1, 'rawTextPreview');
   __ok(/코드/.test(__CUT.message), '안내 문구: ' + __CUT.message);
-  __eq(__DRIVE_CALLS.created.length, 0);                 // v1.28 — 파일을 따로 저장하지 않음
+  __eq(__DRIVE_CALLS.created.length, 1);                 // v1.33 — 원본을 «수메디팜_고시삭감_자료실» 에 보관
+  __ok(/^고시삭감_/.test(__DRIVE_CALLS.created[0].name), '아카이브 파일명: ' + __DRIVE_CALLS.created[0].name);
   __ok(__FETCH.calls.some(function (c) { return c.method === 'delete'; }), '임시 문서 삭제');
 });
 
