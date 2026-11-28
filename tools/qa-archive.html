@@ -352,6 +352,20 @@
           "  out.afterDarkH2 = cs('.appeal-box > h2', 'background-color');",
           "  out.afterDarkNote = cs('.p2-note', 'background-color');",
           "  if (dark.parentNode) dark.parentNode.removeChild(dark);",
+          "  // 다크 렌더 환경: 문서를 다크(color-scheme: dark)로 선언해도 인쇄 영역은 흰 종이 + 검은 글씨여야 합니다",
+          "  var prevScheme = d.documentElement.style.colorScheme;",
+          "  d.documentElement.style.colorScheme = 'dark';",
+          "  d.documentElement.style.background = '#000';",
+          "  out.darkSchemePageBg = cs('#print-area', 'background-color');",
+          "  out.darkSchemeScheme = cs('#print-area', 'color-scheme');",
+          "  out.darkSchemeThBg = cs('table.appeal-head th', 'background-color');",
+          "  out.darkSchemeThFg = cs('table.appeal-head th', 'color');",
+          "  out.darkSchemeBodyFg = cs('.appeal-body', 'color');",
+          "  out.darkSchemeNoteBg = cs('.p2-note', 'background-color');",
+          "  out.darkSchemeTyBg = cs('.p2-body .ty', 'background-color');",
+          "  out.darkSchemeTyFg = cs('.p2-body .ty', 'color');",
+          "  d.documentElement.style.colorScheme = prevScheme;",
+          "  d.documentElement.style.background = '';",
           "  if (st.parentNode) st.parentNode.removeChild(st);",
           "  area.style.display = '';",
           "  return JSON.stringify(out);",
@@ -389,6 +403,15 @@
       check('다크 규칙이 덧붙어도 표 머리 = 연회색', o.afterDarkTh === 'rgb(243, 244, 246)', o.afterDarkTh);
       check('다크 규칙이 덧붙어도 섹션 제목 = 연회색', o.afterDarkH2 === 'rgb(243, 244, 246)', o.afterDarkH2);
       check('다크 규칙이 덧붙어도 배너 = #f8fafc', o.afterDarkNote === 'rgb(248, 250, 252)', o.afterDarkNote);
+      // 다크 렌더 환경(color-scheme: dark)에서도 같은 색
+      check('다크 렌더 환경: 용지 흰색 유지', o.darkSchemePageBg === 'rgb(255, 255, 255)', o.darkSchemePageBg);
+      check('다크 렌더 환경: 인쇄 영역 color-scheme은 light', o.darkSchemeScheme === 'light', o.darkSchemeScheme);
+      check('다크 렌더 환경: 표 머리 연회색 유지', o.darkSchemeThBg === 'rgb(243, 244, 246)', o.darkSchemeThBg);
+      check('다크 렌더 환경: 표 머리 검은 글씨 유지', o.darkSchemeThFg === 'rgb(17, 24, 39)', o.darkSchemeThFg);
+      check('다크 렌더 환경: 본문 검은 글씨 유지', o.darkSchemeBodyFg === 'rgb(17, 24, 39)', o.darkSchemeBodyFg);
+      check('다크 렌더 환경: 배너 #f8fafc 유지', o.darkSchemeNoteBg === 'rgb(248, 250, 252)', o.darkSchemeNoteBg);
+      check('다크 렌더 환경: 유형 박스 #fffbeb/#78350f 유지',
+        o.darkSchemeTyBg === 'rgb(255, 251, 235)' && o.darkSchemeTyFg === 'rgb(120, 53, 15)', o.darkSchemeTyBg + ' / ' + o.darkSchemeTyFg);
 
       // 실제 인쇄(PDF 저장) — 이 브라우저는 인쇄하면 downloads 에 PDF 로 남깁니다
       try {
