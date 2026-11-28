@@ -111,6 +111,24 @@
     };
     w.print = function () { w.__QA.printed++; };
     w.confirm = function () { return true; };
+    // 시트 서버가 없는 QA 환경 — 늦게 도착하는 연결 오류가 화면을 덮지 않게 합니다
+    try { w.showOfflineNotice_ = function () {}; } catch (e) {}
+
+    // 화면이 (연결 오류 등으로) 다시 그려져도 처방 셋팅 + 자료실 카드가 있게 보장
+    function ensureGuide(cb) {
+      var d = frame.contentDocument;
+      if (!d || !d.getElementById('notice-archive-card')) {
+        try {
+          w.eval("document.getElementById('login-overlay').classList.add('hidden');" +
+                 "document.getElementById('setup-overlay').classList.add('hidden');" +
+                 "switchMenu('guide');");
+        } catch (e) { check('가이드 화면 다시 그리기', false, String(e && e.message || e)); }
+        setTimeout(cb, 450);
+        return;
+      }
+      cb();
+    }
+    function guard(fn) { return function () { ensureGuide(fn); }; }
 
     try {
       w.eval([
@@ -127,7 +145,7 @@
       ].join('\n'));
     } catch (e) { check('처방 셋팅 화면 그리기', false, String(e && e.message || e)); }
 
-    setTimeout(step2, 500);
+    setTimeout(guard(step2), 500);
 
     function step2() {
       var d = frame.contentDocument;
@@ -144,7 +162,7 @@
 
       // ---- 펼치기 → 서버 조회
       d.getElementById('na-head').click();
-      setTimeout(step3, 500);
+      setTimeout(guard(step3), 500);
     }
 
     function step3() {
@@ -171,7 +189,7 @@
         for (var i = 0; i < box.length; i++) if (box[i].textContent.indexOf('조정') !== -1) return box[i].textContent.length <= 130;
         return false;
       })());
-      setTimeout(step4, 200);
+      setTimeout(guard(step4), 200);
     }
 
     function step4() {
@@ -180,7 +198,7 @@
       var btn = d.querySelector('#na-list [data-archive-id="NR-20261120-101500-1001"] button[onclick^="noticeArchiveToggleItem"]');
       check('📄 초안/요약 다시 보기 버튼', !!btn);
       if (btn) btn.click();
-      setTimeout(step5, 300);
+      setTimeout(guard(step5), 300);
     }
 
     function step5() {
@@ -203,9 +221,10 @@
       check('기록의 병원명이 양식에 들어감', html.indexOf('서울연세내과의원') !== -1);
       check('기록의 대상 품목이 양식에 들어감', html.indexOf('케토롤락 주') !== -1);
       check('기록의 조정코드가 양식에 들어감', html.indexOf('조정코드 0231') !== -1);
-      check('1페이지(제출용)에는 CSO 표기 없음 — 2페이지 제공 표기 1곳만',
-        (html.match(/수메디팜/g) || []).length === 1 && html.indexOf('010-2227-8668') === -1,
-        '수메디팜 ' + (html.match(/수메디팜/g) || []).length + '회');
+      var page1 = html.split('appeal-p2')[0];
+      check('1페이지(제출용)에는 CSO 표기(회사명·연락처) 없음',
+        page1.indexOf('수메디팜') === -1 && page1.indexOf('010-2227-8668') === -1);
+      check('2페이지(원내 참고용)에만 제공 표기', html.indexOf('제공: 수메디팜') !== -1);
 
       // ---- 검색어로 걸러 보기
       var q = d.getElementById('na-q');
@@ -221,7 +240,7 @@
       var kind = d.getElementById('na-kind');
       kind.value = 'notice';
       kind.dispatchEvent(new w.Event('change'));
-      setTimeout(step6, 400);
+      setTimeout(guard(step6), 400);
     }
 
     function step6() {
@@ -234,7 +253,7 @@
       // ---- 삭제
       var dbtn = d.querySelector('#na-list button[onclick^="noticeArchiveDelete"]');
       if (dbtn) dbtn.click();
-      setTimeout(step7, 300);
+      setTimeout(guard(step7), 300);
     }
 
     function step7() {
@@ -257,7 +276,7 @@
         w.eval("NOTICE_DOC.last = null; NOTICE_DOC.meta = { clientCode: 'S001', itemName: '케토롤락 주', docType: 'cut' };");
         w.NOTICE_DOC.file = file;
         w.eval("noticeAnalyze();");
-        setTimeout(step8, 900);
+        setTimeout(guard(step8), 900);
       }, 'image/jpeg', 0.9);
     }
 
@@ -271,7 +290,7 @@
       // ---- STAFF 로 다시 그리면 삭제 버튼이 없어야 함
       w.eval("STATE.isMaster = false; STATE.user = { 아이디: 'choi', 담당자명: '최충의', 권한: 'STAFF' };");
       w.eval("noticeArchiveRestoreUi_();");
-      setTimeout(step9, 300);
+      setTimeout(guard(step9), 300);
     }
 
     function step9() {
