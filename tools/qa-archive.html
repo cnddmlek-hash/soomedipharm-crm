@@ -274,8 +274,8 @@
       } catch (e) { check('시험용 사진 만들기', false, String(e && e.message || e)); }
       c.toBlob(function (blob) {
         var file = new w.File([blob], 'qa-archive.jpg', { type: 'image/jpeg' });
-        w.eval("NOTICE_DOC.last = null; NOTICE_DOC.meta = { clientCode: 'S001', itemName: '케토롤락 주', docType: 'cut' };");
-        w.NOTICE_DOC.file = file;
+        w.__QA_FILE = file;
+        w.eval("NOTICE_DOC.last = null; NOTICE_DOC.meta = { clientCode: 'S001', itemName: '케토롤락 주', docType: 'cut' }; NOTICE_DOC.file = __QA_FILE;");
         w.eval("noticeAnalyze();");
         setTimeout(guard(step8), 900);
       }, 'image/jpeg', 0.9);
