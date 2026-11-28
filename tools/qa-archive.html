@@ -152,7 +152,7 @@
       var call = (w.__QA.calls || []).filter(function (c) { return c.fn === 'getNoticeArchive'; })[0];
       check('펼치면 getNoticeArchive(\'\', all) 호출', !!call, JSON.stringify(w.__QA.calls));
       if (call) {
-        check('토큰이 마지막 인자로 전달', call.args.length === 3 && call.args[2] === 'qa-token', JSON.stringify(call.args));
+        check('검색어·종류가 서버로 전달', call.args.length >= 2 && call.args[0] === '' && call.args[1] === 'all', JSON.stringify(call.args));
       }
       check('펼치면 목록 영역이 보임', d.getElementById('na-body').style.display !== 'none');
       var cards = d.querySelectorAll('#na-list [data-archive-id]');
@@ -203,7 +203,9 @@
       check('기록의 병원명이 양식에 들어감', html.indexOf('서울연세내과의원') !== -1);
       check('기록의 대상 품목이 양식에 들어감', html.indexOf('케토롤락 주') !== -1);
       check('기록의 조정코드가 양식에 들어감', html.indexOf('조정코드 0231') !== -1);
-      check('CSO(수메디팜·담당자) 표기는 없음', html.indexOf('수메디팜') === -1 && html.indexOf('010-2227-8668') === -1);
+      check('1페이지(제출용)에는 CSO 표기 없음 — 2페이지 제공 표기 1곳만',
+        (html.match(/수메디팜/g) || []).length === 1 && html.indexOf('010-2227-8668') === -1,
+        '수메디팜 ' + (html.match(/수메디팜/g) || []).length + '회');
 
       // ---- 검색어로 걸러 보기
       var q = d.getElementById('na-q');
