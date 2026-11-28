@@ -8858,7 +8858,7 @@
        return '<span class="badge ' + cls + '" style="margin-right:4px;">' + esc(text) + '</span>';
      };
      const engineChip = engine === 'gemini'
-       ? chip('🤖 Gemini AI 분석', 'badge-success')
+       ? chip('🤖 Gemini AI 분석' + (r.geminiModel ? ' (' + r.geminiModel + ')' : ''), 'badge-success')
        : (engine === 'ocr-fallback'
          ? chip('📄 기본 OCR 분석 (AI에서 자동 전환)', 'badge-amber')
          : chip('📄 기본 OCR 분석', 'badge-muted'));
@@ -8876,6 +8876,9 @@
          (r.reasonNote
            ? '<div style="margin-top:8px;font-size:12.5px;line-height:1.65;color:var(--text);background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;">' +
                '<b>' + (key === 'cut' ? '🧾 삭감·조정 사유' : '🧾 핵심 취지') + '</b> — ' + esc(r.reasonNote) + '</div>'
+           : '') +
+         (r.geminiNote
+           ? '<div style="margin-top:6px;font-size:11.5px;color:var(--muted);">' + esc(r.geminiNote) + '</div>'
            : '') +
          (lines.length
            ? '<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--text);">' +
@@ -11380,8 +11383,8 @@
              '<input type="password" id="st-gemini" placeholder="' + (STATE.geminiConfigured ? '키가 등록되어 있습니다 (변경 시에만 입력)' : '미등록 - 무료 드라이브 OCR로 분석') + '" />' +
              '<small style="display:block;margin-top:4px;color:var(--muted);font-size:11.5px;line-height:1.55;">' +
                'Google AI Studio <b>aistudio.google.com/apikey</b> 에서 무료 발급 → 붙여넣고 저장. ' +
-               '키가 있으면 고시문·삭감통보서를 <b>Gemini 2.5 Flash</b>가 직접 보고 요약과 이의신청 초안을 씁니다. ' +
-               '키가 없거나 한도·오류가 나면 자동으로 기본 OCR로 전환됩니다.' +
+               '키가 있으면 고시문·삭감통보서를 <b>Gemini 4 Neon → 3.8 Flash → 3.5 Flash Lite</b> 순서로 직접 보고 요약과 이의신청 초안을 씁니다. ' +
+               '키가 없거나 모델이 모두 응답하지 않으면 자동으로 기본 OCR로 전환됩니다.' +
              '</small>' +
            '</div>' +
          '</div>' +

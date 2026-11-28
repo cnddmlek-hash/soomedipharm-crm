@@ -128,6 +128,8 @@
   var GEMINI_RESULT = {
     success: true,
     analysisEngine: 'gemini',
+    geminiModel: 'gemini-4-neon',
+    geminiModelLabel: 'Gemini 4 Neon',
     docKind: '삭감통보서',
     docKindKey: 'cut',
     summaryLines: [
@@ -167,7 +169,8 @@
     var cardText = $('st-gemini') ? String($('st-gemini').closest('.card').textContent || '') : '';
     out(cardText.indexOf('GEMINI_API_KEY') !== -1 && cardText.indexOf('AI 고시문·삭감') !== -1, '라벨에 GEMINI_API_KEY (AI 고시문·삭감 분석용)');
     out(cardText.indexOf('aistudio.google.com/apikey') !== -1, '무료 키 발급 안내(aistudio.google.com/apikey)');
-    out(cardText.indexOf('Gemini 2.5 Flash') !== -1, '어떤 모델이 읽는지 안내(Gemini 2.5 Flash)');
+    out(cardText.indexOf('Gemini 4 Neon') !== -1 && cardText.indexOf('3.8 Flash') !== -1 && cardText.indexOf('3.5 Flash Lite') !== -1,
+      '어떤 모델 순서로 읽는지 안내(Gemini 4 Neon → 3.8 Flash → 3.5 Flash Lite)');
     out(cardText.indexOf('자동으로 기본 OCR로 전환') !== -1, '한도·오류 시 OCR 자동 전환 안내');
     out(!!$('st-hira'), '기존 HIRA_API_KEY 칸도 그대로 있다');
     var hiraTop = $('st-hira').getBoundingClientRect().top;
@@ -217,7 +220,7 @@
     W().eval('renderNoticeResult_()');
     await sleep(300);
     var resText = txt('notice-result');
-    out(resText.indexOf('🤖 Gemini AI 분석') !== -1, 'analysisEngine=gemini → "🤖 Gemini AI 분석" 배지');
+    out(resText.indexOf('🤖 Gemini AI 분석 (gemini-4-neon)') !== -1, 'analysisEngine=gemini → "🤖 Gemini AI 분석 (gemini-4-neon)" 배지');
     out(resText.indexOf('📄 기본 OCR 분석') === -1, 'Gemini 결과에는 OCR 배지가 붙지 않는다');
     out(resText.indexOf('🧾 삭감·조정 사유') !== -1 && resText.indexOf('1일 1회') !== -1, '삭감·조정 사유 한 줄 요약이 보인다');
     out(resText.indexOf('조정코드 0231') !== -1 && resText.indexOf('통보일 2026-11-20') !== -1, '코드·날짜 칩이 보인다');
@@ -235,7 +238,8 @@
     // fallback 배지
     var fb = JSON.parse(JSON.stringify(GEMINI_RESULT));
     fb.analysisEngine = 'ocr-fallback';
-    fb.message = '(Gemini AI 분석을 쓰지 못해 무료 OCR 로 읽었습니다 — Gemini 응답 오류 (HTTP 429): Quota exceeded) 삭감통보서 로 읽었습니다 — 요약 3줄.';
+    fb.geminiModel = '';
+    fb.message = '(Gemini AI 분석을 쓰지 못해 무료 OCR 로 읽었습니다 — gemini-4-neon: Gemini 응답 오류 (HTTP 429): Quota exceeded) 삭감통보서 로 읽었습니다 — 요약 3줄.';
     W().eval('NOTICE_DOC.last = ' + JSON.stringify(fb) + ';');
     W().eval('renderNoticeResult_()');
     await sleep(250);

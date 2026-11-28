@@ -43,18 +43,29 @@ getSettingsMap_ = function () {
 };
 
 // ---- Gemini 호출 모의 -----------------------------------------------------
-var __GEMINI = { mode: 'ok', status: 200, reply: '', calls: [] };
+//  mode: 'ok' | 'throw' | 'http' | 'empty'  — 모든 모델에 같이 적용
+//  failModels: { 'gemini-4-neon': { status: 404 } }  — 특정 모델만 실패
+var __GEMINI = { mode: 'ok', status: 200, reply: '', calls: [], failModels: null };
 var __ORIG_FETCH = UrlFetchApp.fetch;
 UrlFetchApp.fetch = function (url, opts) {
-  if (String(url).indexOf('generativelanguage.googleapis.com') !== -1) {
+  var u = String(url);
+  if (u.indexOf('generativelanguage.googleapis.com') !== -1) {
     var body = {};
     try { body = JSON.parse((opts && opts.payload) || '{}'); } catch (e) { body = {}; }
+    var hit = u.match(/models\/([^:\/]+):generateContent/);
+    var model = hit ? hit[1] : '';
     __GEMINI.calls.push({
-      url: String(url),
+      url: u,
+      model: model,
       method: String((opts && opts.method) || ''),
       contentType: String((opts && opts.contentType) || ''),
       body: body
     });
+    var per = (__GEMINI.failModels && __GEMINI.failModels[model]) || null;
+    if (per) {
+      if (per.throw) throw new Error(per.message || '주소를 가져올 수 없습니다. (연결 시간 초과)');
+      return new __Resp(per.status || 500, { error: { message: per.message || 'model error' } });
+    }
     if (__GEMINI.mode === 'throw') throw new Error('주소를 가져올 수 없습니다. (연결 시간 초과)');
     if (__GEMINI.mode === 'http') {
       return new __Resp(__GEMINI.status, { error: { message: 'Quota exceeded', status: 'RESOURCE_EXHAUSTED' } });
@@ -194,6 +205,7 @@ function __resetGemini(reply) {
   __GEMINI.status = 200;
   __GEMINI.reply = typeof reply === 'string' ? reply : JSON.stringify(reply || GEMINI_CUT);
   __GEMINI.calls = [];
+  __GEMINI.failModels = null;
   __FETCH.mode = 'ok';
   __FETCH.ocrText = CUT_TEXT;
   __FETCH.calls = [];
@@ -229,8 +241,12 @@ __t('analyze(Gemini) — 삭감통보서: 요약·코드·날짜·초안·사유
   __ok(r.appealDraft.indexOf('[이의신청 / 재심사조정청구 사유서 초안]') === 0, '초안 제목');
   __ok(r.appealDraft.indexOf('[환자 상병/진료내역 기재]') !== -1, '환자정보 빈칸 유지');
   __ok(r.reasonNote.indexOf('삭감') !== -1, 'reasonNote: ' + r.reasonNote);
-  __ok(r.message.indexOf('🤖 Gemini AI') === 0, '안내: ' + r.message);
+  __eq(r.geminiModel, 'gemini-4-neon');
+  __eq(r.geminiModelLabel, 'Gemini 4 Neon');
+  __ok(r.message.indexOf('🤖 Gemini 4 Neon') === 0, '안내: ' + r.message);
   __ok(!r.geminiError, 'geminiError 없음');
+  __eq(__GEMINI.calls.length, 1);
+  __eq(__GEMINI.calls[0].model, 'gemini-4-neon');
   // Gemini 성공 시 무료 드라이브 OCR(업로드/삭제)은 부르지 않음
   __eq(__FETCH.calls.length, 0);
 });
@@ -243,7 +259,7 @@ __t('analyze(Gemini) — 요청 URL·inline_data·responseMimeType·프롬프트
   }, 'tok');
   __eq(__GEMINI.calls.length, 1);
   var c = __GEMINI.calls[0];
-  __ok(c.url.indexOf('models/gemini-2.5-flash:generateContent') !== -1, '모델 URL: ' + c.url);
+  __ok(c.url.indexOf('models/gemini-4-neon:generateContent') !== -1, '1순위 모델 URL: ' + c.url);
   __ok(c.url.indexOf('key=AIza-1234') !== -1, '키 전달');
   __eq(c.method.toLowerCase(), 'post');
   __ok(/application\/json/.test(c.contentType), 'contentType');
@@ -258,6 +274,61 @@ __t('analyze(Gemini) — 요청 URL·inline_data·responseMimeType·프롬프트
   __ok(prompt.indexOf('[환자 상병/진료내역 기재]') !== -1, '환자정보 빈칸 지시');
   __ok(prompt.indexOf('서울연세내과의원') !== -1, '거래처명 반영');
   __ok(prompt.indexOf('케토롤락 주') !== -1, '품목명 반영');
+});
+
+__t('모델 순서 — 1순위 gemini-4-neon 이 404 면 2순위 gemini-3.8-flash 로 넘어감', function () {
+  __resetGemini(GEMINI_CUT);
+  __GEMINI.failModels = { 'gemini-4-neon': { status: 404, message: 'models/gemini-4-neon is not found for API version v1beta' } };
+  var r = analyzeNoticeOrCutDoc({ fileName: 'cut.jpg', mimeType: 'image/jpeg', base64: 'aGVsbG8=' }, 'tok');
+  __eq(r.analysisEngine, 'gemini');
+  __eq(r.geminiModel, 'gemini-3.8-flash');
+  __eq(r.geminiModelLabel, 'Gemini 3.8 Flash');
+  __eq(__GEMINI.calls.length, 2);
+  __eq(__GEMINI.calls[0].model, 'gemini-4-neon');
+  __eq(__GEMINI.calls[1].model, 'gemini-3.8-flash');
+  __ok(r.geminiNote && r.geminiNote.indexOf('gemini-4-neon') !== -1, '앞선 모델 실패 안내: ' + r.geminiNote);
+  __ok(!r.geminiError, '성공했으므로 geminiError 없음');
+  // 같은 그림을 두 모델에 그대로 보낸다 (inline_data 동일)
+  __eq(__GEMINI.calls[1].body.contents[0].parts[1].inline_data.data, 'aGVsbG8=');
+});
+
+__t('모델 순서 — 1·2순위 실패 시 3순위 gemini-3.5-flash-lite 로 마지막 시도', function () {
+  __resetGemini(GEMINI_GOSI);
+  __GEMINI.failModels = {
+    'gemini-4-neon': { status: 404, message: 'not found' },
+    'gemini-3.8-flash': { status: 503, message: 'overloaded' }
+  };
+  var r = analyzeNoticeOrCutDoc({ fileName: 'gosi.jpg', mimeType: 'image/jpeg', base64: 'aGVsbG8=' }, 'tok');
+  __eq(r.analysisEngine, 'gemini');
+  __eq(r.geminiModel, 'gemini-3.5-flash-lite');
+  __eq(__GEMINI.calls.length, 3);
+  __eq(r.docKind, '고시·공지');
+});
+
+__t('모델 순서 — 1순위 타임아웃(연결 실패)도 다음 모델로 넘어감', function () {
+  __resetGemini(GEMINI_CUT);
+  __GEMINI.failModels = { 'gemini-4-neon': { throw: true, message: '주소를 가져올 수 없습니다. (연결 시간 초과)' } };
+  var r = analyzeNoticeOrCutDoc({ fileName: 'cut.jpg', mimeType: 'image/jpeg', base64: 'aGVsbG8=' }, 'tok');
+  __eq(r.analysisEngine, 'gemini');
+  __eq(r.geminiModel, 'gemini-3.8-flash');
+  __eq(__GEMINI.calls.length, 2);
+});
+
+__t('모델 순서 — 세 모델이 모두 실패하면 실패 사유 세 개를 남기고 무료 OCR 로 전환', function () {
+  __resetGemini(GEMINI_CUT);
+  __GEMINI.failModels = {
+    'gemini-4-neon': { status: 404, message: 'not found' },
+    'gemini-3.8-flash': { status: 429, message: 'Quota exceeded' },
+    'gemini-3.5-flash-lite': { status: 500, message: 'internal error' }
+  };
+  var r = analyzeNoticeOrCutDoc({ fileName: 'cut.jpg', mimeType: 'image/jpeg', base64: 'aGVsbG8=' }, 'tok');
+  __eq(r.analysisEngine, 'ocr-fallback');
+  __eq(__GEMINI.calls.length, 3);
+  __ok([ 'gemini-4-neon', 'gemini-3.8-flash', 'gemini-3.5-flash-lite' ].every(function (m) { return r.geminiError.indexOf(m) !== -1; }),
+    '실패 사유에 세 모델: ' + r.geminiError);
+  __ok(r.ocrOk && r.docKind === '삭감통보서', 'OCR 결과는 그대로');
+  __eq(r.geminiModel, '');
+  __ok(r.message.indexOf('(Gemini AI 분석을 쓰지 못해 무료 OCR 로 읽었습니다') === 0, '안내: ' + r.message.slice(0, 60));
 });
 
 __t('analyze(Gemini) — 종류를 삭감통보서로 고르면 그 종류 우선', function () {
@@ -394,7 +465,7 @@ __t('apiStatus_ — geminiConfigured · geminiReader 표식', function () {
   __SETTINGS = { GEMINI_API_KEY: 'AIza-1234' };
   var s = apiStatus_();
   __eq(s.geminiConfigured, true);
-  __ok(s.geminiReader.indexOf('gemini-2.5-flash') !== -1, 'geminiReader: ' + s.geminiReader);
+  __ok(s.geminiReader.indexOf('gemini-4-neon > gemini-3.8-flash > gemini-3.5-flash-lite') === 0, 'geminiReader: ' + s.geminiReader);
   __eq(s.noticeReader, 'analyze+v1.28');
   __SETTINGS = {};
   __eq(apiStatus_().geminiConfigured, false);
