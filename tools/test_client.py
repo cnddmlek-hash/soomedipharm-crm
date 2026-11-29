@@ -3925,6 +3925,10 @@ def main():
     check(bool(_bfmedia) and 'repeat(2' in _bfmedia.group(1), '폰에서 1장 브리핑 통계가 2칸으로 접히지 않습니다')
     check(re.search(r'@media \(max-width: 768px\) \{[\s\S]{0,400}?\.bf-kv \{ grid-template-columns: 1fr; \}', raw) is not None,
           '폰에서 1장 브리핑 기본정보가 1열로 접히지 않습니다(가로 스크롤 위험)')
+    # v1.43 — 모바일 «당겨서 새로고침» 차단 + PWA 세로 고정
+    check('html, body { overscroll-behavior-y: none; }' in raw, '모바일 당겨서 새로고침 차단(overscroll-behavior-y)이 없습니다')
+    _mani = json.load(open(os.path.join(PROJECT, 'manifest.json'), encoding='utf-8'))
+    check(_mani.get('orientation') == 'portrait', 'PWA 화면 방향이 세로 고정(portrait)이 아닙니다: %s' % _mani.get('orientation'))
 
     try:
         import quickjs as _qjs43
