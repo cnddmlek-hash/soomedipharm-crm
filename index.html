@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.37</title>
+ <title>수메디팜 미니 CRM v1.38</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -992,7 +992,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.37</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.38</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1410,7 +1410,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.37</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.38</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1427,7 +1427,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.37</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.38</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1448,7 +1448,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.37';   // v1.37 — 📌 공지사항 · 💬 소통 게시판 글 카드: 모바일에서 제목이 버튼에 눌리지 않게
+   const APP_VERSION = 'v1.38';   // v1.38 — 🏥 거래처 목록 카드 접기/펼치기 · 시트 서버 새 v1.34 주소 자동 전환
 
    const STATE = {
      // 로그인/권한
@@ -1584,6 +1584,7 @@
      clientProfileResult: null,
      clientProfileQuery: '',      // v1.29 — 원장님 정보 검색 입력값 (카드를 다시 그려도 유지)
      doctorSearchOpen: false,     // v1.29 — 🎂 원장님 정보 검색 카드 펼침 여부 (기본은 접힘)
+     clientsListOpen: false,      // v1.38 — 🏥 등록 거래처 목록 카드 펼침 여부 (기본은 접힘, 등록·수정·비활성 후에도 유지)
      profileEditCode: '',
      birthdayStatus: null,
      birthdayHidden: '',
@@ -3976,6 +3977,7 @@
 
    function renderClientsPage(container) {
      const list = STATE.clients || [];
+     const clientsOpen = Boolean(STATE.clientsListOpen);
 
      container.innerHTML =
        '<div class="page-header">' +
@@ -4002,8 +4004,15 @@
          '</div>' +
        '</div>' +
        '<div class="card" id="client-card">' +
-         '<div class="toolbar">' +
-           '<input type="text" id="client-search" style="max-width:260px;" placeholder="거래처명, 코드, 담당자, 진료과 검색" autocomplete="off" value="' + esc(STATE.clientSearch) + '" oninput="applyClientFilter()" oncompositionend="applyClientFilter()" />' +
+         '<div class="collapse-head" id="cl-head" role="button" tabindex="0" aria-expanded="' + (clientsOpen ? 'true' : 'false') + '"' +
+           ' onclick="toggleClientsList()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleClientsList();}">' +
+           '<div class="card-title cp-card-title"><span>🏥 등록 거래처 목록 (<span id="client-count-card">0</span>건)</span>' +
+             '<small style="font-weight:500;font-size:12px;color:var(--muted);">검색어·유통구분으로 걸러 보기</small></div>' +
+           '<span class="collapse-caret" id="cl-caret">' + (clientsOpen ? '접기 ▲' : '펼치기 ▼') + '</span>' +
+         '</div>' +
+         '<div class="collapse-summary muted" id="cl-summary"' + (clientsOpen ? ' style="display:none;"' : '') + '>' + esc(clientsListSummary_()) + '</div>' +
+         '<div class="toolbar" style="margin-top:10px;">' +
+           '<input type="text" id="client-search" style="max-width:260px;" placeholder="거래처명, 코드, 담당자, 진료과 검색" autocomplete="off" value="' + esc(STATE.clientSearch) + '" oninput="applyClientFilter(true)" oncompositionend="applyClientFilter(true)" />' +
            '<select id="client-dist" style="max-width:130px;" onchange="STATE.clientDistFilter=this.value;applyClientFilter()">' +
              '<option value="">전체 유통구분</option>' +
              ['의원','병원','약국','도매'].map(function(d){ return '<option value="'+d+'" '+(STATE.clientDistFilter===d?'selected':'')+'>'+d+'</option>'; }).join('') +
@@ -4012,7 +4021,7 @@
              '<input type="checkbox" id="client-inactive" style="width:auto;" ' + (STATE.clientShowInactive ? 'checked' : '') + ' onchange="STATE.clientShowInactive=this.checked;applyClientFilter()" /> 비활성 거래처 포함' +
            '</label>' +
          '</div>' +
-         '<div id="client-list">' +
+         '<div id="client-list"' + (clientsOpen ? '' : ' style="display:none;"') + '>' +
            '<div class="table-wrap desktop-table">' +
              '<table><thead><tr>' +
                '<th>코드</th><th>거래처명</th><th>유통구분</th><th>진료과</th><th>담당자</th><th>연락처</th><th>이메일</th><th class="center">경고기준</th><th class="center">상태</th><th class="center">관리</th>' +
@@ -4073,7 +4082,7 @@
     * 거래처 검색어·유통구분·비활성 필터를 "행 표시 여부"만 바꿔 적용한다.
     * 목록과 검색 입력칸을 다시 그리지 않으므로, 한글 조합(IME) 중에도 포커스·커서·입력값이 끊기지 않는다.
     */
-   function applyClientFilter() {
+   function applyClientFilter(expandOnQuery) {
      const card = document.getElementById('client-card');
      if (!card) return;
      const qEl = document.getElementById('client-search');
@@ -4101,8 +4110,59 @@
      if (emptyRow) emptyRow.style.display = shown ? 'none' : '';
      const emptyMobile = document.getElementById('client-empty-mobile');
      if (emptyMobile) emptyMobile.style.display = shown ? 'none' : '';
+     // v1.38 — 검색어를 입력하면 접혀 있던 거래처 목록 카드를 자동으로 펼칩니다.
+     if (expandOnQuery && q && !STATE.clientsListOpen) {
+       STATE.clientsListOpen = true;
+       applyClientsListState_();
+     }
      const countEl = document.getElementById('client-count');
      if (countEl) countEl.textContent = String(shown);
+     const countCardEl = document.getElementById('client-count-card');
+     if (countCardEl) countCardEl.textContent = String(shown);
+     updateClientsListSummary_();
+   }
+
+   // =========================================================================
+   // v1.38 — 🏥 등록 거래처 목록 카드 접기/펼치기 (위의 두 카드와 같은 모양)
+   //   · 기본은 접힘 — 페이지를 열면 제목·요약 한 줄만 보이고 표는 숨김
+   //   · 검색어를 입력하거나 [펼치기 ▼]를 누르면 펴지고, STATE 에 상태를 두어
+   //     신규 등록·수정·비활성처럼 목록을 다시 그려도 지금 펼침 상태를 유지합니다.
+   // =========================================================================
+   /** 접힌 카드 머리에 보일 한 줄 요약 */
+   function clientsListSummary_() {
+     const total = (STATE.clients || []).length;
+     let shown = 0;
+     const card = document.getElementById('client-card');
+     if (card) {
+       const rows = card.querySelectorAll('tr[data-client-item]');
+       for (let i = 0; i < rows.length; i++) if (rows[i].style.display !== 'none') shown++;
+     }
+     if (shown && shown !== total) return '검색 결과 ' + shown + '곳 / 전체 ' + total + '곳 · 클릭해서 펼치기';
+     return '전체 ' + total + '곳 · 클릭해서 펼치기';
+   }
+
+   function updateClientsListSummary_() {
+     const sum = document.getElementById('cl-summary');
+     if (sum) sum.textContent = clientsListSummary_();
+   }
+
+   /** 머리(화살표·펼침 상태)와 목록 본문만 바꿉니다. 검색어·필터는 그대로 유지됩니다. */
+   function applyClientsListState_() {
+     const open = Boolean(STATE.clientsListOpen);
+     const body = document.getElementById('client-list');
+     if (body) body.style.display = open ? '' : 'none';
+     const head = document.getElementById('cl-head');
+     if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+     const caret = document.getElementById('cl-caret');
+     if (caret) caret.textContent = open ? '접기 ▲' : '펼치기 ▼';
+     const sum = document.getElementById('cl-summary');
+     if (sum) sum.style.display = open ? 'none' : '';
+     updateClientsListSummary_();
+   }
+
+   function toggleClientsList() {
+     STATE.clientsListOpen = !STATE.clientsListOpen;
+     applyClientsListState_();
    }
 
    // =========================================================================
