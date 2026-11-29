@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.38</title>
+ <title>수메디팜 미니 CRM v1.39</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -992,7 +992,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.38</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.39</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1410,7 +1410,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.38</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.39</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1427,7 +1427,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.38</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.39</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1448,7 +1448,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.38';   // v1.38 — 🏥 거래처 목록 카드 접기/펼치기 · 시트 서버 새 v1.34 주소 자동 전환
+   const APP_VERSION = 'v1.39';   // v1.39 — 구버전 시트 서버 응답 시 새 기본 주소로 자동 전환 + 1회 재시도
 
    const STATE = {
      // 로그인/권한
@@ -1627,6 +1627,67 @@
      'AKfycbwUsVA1XUyCTVRxHOma-umbixyb3ctObwWwiQEwFR_qlOvgJ-NXTTSjjKs3P9mJFctoQQ'   // v1.19 시트 서버
    ];
 
+   // v1.39 — 시트 서버 최소 버전. 응답의 appVersion 이 이보다 낮으면(구버전 배포) 새 기본 주소로 자동 전환합니다.
+   //  · 위 목록(LEGACY_SERVER_IDS)에 없는 «또 다른 예전 배포 주소» 가 localStorage 에 남아 있어도
+   //    서버가 스스로 밝힌 버전으로 판별하므로 걸러집니다.
+   const REQUIRED_SERVER_VERSION = 'v1.34';
+
+   /** 'v1.19' · '1.8' · 'v1.34.2' 같은 버전 문자열 비교 — a<b 는 음수, 같으면 0, a>b 는 양수 (해석 불가는 null) */
+   function compareAppVer_(a, b) {
+     function parts_(v) {
+       const nums = String(v === null || v === undefined ? '' : v).match(/\d+/g);
+       return nums ? nums.map(function (n) { return parseInt(n, 10) || 0; }) : null;
+     }
+     const pa = parts_(a);
+     const pb = parts_(b);
+     if (!pa || !pb) return null;                 // 'v' 만 있거나 숫자가 없으면 비교하지 않음
+     const len = Math.max(pa.length, pb.length);
+     for (let i = 0; i < len; i++) {
+       const x = pa[i] || 0;
+       const y = pb[i] || 0;
+       if (x !== y) return x < y ? -1 : 1;        // 'v1.9' < 'v1.34' (숫자 비교)
+     }
+     return 0;
+   }
+
+   /** 서버 응답(봉투)에서 appVersion 을 꺼냅니다 — 봉투·result 어느 쪽에 있어도 찾습니다. */
+   function envelopeAppVersion_(json) {
+     if (!json || typeof json !== 'object') return '';
+     const direct = json.appVersion || json.version;
+     if (direct) return String(direct).trim();
+     const inner = json.result && typeof json.result === 'object'
+       ? (json.result.appVersion || json.result.version) : '';
+     return inner ? String(inner).trim() : '';
+   }
+
+   /**
+    * v1.39 — 이 응답이 «예전 시트 서버(구버전 배포)» 것인지 판정합니다.
+    *   · appVersion 이 REQUIRED_SERVER_VERSION(v1.34) 미만  → 예전 서버
+    *   · «허용되지 않은 함수» 오류                         → 그 함수가 없던 예전 서버
+    *  버전을 못 읽었고 다른 오류(로그인 만료·네트워크 등)면 예전 서버라고 단정하지 않습니다.
+    */
+   function isLegacyServerResponse_(res, err) {
+     const ver = envelopeAppVersion_(res) || (err && err.appVersion ? String(err.appVersion).trim() : '');
+     if (ver) {
+       const cmp = compareAppVer_(ver, REQUIRED_SERVER_VERSION);
+       if (cmp !== null && cmp < 0) return true;
+     }
+     if (err) {
+       const msg = String((err && err.message) || err || '');
+       if (/허용되지 않은 함수|NOT_ALLOWED|스크립트 함수를 찾을 수 없습니다/.test(msg)) return true;
+     }
+     return false;
+   }
+
+   /** 지금 주소가 새 기본 주소(DEFAULT_SERVER_URL)와 같은지 — 배포 ID 기준 */
+   function isDefaultServerUrl_() {
+     const cur = getServerUrl();
+     if (!cur || cur === DEFAULT_SERVER_URL) return true;
+     const a = serverDeployId_(cur).toUpperCase();
+     const b = serverDeployId_(DEFAULT_SERVER_URL).toUpperCase();
+     return Boolean(a && b && a === b);
+   }
+
    function isAppsScriptHost() {
      return Boolean(typeof google !== 'undefined' && google.script && google.script.run);
    }
@@ -1748,9 +1809,15 @@
          throw err;
        }
        if (json.ok === false) {
-         throw serverError_((json.error && json.error.message) || '시트 서버 오류가 발생했습니다.');
+         const e = serverError_((json.error && json.error.message) || '시트 서버 오류가 발생했습니다.');
+         e.appVersion = envelopeAppVersion_(json);   // v1.39 — 오류를 낸 서버의 버전(구버전 판별용)
+         throw e;
        }
-       return json.result;
+       // v1.39 — 호출한 서버의 버전을 함께 돌려줍니다 (구버전이면 runServer 가 새 주소로 1회 재시도)
+       return {
+         result: json.result === undefined ? null : json.result,
+         appVersion: envelopeAppVersion_(json)
+       };
      }).catch(function (err) {
        if (err && (err instanceof TypeError || /Failed to fetch|NetworkError|Load failed|ERR_NETWORK/i.test(String(err.message || '')))) {
          const ne = serverError_('시트 서버에 연결하지 못했습니다. 인터넷 연결과 웹앱 주소를 확인해 주세요.');
@@ -1781,10 +1848,13 @@
        }
        window[cbName] = function (res) {
          if (res && res.ok === false) {
-           finish(serverError_((res.error && res.error.message) || '시트 서버 오류가 발생했습니다.'));
+           const e = serverError_((res.error && res.error.message) || '시트 서버 오류가 발생했습니다.');
+           e.appVersion = envelopeAppVersion_(res);   // v1.39 — 오류를 낸 서버의 버전
+           finish(e);
            return;
          }
-         finish(null, res ? res.result : null);
+         // v1.39 — 봉투(appVersion 포함)를 그대로 넘겨 구버전 서버인지 판별할 수 있게 합니다
+         finish(null, res || null);
        };
        script.onerror = function () { finish(serverError_('시트 서버에 연결하지 못했습니다.')); };
        script.src = base + (base.indexOf('?') === -1 ? '?' : '&') + query + '&callback=' + cbName;
@@ -1798,7 +1868,14 @@
      const query = 'action=api&fn=' + encodeURIComponent(fnName) +
        '&args=' + encodeURIComponent(JSON.stringify(fullArgs || [])) +
        '&token=' + encodeURIComponent(STATE.authToken || '');
-     return jsonpGet_(base, query);
+     return jsonpGet_(base, query).then(function (env) {
+       // v1.39 — 봉투(appVersion 포함)를 { result, appVersion } 로 맞춰 돌려줍니다
+       const e = env && typeof env === 'object' ? env : {};
+       return {
+         result: Object.prototype.hasOwnProperty.call(e, 'result') ? e.result : null,
+         appVersion: envelopeAppVersion_(e)
+       };
+     });
    }
 
    // POST(fetch) 응답을 읽을 수 없는 환경이면 JSONP 로 자동 전환해서 기억합니다.
@@ -1857,26 +1934,57 @@
          return;
        }
 
+       // v1.39 — 예전 시트 서버(구버전 배포)가 응답하면 새 기본 주소(DEFAULT_SERVER_URL)로 갈아끼우고
+       //          같은 요청을 «딱 한 번» 다시 보냅니다. 재시도에는 _retriedDefault 표시를 달아 무한 루프를 막습니다.
+       function retryWithDefaultServer_(env, err) {
+         if (options._retriedDefault) return false;
+         if (isDefaultServerUrl_()) return false;
+         if (!isLegacyServerResponse_(env, err)) return false;
+         setServerUrl(DEFAULT_SERVER_URL);   // localStorage 의 예전 주소를 새 기본 주소로 교체
+         setTransport('auto');               // 예전 서버에서 JSONP 로 학습됐어도 새 주소에서는 POST 부터
+         runServer(fnName, args, Object.assign({}, options, { _retriedDefault: true, silent: true }))
+           .then(done).catch(fail);
+         return true;
+       }
+       function delivered_(env) {
+         if (env && env.appVersion) STATE.serverVersion = String(env.appVersion);
+         done(env && typeof env === 'object' ? env.result : null);
+       }
+
        // 이미 JSONP 모드로 학습되었으면 바로 JSONP (단, 너무 큰 요청은 POST 로)
        if (getTransport() === 'jsonp' && JSON.stringify(fullArgs).length < 6000) {
-         jsonpToSheetServer(fnName, fullArgs).then(done).catch(fail);
+         jsonpToSheetServer(fnName, fullArgs).then(function (env) {
+           if (retryWithDefaultServer_(env, null)) return;
+           delivered_(env);
+         }).catch(function (err) {
+           if (retryWithDefaultServer_(null, err)) return;
+           fail(err);
+         });
          return;
        }
 
-       postToSheetServer(fnName, fullArgs).then(done).catch(function (err) {
+       postToSheetServer(fnName, fullArgs).then(function (env) {
+         if (retryWithDefaultServer_(env, null)) return;
+         delivered_(env);
+       }).catch(function (err) {
          if (err && err.network) {
            if (READONLY_FNS.indexOf(fnName) !== -1) {
              // 응답만 못 받은 경우 → JSONP 로 한 번더 (읽기 전용이라 중복 되어도 안전)
-             jsonpToSheetServer(fnName, fullArgs).then(function (res) {
+             jsonpToSheetServer(fnName, fullArgs).then(function (env) {
                setTransport('jsonp');   // 이후 모든 호출은 JSONP 로
-               done(res);
-             }).catch(fail);
+               if (retryWithDefaultServer_(env, null)) return;
+               delivered_(env);
+             }).catch(function (err2) {
+               if (retryWithDefaultServer_(null, err2)) return;
+               fail(err2);
+             });
              return;
            }
            setTransport('jsonp');     // 다음 시도부터는 JSONP 로 보내도록 기억
            fail(serverError_(err.message + ' (작업이 서버에 반영되었을 수 있으니 [🔄 새로고침]으로 확인해 주세요.)'));
            return;
          }
+         if (retryWithDefaultServer_(null, err)) return;
          fail(err);
        });
      });
@@ -3577,6 +3685,9 @@
        return;
      }
 
+     // v1.39 — 부팅과 동시에(백그라운드) 구버전 시트 서버 응답을 확인해 새 기본 주소로 갈아끼웁니다.
+     syncServerUrlOnBoot_();
+
      // v1.24 — 기기에 남겨 둔 로그인 세션(localStorage)부터 확인합니다.
      const stored = readStoredSession();
      let token = stored ? stored.token : '';
@@ -3849,11 +3960,11 @@
      showSetupOverlay();
    }
 
-   /** 웹앱 생존 확인 (JSONP 우선 → 안 되면 fetch) */
+   /** 웹앱 생존 확인 (JSONP 우선 → 안 되면 fetch) — 서버 상태(version 포함)를 돌려줍니다. */
    async function pingSheetServer(url) {
      try {
-       const res = await jsonpGet_(url, 'action=ping');
-       if (res && res.ok !== false) return res || {};
+       const env = await jsonpGet_(url, 'action=ping');   // v1.39 — 이제 봉투 전체가 옵니다
+       if (env && env.ok !== false) return (env && env.result) || {};
      } catch (e) { /* fetch 로 한 번 더 시도 */ }
      const r = await fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'action=ping', { method: 'GET', cache: 'no-store' });
      const text = await r.text();
@@ -3861,6 +3972,30 @@
      try { json = JSON.parse(text); } catch (e) { json = null; }
      if (!json || json.ok !== true) throw serverError_('응답을 해석하지 못했습니다. (HTTP ' + r.status + ')');
      return json.result || {};
+   }
+
+   /**
+    * v1.39 — 앱을 켜자마자 «백그라운드»로 지금 주소의 시트 서버 버전을 확인해,
+    *  구버전(v1.34 미만)이면 새 기본 주소(DEFAULT_SERVER_URL)로 갈아끼웁니다.
+    *  · 화면을 붙잡지 않도록 await 하지 않고 부릅니다(응답이 없으면 그냥 포기 — 평소 흐름 그대로).
+    */
+   function syncServerUrlOnBoot_() {
+     try {
+       if (isAppsScriptHost()) return;
+       if (isDefaultServerUrl_()) return;      // 이미 새 기본 주소면 확인할 필요 없음
+       const url = getServerUrl();
+       if (!url) return;
+       pingSheetServer(url).then(function (info) {
+         const ver = (info && (info.appVersion || info.version)) || '';
+         if (!ver) return;
+         const cmp = compareAppVer_(ver, REQUIRED_SERVER_VERSION);
+         if (cmp === null || cmp >= 0) return;
+         setServerUrl(DEFAULT_SERVER_URL);     // localStorage 의 구버전 주소 교체
+         setTransport('auto');
+         STATE.serverVersion = REQUIRED_SERVER_VERSION;   // 새 주소는 v1.34 이상
+         showToast('시트 서버 주소를 새 기본 주소(v1.34)로 자동 전환했습니다.');
+       }).catch(function () { /* 연결 실패는 무시 — 기존 오프라인 안내 흐름이 처리 */ });
+     } catch (e) { /* 부팅 흐름을 막지 않음 */ }
    }
 
    async function testServerUrl() {
