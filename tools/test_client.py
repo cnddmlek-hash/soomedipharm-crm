@@ -321,8 +321,31 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v30'" in _sw, '서비스워커 캐시가 v30 이 아닙니다')
-    check('soomedipharm-crm-v29' not in _sw, '서비스워커 캐시 이름이 v29 로 남아 있습니다')
+    check("'soomedipharm-crm-v31'" in _sw, '서비스워커 캐시가 v31 이 아닙니다')
+    check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
+
+    # 기본 시트 서버 주소 고정 (v1.36) — 새 기기·빈 캐시에서 '시트 서버 연결하기' 없이 바로 로그인
+    _DEFAULT_MAIN = 'AKfycbwUsVA1XUyCTVRxHOma-umbixyb3ctObwWwiQEwFR_qlOvgJ-NXTTSjjKs3P9mJFctoQQ'
+    check("const DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/%s/exec';" % _DEFAULT_MAIN in js,
+          '기본 시트 서버 주소(DEFAULT_SERVER_URL)가 코드에 고정되어 있지 않습니다')
+    _gs = extract_fn(js, 'getServerUrl') or ''
+    check('DEFAULT_SERVER_URL' in _gs and 'localStorage.getItem(SERVER_URL_KEY)' in _gs,
+          'getServerUrl 이 localStorage → 기본 주소 순으로 동작하지 않습니다')
+    try:
+        import quickjs
+        _c = quickjs.Context()
+        _c.eval("var localStorage = { _v: null, getItem: function(){ return localStorage._v; }, "
+                "setItem: function(k, v){ localStorage._v = v; } };")
+        _c.eval("const SERVER_URL_KEY = 'crm_server_url';")
+        _c.eval("const DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/%s/exec';" % _DEFAULT_MAIN)
+        _c.eval(_gs)
+        check(_c.eval('getServerUrl()') == 'https://script.google.com/macros/s/%s/exec' % _DEFAULT_MAIN,
+              'localStorage 가 비어 있으면 기본 주소로 연결하지 않습니다')
+        _c.eval("localStorage._v = 'https://script.google.com/macros/s/ZZZ_test/exec';")
+        check(_c.eval('getServerUrl()') == 'https://script.google.com/macros/s/ZZZ_test/exec',
+              'localStorage 에 등록한 주소가 기본 주소보다 우선하지 않습니다')
+    except ImportError:
+        print('(quickjs 없음 — getServerUrl 실행 검사 생략: pip install quickjs)')
     _dl = os.path.abspath(os.path.join(PROJECT, '..', '..', 'downloads', 'Index.html'))
     if os.path.exists(_dl):
         import hashlib
