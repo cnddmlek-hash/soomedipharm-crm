@@ -321,16 +321,22 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v31'" in _sw, '서비스워커 캐시가 v31 이 아닙니다')
+    check("'soomedipharm-crm-v32'" in _sw, '서비스워커 캐시가 v32 가 아닙니다')
+    check('soomedipharm-crm-v31' not in _sw, '서비스워커 캐시 이름이 v31 로 남아 있습니다')
     check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
 
     # 기본 시트 서버 주소 고정 (v1.36) — 새 기기·빈 캐시에서 '시트 서버 연결하기' 없이 바로 로그인
-    _DEFAULT_MAIN = 'AKfycbwUsVA1XUyCTVRxHOma-umbixyb3ctObwWwiQEwFR_qlOvgJ-NXTTSjjKs3P9mJFctoQQ'
+    #   v1.34 재배포(2026-11-29)로 주소가 바뀌었고, 예전 v1.19 주소는 getServerUrl 이 자동 교체합니다.
+    _DEFAULT_MAIN = 'AKfycbyQ-Ie7hAGEBF5Ge53kwuGUkQ3qSPUzv9RDlZ0UaDBv2iaMVTgc5UQZDH7m3UDBWSepvw'
+    _LEGACY_MAIN = 'AKfycbwUsVA1XUyCTVRxHOma-umbixyb3ctObwWwiQEwFR_qlOvgJ-NXTTSjjKs3P9mJFctoQQ'
     check("const DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/%s/exec';" % _DEFAULT_MAIN in js,
-          '기본 시트 서버 주소(DEFAULT_SERVER_URL)가 코드에 고정되어 있지 않습니다')
+          '기본 시트 서버 주소(DEFAULT_SERVER_URL)가 새 v1.34 주소로 고정되지 않았습니다')
+    check("const DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/%s/exec';" % _LEGACY_MAIN not in js,
+          '예전 v1.19 주소가 기본 주소(DEFAULT_SERVER_URL)로 남아 있습니다')
     _gs = extract_fn(js, 'getServerUrl') or ''
     check('DEFAULT_SERVER_URL' in _gs and 'localStorage.getItem(SERVER_URL_KEY)' in _gs,
           'getServerUrl 이 localStorage → 기본 주소 순으로 동작하지 않습니다')
+    check('LEGACY_SERVER_IDS' in _gs, 'getServerUrl 이 예전 배포 주소를 자동 교체하지 않습니다')
     try:
         import quickjs
         _c = quickjs.Context()
@@ -338,12 +344,30 @@ def main():
                 "setItem: function(k, v){ localStorage._v = v; } };")
         _c.eval("const SERVER_URL_KEY = 'crm_server_url';")
         _c.eval("const DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/%s/exec';" % _DEFAULT_MAIN)
+        _c.eval("const LEGACY_SERVER_IDS = ['%s'];" % _LEGACY_MAIN)
+        _c.eval(extract_fn(js, 'serverDeployId_') or '')
+        _c.eval(extract_fn(js, 'setServerUrl') or '')
         _c.eval(_gs)
-        check(_c.eval('getServerUrl()') == 'https://script.google.com/macros/s/%s/exec' % _DEFAULT_MAIN,
+        _NEW_URL = 'https://script.google.com/macros/s/%s/exec' % _DEFAULT_MAIN
+        check(_c.eval('getServerUrl()') == _NEW_URL,
               'localStorage 가 비어 있으면 기본 주소로 연결하지 않습니다')
         _c.eval("localStorage._v = 'https://script.google.com/macros/s/ZZZ_test/exec';")
         check(_c.eval('getServerUrl()') == 'https://script.google.com/macros/s/ZZZ_test/exec',
               'localStorage 에 등록한 주소가 기본 주소보다 우선하지 않습니다')
+        # 예전 v1.19 주소가 남아 있으면 새 주소로 자동 교체되고, localStorage 값까지 갱신되어야 합니다
+        _c.eval("localStorage._v = 'https://script.google.com/macros/s/%s/exec';" % _LEGACY_MAIN)
+        check(_c.eval('getServerUrl()') == _NEW_URL,
+              'localStorage 의 예전 v1.19 주소가 새 기본 주소로 자동 교체되지 않습니다')
+        check(_c.eval('localStorage._v') == _NEW_URL,
+              '예전 주소 자동 교체 시 localStorage 값이 갱신되지 않았습니다(새로고침마다 다시 옛 주소를 읽음)')
+        # 앞뒤 공백·/dev 주소처럼 배포 ID 가 같은 경우도 교체
+        _c.eval("localStorage._v = '  https://script.google.com/macros/s/%s/dev  ';" % _LEGACY_MAIN)
+        check(_c.eval('getServerUrl()') == _NEW_URL,
+              '예전 배포 ID 의 /dev·공백 변형 주소가 자동 교체되지 않습니다')
+        # 사용자가 직접 등록한 다른 주소는 그대로 유지
+        _c.eval("localStorage._v = 'https://script.google.com/macros/s/ZZZ_test/exec';")
+        check(_c.eval('localStorage._v') == 'https://script.google.com/macros/s/ZZZ_test/exec',
+              '사용자가 직접 등록한 주소를 예전 주소로 잘못 판단해 바꿨습니다')
     except ImportError:
         print('(quickjs 없음 — getServerUrl 실행 검사 생략: pip install quickjs)')
     _dl = os.path.abspath(os.path.join(PROJECT, '..', '..', 'downloads', 'Index.html'))
