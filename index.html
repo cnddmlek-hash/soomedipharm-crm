@@ -6868,18 +6868,19 @@
      STATE.productQuery = q;
      let shown = 0;
      // v1.41 — 표(데스크톱)와 카드(폰)를 같은 규칙으로 함께 걸러 냅니다.
-     const applyTo = function (list) {
+     //   같은 품목이 표·카드에 한 번씩 있으므로 «표시 N건» 은 한 쪽(카드가 있으면 카드)만 셉니다.
+     const applyTo = function (list, count) {
        for (let i = 0; i < list.length; i++) {
          const row = list[i];
          const g = row.getAttribute('data-gubun') || '';
          const hay = row.getAttribute('data-q') || '';
          const ok = (!f || g === f) && (!q || hay.indexOf(q) !== -1);
          row.style.display = ok ? '' : 'none';
-         if (ok) shown++;
+         if (ok && count) shown++;
        }
      };
-     if (table) applyTo(table.querySelectorAll('tbody tr[data-q]'));
-     if (cardBox) applyTo(cardBox.querySelectorAll('.pm-card'));
+     if (table) applyTo(table.querySelectorAll('tbody tr[data-q]'), !cardBox);
+     if (cardBox) applyTo(cardBox.querySelectorAll('.pm-card'), true);
      const empty = document.getElementById('pm-empty');
      if (empty) empty.style.display = shown ? 'none' : 'block';
      const label = document.getElementById('pm-count');
