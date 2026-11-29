@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.36'" in js, 'APP_VERSION 이 v1.36 이 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.36</title>' in html, '브라우저 탭 제목의 버전이 v1.36 이 아닙니다')
-    check('ver-chip">v1.36' in html and 'ver-chip dark">v1.36' in html, '로그인 화면·상단 바의 버전 칩이 v1.36 이 아닙니다')
+    check("const APP_VERSION = 'v1.37'" in js, 'APP_VERSION 이 v1.37 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.37</title>' in html, '브라우저 탭 제목의 버전이 v1.37 이 아닙니다')
+    check('ver-chip">v1.37' in html and 'ver-chip dark">v1.37' in html, '로그인 화면·상단 바의 버전 칩이 v1.37 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -1786,6 +1786,27 @@ def main():
     check('공지 작성은 MASTER만' in js, 'STAFF 에게 공지 작성 불가 안내가 없습니다')
     check('boardDraft' in js and 'boardEditNo' in js, '게시판 작성/수정 상태가 없습니다')
     check('data-board-no' in js, '게시판 글 카드 식별자가 없습니다')
+    # v1.37 — 좁은 화면에서 글 제목이 버튼에 눌리지 않게 (제목 전체 폭 · 버튼은 아래 줄)
+    check('board-item-head' in js and 'board-item-title' in js and 'board-item-actions' in js,
+          'v1.37 — 게시판 글 카드 머리 클래스(board-item-head/title/actions)가 없습니다')
+    _item_fn = extract_fn(js, 'boardItemHtml_') or ''
+    check('class="board-item-head"' in _item_fn and 'class="board-item-actions"' in _item_fn,
+          'v1.37 — 글 카드가 머리·버튼 묶음 클래스를 쓰지 않습니다')
+    check('style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;"' not in _item_fn,
+          'v1.37 — 글 카드 머리에 예전 인라인 flex 가 남아 있습니다')
+    _html37 = open(INDEX, encoding='utf-8').read()   # (앞에서 html 변수가 실행 결과로 바뀌어 있어 원본을 다시 읽습니다)
+    check('.board-item-head { display: flex; gap: 8px;' in _html37 and
+          '.board-item-actions { display: flex; gap: 4px; flex-shrink: 0;' in _html37,
+          'v1.37 — 게시판 글 카드 머리 기본(가로) 스타일이 없습니다')
+    _mq37 = re.search(r'@media \(max-width: 720px\) \{(.*?)\n   \}', _html37, re.S)
+    check(bool(_mq37) and '.board-item-head { flex-direction: column' in _mq37.group(1),
+          'v1.37 — 모바일에서 글 카드 머리가 위아래로 바뀌지 않습니다')
+    if _mq37:
+        _mq37b = _mq37.group(1)
+        check('.board-item-title { display: block; }' in _mq37b,
+              'v1.37 — 모바일에서 제목 줄이 가로 전체를 쓰지 않습니다')
+        check('.board-item-actions { margin-top: 6px;' in _mq37b and 'justify-content: flex-start;' in _mq37b,
+              'v1.37 — 모바일에서 액션 버튼이 제목 아래 줄로 내려가지 않습니다')
     check('data-board-section' in js and 'board-notice-list' in js and 'board-free-list' in js,
           '한 화면 두 영역(공지·소통)의 자리가 없습니다')
     # v1.17 — 소통 게시판 카드 안은 위에서부터 [게시물 목록] → [글쓰기 입력란]
