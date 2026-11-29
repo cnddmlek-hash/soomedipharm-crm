@@ -350,6 +350,11 @@
      white-space: nowrap;
    }
    .subtab.active { color: var(--primary); border-bottom-color: var(--primary); }
+   /* v1.42 — 탭이 3개(회전일·제품마스터·타사단가표)가 되어 폰에서는 줄바꿈해서 가로 스크롤이 생기지 않게 */
+   @media (max-width: 768px) {
+     .subtabs { flex-wrap: wrap; overflow-x: visible; row-gap: 2px; }
+     .subtab { flex: 1 1 auto; padding: 8px 10px; font-size: 13px; text-align: center; }
+   }
 
    /* Tables */
    .table-wrap { overflow-x: auto; }
