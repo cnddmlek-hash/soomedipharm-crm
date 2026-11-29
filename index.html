@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.36</title>
+ <title>수메디팜 미니 CRM v1.37</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -683,6 +683,21 @@
      .rx-amt { flex: 1 1 100px; }
    }
 
+   /* v1.37 — 📌 공지사항 · 💬 소통 게시판 글 카드
+      데스크톱: 제목(왼쪽) … 버튼(오른쪽) 한 줄 · 모바일: 제목이 가로 전체를 쓰고 버튼은 아래 줄에 */
+   .board-item-head { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+   .board-item-main { flex: 1 1 auto; min-width: 0; }
+   .board-item-title { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+   .board-item-title strong { font-size: 13.5px; line-height: 1.4; }
+   .board-item-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+   @media (max-width: 720px) {
+     .board-item-head { flex-direction: column; align-items: stretch; gap: 4px; }
+     .board-item-main { width: 100%; }
+     .board-item-title { display: block; }
+     .board-item-title strong { display: inline; font-size: 14px; word-break: keep-all; overflow-wrap: anywhere; }
+     .board-item-actions { margin-top: 6px; gap: 6px; justify-content: flex-start; }
+   }
+
    /* ---------------- Responsive Mobile Breakpoint ---------------- */
    @media (max-width: 768px) {
      .sidebar { display: none; }
@@ -977,7 +992,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.36</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.37</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1395,7 +1410,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.36</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.37</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1412,7 +1427,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.36</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.37</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1433,7 +1448,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.36';   // v1.36 — 🩺 심평원 급여·삭감 주의 가이드를 🧭 처방 셋팅 → 📑 고시 · 삭감 자료실 제일 상단으로
+   const APP_VERSION = 'v1.37';   // v1.37 — 📌 공지사항 · 💬 소통 게시판 글 카드: 모바일에서 제목이 버튼에 눌리지 않게
 
    const STATE = {
      // 로그인/권한
@@ -13180,20 +13195,20 @@
      if (canEdit) btns.push('<button class="btn btn-outline btn-sm" title="수정" onclick="openBoardEdit(' + no + ')">✏️</button>');
      if (canDelete) btns.push('<button class="btn btn-danger-soft btn-sm" title="삭제" onclick="boardDeletePost(' + no + ')">🗑️</button>');
 
-     return '<div class="card" data-board-no="' + no + '"' + (it.고정여부 === 'Y' ? ' style="border-left:3px solid var(--primary);"' : '') + '>' +
-         '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;">' +
-           '<div style="flex:1 1 auto;min-width:0;">' +
-             '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+     return '<div class="card board-item" data-board-no="' + no + '"' + (it.고정여부 === 'Y' ? ' style="border-left:3px solid var(--primary);"' : '') + '>' +
+         '<div class="board-item-head">' +
+           '<div class="board-item-main">' +
+             '<div class="board-item-title">' +
                (it.고정여부 === 'Y' ? '<span title="상단 고정">📌</span>' : '') +
                '<span class="badge ' + (isNotice ? 'badge-blue' : 'badge-muted') + '">' + esc(it.카테고리 || (isNotice ? '일반 공지' : '일반')) + '</span>' +
-               '<strong style="font-size:13.5px;line-height:1.4;">' + esc(it.제목) + '</strong>' +
+               '<strong>' + esc(it.제목) + '</strong>' +
              '</div>' +
              '<div style="font-size:11px;color:var(--muted);margin-top:2px;">' +
                esc(it.작성자명 || it.작성자아이디 || '-') + ' · ' + esc(String(it.작성일시 || '').slice(0, 16)) +
                (it.수정일시 ? ' · 수정 ' + esc(String(it.수정일시).slice(0, 16)) : '') +
              '</div>' +
            '</div>' +
-           '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">' + btns.join('') + '</div>' +
+           '<div class="board-item-actions">' + btns.join('') + '</div>' +
          '</div>' +
          (open
            ? '<div style="margin-top:8px;border-top:1px dashed var(--border);padding-top:8px;white-space:pre-wrap;font-size:13px;line-height:1.65;word-break:break-word;">' + esc(it.내용) + '</div>'
