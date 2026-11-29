@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.37'" in js, 'APP_VERSION 이 v1.37 이 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.37</title>' in html, '브라우저 탭 제목의 버전이 v1.37 이 아닙니다')
-    check('ver-chip">v1.37' in html and 'ver-chip dark">v1.37' in html, '로그인 화면·상단 바의 버전 칩이 v1.37 이 아닙니다')
+    check("const APP_VERSION = 'v1.38'" in js, 'APP_VERSION 이 v1.38 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.38</title>' in html, '브라우저 탭 제목의 버전이 v1.38 이 아닙니다')
+    check('ver-chip">v1.38' in html and 'ver-chip dark">v1.38' in html, '로그인 화면·상단 바의 버전 칩이 v1.38 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -3361,6 +3361,105 @@ def main():
 
     except ImportError:
         print('(quickjs 없음 — v1.35 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.38
+    #  🏥 등록 거래처 목록 카드 접기/펼치기 — 위의 신규 개원·원장님 검색 카드와 같은 모양
+    check('clientsListOpen: false' in js,
+          'STATE 에 거래처 목록 펼침 상태(clientsListOpen)가 없습니다')
+    _render38 = extract_fn(js, 'renderClientsPage') or ''
+    check('const clientsOpen = Boolean(STATE.clientsListOpen);' in _render38,
+          '거래처 목록 카드가 STATE 의 펼침 상태를 읽지 않습니다')
+    check('STATE.clientsListOpen =' not in _render38,
+          '거래처 목록 카드가 화면을 그릴 때 펼침 상태를 초기화합니다(등록·수정 후 상태 유지 안 됨)')
+    for _needle, _label in [
+        ('<div class="collapse-head" id="cl-head"', '접기/펼치기 머리'),
+        ("id=\"cl-caret\">' + (clientsOpen ? '접기 ▲' : '펼치기 ▼')", '펼치기 ▼ 버튼'),
+        ('<div class="collapse-summary muted" id="cl-summary"', '접힌 요약 줄'),
+        ("id=\"client-list\"' + (clientsOpen ? '' : ' style=\"display:none;\"')", '기본 접힘 본문'),
+        ('🏥 등록 거래처 목록 (', '카드 제목'),
+        ('client-count-card', '카드 제목 건수'),
+    ]:
+        check(_needle in _render38, '거래처 목록 카드에 %s 이 없습니다' % _label)
+    check('onclick="toggleClientsList()"' in _render38, '거래처 목록 카드 머리에 접기/펼치기 연결이 없습니다')
+    check('aria-expanded=' in _render38, '거래처 목록 카드 머리에 aria-expanded 가 없습니다')
+    check(js.count('STATE.clientsListOpen =') == 2,
+          '펼침 상태를 바꾸는 곳이 [펼치기]와 검색 입력 두 곳이 아닙니다(%d곳)' % js.count('STATE.clientsListOpen ='))
+    _acf38 = extract_fn(js, 'applyClientFilter') or ''
+    check('expandOnQuery' in _acf38 and 'STATE.clientsListOpen = true' in _acf38,
+          '검색어를 입력해도 거래처 목록 카드가 자동으로 펼쳐지지 않습니다')
+    check('oninput="applyClientFilter(true)"' in js,
+          '거래처 검색 입력이 자동 펼침을 부르지 않습니다')
+    for _n in ['clientsListSummary_', 'updateClientsListSummary_', 'applyClientsListState_', 'toggleClientsList']:
+        check(('function %s(' % _n) in js, 'v1.38 함수가 없습니다: %s' % _n)
+    try:
+        import quickjs
+        c38 = quickjs.Context()
+        c38.eval(r"""
+        var STATE = { clients: [{거래처명: '가'}, {거래처명: '나'}, {거래처명: '다'}], clientSearch: '',
+                      clientsListOpen: false, clientDistFilter: '', clientShowInactive: false };
+        var __els = {};
+        function el_(id) {
+          if (!__els[id]) __els[id] = { style: {}, textContent: '', value: '', _attr: {},
+            setAttribute: function (k, v) { this._attr[k] = String(v); } };
+          return __els[id];
+        }
+        function row_(q, dist) {
+          return { style: { display: '' }, _q: q, _d: dist,
+            getAttribute: function (k) { return k === 'data-q' ? this._q : (k === 'data-dist' ? this._d : 'Y'); } };
+        }
+        var __rows = [row_('가내과', '의원'), row_('나의원', '의원'), row_('다약국', '약국')];
+        var __card = { querySelectorAll: function () { return __rows; } };
+        var document = {
+          getElementById: function (id) { return id === 'client-card' ? __card : el_(id); },
+          querySelector: function () { return null; }
+        };
+        """)
+        for _n in ['clientsListSummary_', 'updateClientsListSummary_', 'applyClientsListState_',
+                   'toggleClientsList', 'applyClientFilter']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.38 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c38.eval(_b)
+
+        # 기본은 접힘 — 표는 숨고 머리에 [펼치기 ▼] + 한 줄 요약
+        c38.eval('applyClientsListState_();')
+        check(_q34(c38.eval("el_('client-list').style.display")) == 'none',
+              '거래처 목록 카드가 기본으로 펼쳐져 있습니다')
+        check(_q34(c38.eval("el_('cl-caret').textContent")) == '펼치기 ▼', '접힌 카드에 펼치기 ▼ 가 없습니다')
+        check(_q34(c38.eval("el_('cl-summary').style.display")) == '',
+              '접힌 카드의 요약 줄이 숨겨져 있습니다')
+        check(_q34(c38.eval("el_('cl-summary').textContent")) == '전체 3곳 · 클릭해서 펼치기',
+              '접힌 카드 요약이 «전체 N곳 · 클릭해서 펼치기» 형식이 아닙니다: %s'
+              % _q34(c38.eval("el_('cl-summary').textContent")))
+        # [펼치기 ▼] → 표가 보이고 [접기 ▲] 로 바뀜
+        c38.eval('toggleClientsList();')
+        check(bool(_q34(c38.eval('STATE.clientsListOpen'))), '접기/펼치기가 STATE 를 바꾸지 않습니다')
+        check(_q34(c38.eval("el_('client-list').style.display")) == '', '펼쳐도 거래처 목록이 보이지 않습니다')
+        check(_q34(c38.eval("el_('cl-caret').textContent")) == '접기 ▲', '펼친 카드에 접기 ▲ 가 없습니다')
+        check(_q34(c38.eval("el_('cl-summary').style.display")) == 'none', '펼친 카드에 요약 줄이 남아 있습니다')
+        # 다시 [접기 ▲] → 접힘
+        c38.eval('toggleClientsList();')
+        check(not bool(_q34(c38.eval('STATE.clientsListOpen')))
+              and _q34(c38.eval("el_('client-list').style.display")) == 'none',
+              '접기 ▲ 를 눌러도 다시 접히지 않습니다')
+        # 검색어를 입력하면 접혀 있어도 자동으로 펼쳐지고, 걸러진 건수가 머리에 보인다
+        c38.eval("el_('client-search').value = '내과'; applyClientFilter(true);")
+        check(bool(_q34(c38.eval('STATE.clientsListOpen'))), '검색어를 입력해도 거래처 목록 카드가 펼쳐지지 않습니다')
+        check(_q34(c38.eval("el_('client-list').style.display")) == '', '검색 시 목록 본문이 보이지 않습니다')
+        check(_q34(c38.eval("el_('client-count-card').textContent")) == '1',
+              '검색 후 카드 제목 건수가 걸러진 건수로 바뀌지 않습니다')
+        c38.eval("STATE.clientsListOpen = true; applyClientFilter();")
+        check(_q34(c38.eval("el_('cl-summary').textContent")) == '검색 결과 1곳 / 전체 3곳 · 클릭해서 펼치기',
+              '접힌 요약이 걸러진 건수를 보여 주지 않습니다: %s'
+              % _q34(c38.eval("el_('cl-summary').textContent")))
+        # 화면을 다시 그려도(등록·수정·비활성) 펼침 상태를 건드리지 않는다 — 필터·건수 갱신을 다시 돌려도 그대로
+        c38.eval("STATE.clientsListOpen = true; el_('client-search').value = ''; applyClientFilter();")
+        check(bool(_q34(c38.eval('STATE.clientsListOpen')))
+              and _q34(c38.eval("el_('client-list').style.display")) == '',
+              '필터를 다시 적용하면 펼침 상태가 풀립니다')
+        check(_q34(c38.eval("el_('cl-caret').textContent")) == '접기 ▲', '펼친 카드 표시가 유지되지 않습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.38 기능 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)
