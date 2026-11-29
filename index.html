@@ -4128,7 +4128,7 @@
              : '<button class="btn btn-primary btn-sm" onclick="registerClinicFromRadar(' + i + ')">➕ 거래처 등록</button>') + '</td>' +
          '</tr>';
      }).join('');
-     const canMore = !RADAR.done && !RADAR.busy && !RADAR.error && String(RADAR.message || '').indexOf('HIRA_API_KEY') === -1;
+     const canMore = RADAR.loadedKey && !RADAR.done && !RADAR.busy && !RADAR.error && String(RADAR.message || '').indexOf('HIRA_API_KEY') === -1;
      return '<div class="toolbar" style="gap:6px;flex-wrap:wrap;align-items:center;">' +
          '<div class="subtabs">' + regionBtn('부산') + regionBtn('경남') + '</div>' +
          '<select id="radar-months" style="max-width:150px;" onchange="radarSetMonths(this.value)">' +
