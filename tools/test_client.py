@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.42'" in js, 'APP_VERSION 이 v1.42 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.42</title>' in html, '브라우저 탭 제목의 버전이 v1.42 가 아닙니다')
-    check('ver-chip">v1.42' in html and 'ver-chip dark">v1.42' in html, '로그인 화면·상단 바의 버전 칩이 v1.42 가 아닙니다')
+    check("const APP_VERSION = 'v1.43'" in js, 'APP_VERSION 이 v1.43 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.43</title>' in html, '브라우저 탭 제목의 버전이 v1.43 이 아닙니다')
+    check('ver-chip">v1.43' in html and 'ver-chip dark">v1.43' in html, '로그인 화면·상단 바의 버전 칩이 v1.43 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v35'" in _sw, '서비스워커 캐시가 v35 이 아닙니다')
+    check("'soomedipharm-crm-v36'" in _sw, '서비스워커 캐시가 v36 이 아닙니다')
+    check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
     check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
@@ -3886,6 +3887,171 @@ def main():
               '영문 약어 성분에 이상한 한글 음차가 붙었습니다: %s' % _v42(c42.eval("tpGroupName_({ 성분명: 'PDRN', key: 'pdrn' })")))
     except ImportError:
         print('(quickjs 없음 — v1.42 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.43
+    #  📋 거래처 «1장 브리핑 카드» — 기본정보 · 고시·삭감 이력 · 타사 대비 단가 이점 · 인쇄/PDF · 텍스트 복사
+    #   · 진입: 거래처 상세정보 모달 · 거래처 등록/관리 목록 · 거래처 상세정보 페이지 목록
+    check('id="client-brief-modal"' in raw, '1장 브리핑 모달이 없습니다')
+    check('📋 1장 브리핑' in raw and 'id="cd-brief1-btn"' in raw,
+          '거래처 상세정보의 [📋 1장 브리핑] 버튼이 없습니다')
+    check(len(re.findall(r'openClientBriefing\(', js)) >= 4,
+          '1장 브리핑 진입 버튼이 부족합니다(상세 모달·두 목록): %d' % len(re.findall(r'openClientBriefing\(', js)))
+    check('📋 1장' in js, '거래처 목록의 📋 1장 버튼이 없습니다')
+    check('🖨️ 1장 인쇄 / PDF' in raw and '📋 텍스트 복사' in raw,
+          '1장 브리핑 모달의 인쇄·복사 버튼이 없습니다')
+    for _n in ['openClientBriefing', 'briefLoadTpData_', 'briefBuildData_', 'briefClientItemKeys_',
+               'briefItemKey_', 'briefIngText_', 'briefDealRows_', 'briefComparedCount_',
+               'briefNoticeRow_', 'briefNoticeRows_', 'briefFallbackNotices_', 'briefPct_',
+               'briefNoticeListHtml_', 'briefDealListHtml_', 'briefCardHtml_', 'renderClientBriefing_',
+               'briefRetryTp', 'briefPrintHtml_', 'briefPrint', 'briefText_', 'briefCopyText']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js,
+              'v1.43 함수가 없습니다: %s' % _n)
+    # 기존 로직 재사용 — 새 서버 함수·시트 변경 없이 v1.42 타사단가표 비교와 고시삭감기록을 그대로
+    check("runServer('getClientDetail', [key]" in js, '1장 브리핑이 거래처 상세(getClientDetail)를 쓰지 않습니다')
+    check('tpGroupsView_()' in js, '1장 브리핑이 v1.42 타사단가표 비교(tpGroupsView_)를 재사용하지 않습니다')
+    check("runServer('searchThirdPartyPrices', ['', 200]" in js, '1장 브리핑의 타사단가표 로드가 없습니다')
+    check('loadNoticeAlertIndex()' in js and 'NOTICE_ALERT.items' in js,
+          '1장 브리핑이 고시삭감기록(NOTICE_ALERT)을 쓰지 않습니다')
+    check('printArea_(briefPrintHtml_(b))' in js, '1장 브리핑 인쇄(printArea_) 연결이 없습니다')
+    check("copyText(briefText_(b)" in js, '1장 브리핑 텍스트 복사 연결이 없습니다')
+    # 인쇄 — v1.34 다크모드 대응 규칙(#print-area color-scheme: light)을 그대로 쓰는지
+    check('#print-area .bf-pbox > h2' in raw and '#print-area .bf-ptitle' in raw,
+          '1장 브리핑 전용 인쇄 스타일이 없습니다')
+    _bfcss = re.search(r'#print-area \.bf-ptitle \{([^}]*)\}', raw)
+    check(bool(_bfcss) and '#111827' in _bfcss.group(1), '1장 브리핑 인쇄 제목색이 #111827 이 아닙니다')
+    check('#print-area table.data td.bf-diff-our' in raw, '1장 브리핑 인쇄의 절감 강조 열이 없습니다')
+    # 모바일(≤768px) — 통계 4칸 → 2칸, 정보 2열 → 1열(가로 스크롤 0)
+    _bfmedia = re.search(r'@media \(max-width: 768px\) \{\s*\n\s*\.bf-stats \{([^}]*)\}', raw)
+    check(bool(_bfmedia) and 'repeat(2' in _bfmedia.group(1), '폰에서 1장 브리핑 통계가 2칸으로 접히지 않습니다')
+    check(re.search(r'@media \(max-width: 768px\) \{[\s\S]{0,400}?\.bf-kv \{ grid-template-columns: 1fr; \}', raw) is not None,
+          '폰에서 1장 브리핑 기본정보가 1열로 접히지 않습니다(가로 스크롤 위험)')
+
+    try:
+        import quickjs as _qjs43
+
+        def _v43(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        c43 = _qjs43.Context()
+        check(load_ing_ctx(c43, js), 'v1.43 실행 검사용 공통 함수(esc·ingText_)를 넣지 못했습니다')
+        for _n in ['fmtNum', 'rxCodeNorm_', 'noticeAlertNorm_', 'noticeAlertStem_', 'noticeArchiveKindKey_',
+                   'noticeArchiveClip_', 'briefItemKey_', 'briefIngText_', 'briefDealRows_',
+                   'briefComparedCount_', 'briefNoticeRow_', 'briefNoticeRows_', 'briefFallbackNotices_',
+                   'briefPct_', 'briefNoticeListHtml_', 'briefDealListHtml_', 'briefText_',
+                   'briefPrintHtml_', 'briefCardHtml_']:
+            _b43 = extract_fn(js, _n)
+            check(_b43 is not None, 'v1.43 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b43:
+                c43.eval(_b43)
+
+        c43.eval("""
+        var STATE = { settings: { 회사명: '수메디팜', 담당자명: '홍길동', 담당자연락처: '010-0000-0000' }, today: '2026-11-30' };
+        var NOTICE_ALERT = { loaded: true, error: '', items: [] };
+        var CLIENT_BRIEF = { tpError: '' };
+        var __groups = [
+          { key: 'fursultiamine', 성분명: 'Fursultiamine 100mg', cmps: [
+            { our: { 제품명: '포비원주10ml/10A', 보험코드: '642100120', 규격: '10A' },
+              ourUnit: 2500, tp: { 제품명: '비타메스주', 제약사: '휴온스', 규격: '10ml*25amp' }, tpUnit: 3300,
+              cmp: { our: 2500, tp: 3300, diff: -800, pct: 24.2, cheaper: 'our' } },
+            { our: { 제품명: '비타원주', 보험코드: '642100999', 규격: '10A' },
+              ourUnit: 3000, tp: { 제품명: '비타메스주', 제약사: '휴온스' }, tpUnit: 1760,
+              cmp: { our: 3000, tp: 1760, diff: 1240, pct: 41.3, cheaper: 'tp' } },
+            { our: { 제품명: '같은값주', 규격: '10A' }, ourUnit: 2000, tp: { 제품명: '엑스주' }, tpUnit: 2000,
+              cmp: { our: 2000, tp: 2000, diff: 0, pct: 0, cheaper: '' } }
+          ] },
+          { key: 'magnesium', 성분명: 'Magnesium sulfate hydrate 500mg', cmps: [
+            { our: { 제품명: '마시주사10%/5ml/20A', 보험코드: '642200100', 규격: '20A' },
+              ourUnit: 660, tp: { 제품명: '마그네슘주', 제약사: '대웅' }, tpUnit: 990,
+              cmp: { our: 660, tp: 990, diff: -330, pct: 33.3, cheaper: 'our' } }
+          ] }
+        ];
+        var __notice = [
+          { archiveId: 'A3', analyzedAt: '2026-11-20 10:00', docKind: '삭감통보서', docKindKey: 'cut',
+            clientCode: 'C001', clientName: '테스트내과의원', itemName: '아모잘탄정', gist: '용량 초과 처방', summary: '요약' },
+          { archiveId: 'A2', analyzedAt: '2026-11-18 09:00', docKind: '고시·공지', docKindKey: 'notice',
+            clientCode: '', clientName: '', itemName: '', gist: '고시 요약', summary: '' },
+          { archiveId: 'A1', analyzedAt: '2026-11-10 09:00', docKind: '삭감통보서', docKindKey: 'cut',
+            clientCode: 'C002', clientName: '다른내과', itemName: '엑스정', gist: '', summary: '요약 텍스트' }
+        ];
+        """)
+
+        # (1) 품목 키 — 보험코드(c:) · 이름 어간(n:)
+        check(_v43(c43.eval("briefItemKey_('642100120')")) == 'c:642100120', '보험코드 품목 키가 틀렸습니다')
+        check(_v43(c43.eval("briefItemKey_('포비원주10ml/10A')")) == _v43(c43.eval("briefItemKey_('포비원주 10ml/10A')")),
+              '같은 품목명(공백 차이)의 키가 다릅니다')
+        check(_v43(c43.eval("briefItemKey_('')")) == '', '빈 품목명 키가 빈 문자열이 아닙니다')
+
+        # (2) 단가 이점 — «우리가 더 저렴한» 품목만, 거래처 취급 품목 먼저
+        _deal_keys = _v43(c43.eval("JSON.stringify([briefItemKey_('포비원주10ml/10A')])"))
+        c43.eval('var __keys = %s;' % _deal_keys)
+        _rows = json.loads(_v43(c43.eval('JSON.stringify(briefDealRows_(__groups, __keys, 5))')))
+        check(len(_rows) == 2, '단가 이점 품목 수가 다릅니다(우리가 저렴한 2건): %d' % len(_rows))
+        check(all(r['제품명'] != '비타원주' for r in _rows), '타사가 더 저렴한 품목이 «이점» 목록에 들어갔습니다')
+        check(all(r['제품명'] != '같은값주' for r in _rows), '같은 가격 품목이 «이점» 목록에 들어갔습니다')
+        check(_rows[0]['제품명'] == '포비원주10ml/10A' and _rows[0]['거래처품목'] is True,
+              '거래처가 취급하는 품목이 먼저 오지 않았습니다: %s' % _rows[0].get('제품명'))
+        check(_rows[0]['절감'] == 800 and abs(_rows[0]['pct'] - 24.2) < 0.05,
+              '절감액·절감률이 틀렸습니다: %s' % _rows[0])
+        check(_rows[0]['ourUnit'] == 2500 and _rows[0]['tpUnit'] == 3300, '낱개 단가가 틀렸습니다: %s' % _rows[0])
+        check(_rows[1]['제품명'] == '마시주사10%/5ml/20A' and _rows[1]['거래처품목'] is False,
+              '절감률이 큰 두 번째 품목이 오지 않았습니다: %s' % _rows[1].get('제품명'))
+        check(len(json.loads(_v43(c43.eval('JSON.stringify(briefDealRows_(__groups, __keys, 1))')))) == 1,
+              '단가 이점 TOP 5(limit) 제한이 동작하지 않습니다')
+        check(int(c43.eval('briefComparedCount_(__groups)')) == 4, '동일 성분 비교 건수 집계가 틀렸습니다')
+
+        # (3) 고시·삭감 이력 — 거래처코드·거래처명 매칭, 없으면 최근 공통
+        _mine = json.loads(_v43(c43.eval(
+            "JSON.stringify(briefNoticeRows_({ 거래처코드: 'C001', 거래처명: '테스트내과의원' }, __notice, 5))")))
+        check(len(_mine) == 1 and _mine[0]['id'] == 'A3', '거래처코드 매칭이 틀렸습니다: %s' % _mine)
+        check(_mine[0]['종류'] == '삭감통보서' and _mine[0]['품목'] == '아모잘탄정' and '용량' in _mine[0]['취지'],
+              '이력 줄(구분·품목·핵심취지)이 틀렸습니다: %s' % _mine)
+        _byname = json.loads(_v43(c43.eval(
+            "JSON.stringify(briefNoticeRows_({ 거래처코드: 'Z9', 거래처명: '테스트 내과의원' }, __notice, 5))")))
+        check(len(_byname) == 1 and _byname[0]['id'] == 'A3', '거래처명(공백 무시) 매칭이 틀렸습니다: %s' % _byname)
+        _none = json.loads(_v43(c43.eval(
+            "JSON.stringify(briefNoticeRows_({ 거래처코드: 'C777', 거래처명: '없는의원' }, __notice, 5))")))
+        check(_none == [], '기록이 없는 거래처에 이력이 나옵니다')
+        _fb = json.loads(_v43(c43.eval('JSON.stringify(briefFallbackNotices_(__notice, [], 2))')))
+        check(len(_fb) == 1 and _fb[0]['id'] == 'A2', '공통 고시 우선 선택이 틀렸습니다: %s' % _fb)
+        _fb2 = json.loads(_v43(c43.eval("JSON.stringify(briefFallbackNotices_(__notice, ['A2'], 2))")))
+        check(len(_fb2) == 2 and _fb2[0]['id'] == 'A3', '공통 자료 제외·최대 2건이 틀렸습니다: %s' % _fb2)
+        check(_fb2[1]['취지'] == '요약 텍스트', '핵심취지가 없을 때 요약으로 채우지 않았습니다: %s' % _fb2[1])
+
+        # (4) 카드·인쇄·텍스트 — 세 곳의 숫자가 같고, 내부 수수료는 없습니다
+        c43.eval("""
+        var __data = {
+          client: { 거래처명: '테스트내과의원', 거래처코드: 'C001', 진료과: '내과', 유통구분: '의원', 사업유형: '개인',
+                    담당자: '홍길동', 원장성함: '김원장', 취향: '커피' },
+          summary: { 당월매출: 1234000, 당월수금: 500000, 현재잔고: 734000, 최근주문일: '2026-11-27',
+                     누적매출: 10000000, 주문건수: 12 },
+          clientKeys: __keys, notices: briefNoticeRows_({ 거래처코드: 'C001' }, __notice, 5), fallback: [],
+          deals: briefDealRows_(__groups, __keys, 5), compared: briefComparedCount_(__groups),
+          tpLoaded: true, detailError: '', date: '2026-11-30' };
+        """)
+        _card = _v43(c43.eval('briefCardHtml_(__data)'))
+        for _need in ['테스트내과의원', 'C001', '① 기본 정보', '② 최근 고시·삭감 이력', '③ 타사 대비 우리 제품 단가 이점',
+                      '1,234,000원', '734,000원', '아모잘탄정', '포비원주10ml/10A', '2,500원', '3,300원',
+                      '절감 800원 (24.2%)', '이 거래처 취급']:
+            check(_need in _card, '1장 브리핑 카드에 %s 가 없습니다' % _need)
+        check('수수료' not in _card and '요율' not in _card, '1장 브리핑 카드에 내부 수수료·요율 표기가 있습니다')
+        _print = _v43(c43.eval('briefPrintHtml_(__data)'))
+        for _need in ['<h1>거래처 1장 브리핑</h1>', 'class="meta"', '① 최근 고시·삭감 이력',
+                      '② 타사 대비 우리 제품 단가 이점', '아모잘탄정', '포비원주10ml/10A', 'bf-diff-our',
+                      '수메디팜', '2026-11-30']:
+            check(_need in _print, '1장 브리핑 인쇄물에 %s 가 없습니다' % _need)
+        check('수수료' not in _print and '요율' not in _print, '1장 브리핑 인쇄물에 내부 수수료·요율 표기가 있습니다')
+        _txt = _v43(c43.eval('briefText_(__data)'))
+        for _need in ['테스트내과의원', '이번 달 매출 1,234,000원 · 수금 500,000원 · 미수 734,000원',
+                      '아모잘탄정', '포비원주10ml/10A', '절감 800원 (24.2%)']:
+            check(_need in _txt, '1장 브리핑 텍스트에 %s 가 없습니다' % _need)
+        check('수수료' not in _txt and '요율' not in _txt, '1장 브리핑 텍스트에 내부 수수료·요율 표기가 있습니다')
+        # 기록이 없고 타사단가도 아직이면 «안내» 로 — 빈 표를 그리지 않습니다
+        _empty = _v43(c43.eval("briefCardHtml_({ client: { 거래처명: '빈의원', 거래처코드: 'C900' }, summary: {},"
+                               " notices: [], fallback: [], deals: [], compared: 0, tpLoaded: false, date: '2026-11-30' })"))
+        check('불러오는 중' in _empty, '타사단가표 로딩 안내가 없습니다')
+        check('이 거래처에 등록된 삭감·고시 이력이 없습니다' in _empty, '이력 없음 안내가 없습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.43 기능 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)

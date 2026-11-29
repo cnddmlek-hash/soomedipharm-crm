@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.42</title>
+ <title>수메디팜 미니 CRM v1.43</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1047,6 +1047,75 @@
    }
    .v14-dash-item .n { font-size: 12.5px; font-weight: 700; color: var(--text); }
    .v14-dash-item .m { font-size: 11.5px; color: var(--muted); }
+
+   /* ================================================================================
+      v1.43 — 📋 거래처 «1장 브리핑 카드» (방문 전 1분 요약)
+        · 카드(화면)와 인쇄물이 같은 .bf-* 골격을 씁니다 — 화면은 카드형, 인쇄는 A4 1장.
+        · 폰(≤768px)에서는 4칸 통계 → 2칸, 2열 정보 → 1열로 접혀 가로 스크롤이 없습니다.
+        · 인쇄는 v1.34부터 쓰던 «다크모드 자동 반전 방지»(#print-area color-scheme: light) 규칙을
+          그대로 물려받고, 표·박스 색만 아래 @media print 에서 못박습니다.
+      ================================================================================ */
+   #client-brief-modal { z-index: 130; }
+   .bf-loading { padding: 28px 10px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; }
+   .bf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+     border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 10px; }
+   .bf-title { font-size: 17px; font-weight: 800; color: var(--primary); line-height: 1.3; letter-spacing: -0.3px; word-break: keep-all; }
+   .bf-code { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+   .bf-sub { font-size: 12px; color: #334155; margin-top: 3px; line-height: 1.5; word-break: keep-all; }
+   .bf-date { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+   .bf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+   .bf-stat { border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; background: #f8fafc; min-width: 0; }
+   .bf-stat .k { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+   .bf-stat .v { font-size: 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; word-break: break-all; }
+   .bf-stat .v.danger { color: var(--danger); }
+   .bf-stat .v.success { color: var(--success); }
+   .bf-stat .v.primary { color: var(--primary); }
+   .bf-sec { margin-top: 14px; }
+   .bf-sec > h4 { margin: 0 0 7px; font-size: 13px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+   .bf-sec > h4 small { font-size: 11px; font-weight: 600; color: var(--muted); }
+   .bf-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 14px; }
+   .bf-kv > div { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.5; padding: 2px 0; min-width: 0; }
+   .bf-kv .k { flex: 0 0 auto; min-width: 68px; color: var(--muted); }
+   .bf-kv .v { flex: 1 1 auto; font-weight: 600; min-width: 0; word-break: break-all; }
+   .bf-list { display: flex; flex-direction: column; gap: 6px; }
+   .bf-li { border: 1px solid var(--border); border-left: 3px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; background: #fff; min-width: 0; }
+   .bf-li.cut { border-left-color: #dc2626; }
+   .bf-li.notice { border-left-color: #0ea5e9; }
+   .bf-li-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+   .bf-li-item { font-size: 12.5px; font-weight: 700; color: var(--text); word-break: break-all; }
+   .bf-li-body { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: #1f2937; word-break: break-word; }
+   .bf-price-row { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; }
+   .bf-p { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+   .bf-p i { font-style: normal; font-size: 11px; color: var(--muted); }
+   .bf-p b { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+   .bf-p.our b { color: var(--primary); }
+   .bf-p.tp b { color: #475569; }
+   .bf-save { font-size: 12.5px; font-weight: 800; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0;
+     border-radius: 999px; padding: 2px 9px; margin-left: auto; white-space: nowrap; }
+   .bf-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 0; }
+   .bf-note.warn { color: #b45309; }
+   .bf-tag-used { font-size: 10.5px; font-weight: 700; color: #0369a1; background: #e0f2fe; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+   @media (max-width: 768px) {
+     .bf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+     .bf-kv { grid-template-columns: 1fr; }
+     .bf-title { font-size: 16px; }
+     .bf-save { margin-left: 0; }
+     .bf-head { gap: 4px 8px; }
+   }
+   /* 인쇄 — A4 1장: 위 v1.34 규칙(color-scheme: light) 위에 브리핑 전용 표·박스만 얹습니다 */
+   @media print {
+     #print-area .bf-ptitle { font-size: 15px; font-weight: 800; color: #111827 !important; -webkit-text-fill-color: #111827 !important; margin: 0 0 7px; letter-spacing: -0.3px; }
+     #print-area .bf-pbox { border: 1px solid #94a3b8; margin: 0 0 8px; page-break-inside: avoid; }
+     #print-area .bf-pbox > h2 { margin: 0; padding: 3px 8px; font-size: 10.5px; font-weight: 700;
+       color: #111827 !important; -webkit-text-fill-color: #111827 !important; background: #f3f4f6 !important;
+       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; border-bottom: 1px solid #64748b; }
+     #print-area .bf-pbody { padding: 5px 8px 6px; font-size: 9.5px; line-height: 1.55; color: #111827 !important; }
+     #print-area .bf-pstat { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 10px; }
+     #print-area .bf-pstat b { font-size: 10.5px; color: #1e3a5f !important; }
+     #print-area .bf-pwhy { color: #475569 !important; -webkit-text-fill-color: #475569 !important; font-size: 8.5px; }
+     #print-area table.data td.bf-diff-our { color: #15803d !important; -webkit-text-fill-color: #15803d !important; font-weight: 700; }
+     #print-area .bf-pnote { font-size: 8.5px; line-height: 1.4; color: #475569 !important; -webkit-text-fill-color: #475569 !important; margin: 5px 0 0; }
+   }
 </style>
 </head>
 <body>
@@ -1061,7 +1130,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.42</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.43</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1377,13 +1446,32 @@
      <div class="modal-body" id="cd-body">
        <p style="color:var(--muted);">불러오는 중...</p>
      </div>
-     <div class="modal-footer">
+     <div class="modal-footer" style="flex-wrap:wrap;">
        <button class="btn btn-accent" id="cd-order-btn" onclick="orderFromDetail()">🛒 주문 등록</button>
        <button class="btn btn-accent" id="cd-collection-btn" onclick="collectionFromDetail()">💰 수금 등록</button>
+       <button class="btn btn-primary" id="cd-brief1-btn" onclick="openClientBriefing(STATE.detailData ? STATE.detailData.client.거래처코드 : '')">📋 1장 브리핑</button>
        <button class="btn btn-outline" onclick="hiraOpenFromDetail()">🏥 심평원 확인</button>
        <button class="btn btn-outline" id="cd-brief-btn" onclick="printCutPreventionBriefing(STATE.detailData ? STATE.detailData.client.거래처코드 : '')">🖨️ 삭감 예방 브리핑</button>
        <button class="btn btn-outline" id="cd-edit-btn" onclick="editFromDetail()">✏️ 수정</button>
        <button class="btn btn-outline" onclick="closeModal('client-detail-modal')">닫기</button>
+     </div>
+   </div>
+ </div>
+
+ <!-- v1.43 📋 거래처 1장 브리핑 카드 모달 (방문 전 1분 요약 · 인쇄/PDF · 텍스트 복사) -->
+ <div id="client-brief-modal" class="modal-backdrop">
+   <div class="modal" style="max-width:900px;">
+     <div class="modal-header">
+       <span id="cb-title">📋 1장 브리핑</span>
+       <button class="btn btn-outline btn-sm" onclick="closeModal('client-brief-modal')">✕</button>
+     </div>
+     <div class="modal-body" id="cb-body">
+       <p style="color:var(--muted);">불러오는 중...</p>
+     </div>
+     <div class="modal-footer" style="flex-wrap:wrap;">
+       <button class="btn btn-outline" onclick="briefCopyText()">📋 텍스트 복사</button>
+       <button class="btn btn-primary" id="cb-print-btn" onclick="briefPrint()">🖨️ 1장 인쇄 / PDF</button>
+       <button class="btn btn-outline" onclick="closeModal('client-brief-modal')">닫기</button>
      </div>
    </div>
  </div>
@@ -1479,7 +1567,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.42</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.43</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1496,7 +1584,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.42</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.43</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1517,7 +1605,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.42';   // v1.42 — 💰 타사단가표 탭 + 동일 성분 우리 제품 가격 비교(더 저렴한 쪽 빨간색)
+   const APP_VERSION = 'v1.43';   // v1.43 — 📋 거래처 1장 브리핑 카드(기본정보·고시삭감 이력·타사 대비 단가 이점 · 인쇄/PDF · 텍스트 복사)
 
    const STATE = {
      // 로그인/권한
@@ -4257,6 +4345,7 @@
                  '<td class="center">' + (c.사용여부 === 'Y' ? '<span class="badge badge-success">사용</span>' : '<span class="badge badge-muted">비활성</span>') + '</td>' +
                  '<td class="center" style="white-space:nowrap;">' +
                    '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openClientDetail(\'' + esc(c.거래처코드) + '\')">상세</button> ' +
+                   '<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openClientBriefing(\'' + esc(c.거래처코드) + '\')">📋 1장</button> ' +
                    '<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openClientModal(' + c._rowIndex + ')">수정</button> ' +
                    (c.사용여부 === 'Y'
                      ? '<button class="btn btn-danger-soft btn-sm" onclick="event.stopPropagation();toggleClient(' + c._rowIndex + ',\'N\')">비활성</button>'
@@ -4275,8 +4364,9 @@
                  '<div class="m-card-row"><span class="k">연락처</span><span>' + esc(c.연락처 || '-') + '</span></div>' +
                  '<div class="m-card-row"><span class="k">이메일</span><span>' + esc(c.이메일 || '-') + '</span></div>' +
                  '<div class="m-card-row"><span class="k">경고기준 / 상태</span><span>' + c.회전일경고기준 + '일 / ' + (c.사용여부 === 'Y' ? '사용' : '비활성') + '</span></div>' +
-                 '<div style="display:flex;gap:6px;margin-top:10px;">' +
+                 '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
                    '<button class="btn btn-primary btn-sm" style="flex:1;" onclick="event.stopPropagation();openClientDetail(\'' + esc(c.거래처코드) + '\')">상세정보</button>' +
+                   '<button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();openClientBriefing(\'' + esc(c.거래처코드) + '\')">📋 1장 브리핑</button>' +
                    '<button class="btn btn-outline btn-sm" style="flex:1;" onclick="event.stopPropagation();openClientModal(' + c._rowIndex + ')">수정</button>' +
                    (c.사용여부 === 'Y'
                      ? '<button class="btn btn-danger-soft btn-sm" style="flex:1;" onclick="event.stopPropagation();toggleClient(' + c._rowIndex + ',\'N\')">비활성</button>'
@@ -4846,6 +4936,514 @@
      if (!d) return;
      closeModal('client-detail-modal');
      openClientModal(d.client._rowIndex);
+   }
+
+   // =========================================================================
+   // v1.43 — 📋 거래처 «1장 브리핑 카드» (방문 전 1분 요약 · A4 1장 인쇄/PDF · 텍스트 복사)
+   //   · 진입: 거래처 상세정보 모달 · 거래처 등록/관리 목록 · 거래처 상세정보 페이지 목록의 [📋 1장 브리핑]
+   //   · ① 기본정보(원장님·진료과·담당자·이번 달 매출/수금/미수·최근 주문) — getClientDetail 요약 재사용
+   //   · ② 최근 고시·삭감 이력 — «고시삭감기록»(getNoticeArchive)에서 거래처코드·거래처명으로 매칭, 최대 5건
+   //        없으면 최근 공통 고시·삭감 주요 2건 + «이 거래처 등록 이력 없음» 안내
+   //   · ③ 타사 대비 우리 제품 단가 이점 — v1.42 타사단가표 동일성분 비교(tpBuildGroups_) 중 «우리가 저렴한» 품목 TOP 5
+   //        거래처가 실제로 주문한 품목(topItems·recentTx)을 먼저, 그다음 절감률이 큰 순서
+   //   · 화면 카드와 인쇄물·텍스트가 같은 자료(briefBuildData_)를 써서 숫자가 어긋나지 않습니다.
+   //   · 수수료율·수수료액·내부 메모는 넣지 않습니다(원장님께 보여 줄 수 있는 자료).
+   // =========================================================================
+   const CLIENT_BRIEF = {
+     code: '',          // 지금 열어 둔 거래처코드
+     client: null,      // STATE.clients 의 거래처 한 줄
+     detail: null,      // getClientDetail 응답 (요약·최근 거래·topItems)
+     data: null,        // 화면·인쇄·복사에 쓰는 1장 브리핑 자료
+     seq: 0,            // 늦게 도착한 예전 응답을 버리는 번호
+     error: '',
+     tpBusy: false,     // 타사단가표를 받는 중인지
+     tpError: ''
+   };
+
+   /** 📋 1장 브리핑 열기 — 상세 요약을 먼저 그리고, 고시이력·타사단가를 뒤이어 채웁니다 */
+   async function openClientBriefing(code) {
+     const key = String(code || '').trim();
+     if (!key) { showToast('거래처를 먼저 골라 주세요.'); return; }
+     if (STATE.guestMode || !STATE.user) { showToast(GUEST_PREVIEW_LOCK_MSG); return; }
+     const c = findClient(key);
+     if (!c) { showToast('거래처를 찾지 못했습니다. 목록을 새로 고쳐 주세요.'); return; }
+     const seq = ++CLIENT_BRIEF.seq;
+     CLIENT_BRIEF.code = key;
+     CLIENT_BRIEF.client = c;
+     CLIENT_BRIEF.detail = null;
+     CLIENT_BRIEF.data = null;
+     CLIENT_BRIEF.error = '';
+     CLIENT_BRIEF.tpError = '';
+     const title = document.getElementById('cb-title');
+     if (title) title.textContent = '📋 ' + c.거래처명 + ' 1장 브리핑';
+     const body = document.getElementById('cb-body');
+     if (body) body.innerHTML = '<div class="bf-loading">⏳ 1장 브리핑을 만드는 중입니다...</div>';
+     const pbtn = document.getElementById('cb-print-btn');
+     if (pbtn) pbtn.disabled = true;
+     openModal('client-brief-modal');
+
+     // ① 거래처 상세(요약·최근 거래) — 상세 모달에서 이미 받아 둔 값이 있으면 그대로 씁니다
+     let detail = null;
+     if (STATE.detailData && STATE.detailData.client &&
+         String(STATE.detailData.client.거래처코드) === key) {
+       detail = STATE.detailData;
+     } else {
+       try {
+         detail = await runServer('getClientDetail', [key], { silent: true });
+         STATE.detailData = detail;
+       } catch (e) {
+         detail = null;
+         CLIENT_BRIEF.error = friendlyError_(e);
+       }
+     }
+     if (seq !== CLIENT_BRIEF.seq) return;   // 그 사이 다른 거래처를 열었으면 버립니다
+     CLIENT_BRIEF.detail = detail;
+     CLIENT_BRIEF.data = briefBuildData_(c, detail);
+     renderClientBriefing_();
+
+     // ② 고시·삭감 이력 + ③ 타사단가표 — 화면을 막지 않고 받아 온 뒤 다시 그립니다
+     const jobs = [];
+     if (!NOTICE_ALERT.loaded && !NOTICE_ALERT.busy) jobs.push(loadNoticeAlertIndex());
+     if (!STATE.tpData) jobs.push(briefLoadTpData_());
+     if (!jobs.length) return;
+     Promise.all(jobs).then(function () {
+       if (seq !== CLIENT_BRIEF.seq) return;
+       CLIENT_BRIEF.data = briefBuildData_(CLIENT_BRIEF.client, CLIENT_BRIEF.detail);
+       renderClientBriefing_();
+     }).catch(function () {
+       if (seq !== CLIENT_BRIEF.seq) return;
+       renderClientBriefing_();
+     });
+   }
+
+   /** 타사단가표(전체 200품목)를 한 번만 받아 STATE 에 캐시합니다 — 타사단가표 탭과 같은 캐시를 씁니다 */
+   async function briefLoadTpData_(force) {
+     if (STATE.tpData && !force) return STATE.tpData;
+     if (CLIENT_BRIEF.tpBusy) return STATE.tpData;
+     CLIENT_BRIEF.tpBusy = true;
+     CLIENT_BRIEF.tpError = '';
+     try {
+       const res = await runServer('searchThirdPartyPrices', ['', 200], { silent: true });
+       STATE.tpData = res || { products: [], total: 0, all: 0 };
+       STATE.tpGroups = null;   // 우리 품목·타사단가가 바뀌면 비교를 다시 만듭니다
+     } catch (e) {
+       CLIENT_BRIEF.tpError = friendlyError_(e);
+     } finally {
+       CLIENT_BRIEF.tpBusy = false;
+     }
+     return STATE.tpData;
+   }
+
+   /** 1장 브리핑 자료 — 기본정보 요약 + 고시·삭감 이력 + 타사 대비 단가 이점 */
+   function briefBuildData_(client, detail) {
+     const d = detail || {};
+     const c = (d.client) || client || {};
+     const sum = d.summary || {};
+     const all = NOTICE_ALERT.items || [];
+     const clientKeys = briefClientItemKeys_(d);
+     const notices = briefNoticeRows_(c, all, 5);
+     const fallback = notices.length ? [] : briefFallbackNotices_(all, [], 2);
+     const groups = STATE.tpData ? tpGroupsView_() : [];
+     return {
+       client: c,
+       summary: sum,
+       detail: d,
+       clientKeys: clientKeys,
+       notices: notices,
+       fallback: fallback,
+       deals: briefDealRows_(groups, clientKeys, 5),
+       compared: briefComparedCount_(groups),
+       tpLoaded: Boolean(STATE.tpData),
+       detailError: CLIENT_BRIEF.error || '',
+       date: STATE.today || String(printStamp_() || '').slice(0, 10)
+     };
+   }
+
+   /** 거래처가 실제로 주문한 품목 키(보험코드·품목명) — 단가 이점 목록에서 이 품목을 먼저 보여 줍니다 */
+   function briefClientItemKeys_(detail) {
+     const out = [];
+     const push = function (v) {
+       const k = briefItemKey_(v);
+       if (k && out.indexOf(k) === -1) out.push(k);
+     };
+     const top = (detail && detail.topItems) || {};
+     ((top.topByQty) || []).forEach(function (r) { push(r && r.보험코드); push(r && r.품목명); });
+     ((top.topByAmount) || []).forEach(function (r) { push(r && r.보험코드); push(r && r.품목명); });
+     ((detail && detail.recentTx) || []).forEach(function (t) { push(t && t.보험코드); push(t && t.품목명); });
+     return out;
+   }
+
+   /** 품목 비교 키 — 보험코드는 'c:번호', 이름은 함량·제형을 뗀 어간 'n:어간' */
+   function briefItemKey_(v) {
+     const s = String(v === null || v === undefined ? '' : v).trim();
+     if (!s) return '';
+     const code = rxCodeNorm_(s);
+     if (/^\d{6,9}$/.test(code)) return 'c:' + code;
+     const stem = noticeAlertStem_(s) || noticeAlertNorm_(s);
+     return stem ? 'n:' + stem : '';
+   }
+
+   /** 성분 이름(글자용) — 영문 약어(PDRN 등)는 한글 음차를 붙이지 않습니다 */
+   function briefIngText_(g) {
+     const raw = String((g && g.성분명) || '').trim();
+     if (!raw) return (g && g.key && String(g.key).indexOf('__') === 0) ? '성분 미확인' : String((g && g.key) || '');
+     const latin = raw.replace(/[^A-Za-z]/g, '');
+     const acronym = latin.length >= 2 && latin === latin.toUpperCase();
+     return acronym ? raw : ingText_(raw);
+   }
+
+   /** 동일 성분 비교 중 «우리 제품이 더 저렴한» 품목만 — 거래처 취급 품목 우선, 그다음 절감률 큰 순 */
+   function briefDealRows_(groups, keys, limit) {
+     const lim = Math.max(1, Number(limit) || 5);
+     const mine = keys || [];
+     const list = [];
+     (groups || []).forEach(function (g) {
+       (g.cmps || []).forEach(function (x) {
+         if (!x || !x.cmp || !x.tp || x.cmp.cheaper !== 'our') return;
+         const ourUnit = Math.round(Number(x.ourUnit) || 0);
+         const tpUnit = Math.round(Number(x.tpUnit) || 0);
+         if (!(ourUnit > 0) || !(tpUnit > ourUnit)) return;
+         const our = x.our || {};
+         const codeKey = briefItemKey_(our.보험코드);
+         const nameKey = briefItemKey_(our.제품명);
+         list.push({
+           성분: briefIngText_(g),
+           제품명: String(our.제품명 || ''),
+           보험코드: String(our.보험코드 || ''),
+           규격: String(our.규격 || ''),
+           ourUnit: ourUnit,
+           타사명: String((x.tp && x.tp.제품명) || ''),
+           타사사: String((x.tp && x.tp.제약사) || ''),
+           타사규격: String((x.tp && x.tp.규격) || ''),
+           tpUnit: tpUnit,
+           절감: Math.abs(Math.round(Number(x.cmp.diff) || 0)),
+           pct: Number(x.cmp.pct) || 0,
+           거래처품목: Boolean((codeKey && mine.indexOf(codeKey) !== -1) || (nameKey && mine.indexOf(nameKey) !== -1))
+         });
+       });
+     });
+     list.sort(function (a, b) {
+       if (a.거래처품목 !== b.거래처품목) return a.거래처품목 ? -1 : 1;
+       if (b.pct !== a.pct) return b.pct - a.pct;
+       return b.절감 - a.절감;
+     });
+     return list.slice(0, lim);
+   }
+
+   /** 동일 성분 1:1 로 견줄 수 있었던 품목 수 (안내 문구용) */
+   function briefComparedCount_(groups) {
+     let n = 0;
+     (groups || []).forEach(function (g) {
+       (g.cmps || []).forEach(function (x) { if (x && x.cmp && x.tp) n++; });
+     });
+     return n;
+   }
+
+   /** «고시삭감기록» 한 줄 → 브리핑용 짧은 줄 */
+   function briefNoticeRow_(it) {
+     const key = String(it.docKindKey || noticeArchiveKindKey_(it.docKind) || '');
+     const kind = String(it.docKind || (key === 'cut' ? '삭감통보서' : (key === 'notice' ? '고시·공지' : '문서')));
+     return {
+       id: String(it.archiveId || ''),
+       날짜: String(it.analyzedAt || '').slice(0, 10),
+       종류: kind,
+       종류키: key,
+       품목: String(it.itemName || ''),
+       취지: String(it.gist || '').trim() || noticeArchiveClip_(it.summary, 70),
+       문서번호: String(it.docNo || ''),
+       시행일: String(it.effectiveDate || '')
+     };
+   }
+
+   /** 이 거래처(코드·이름)의 고시·삭감 기록 — 최신순 그대로 최대 limit 건 */
+   function briefNoticeRows_(client, items, limit) {
+     const lim = Math.max(1, Number(limit) || 5);
+     const code = String((client && client.거래처코드) || '').trim();
+     const nm = noticeAlertNorm_((client && client.거래처명) || '');
+     const out = [];
+     (items || []).forEach(function (it) {
+       if (!it) return;
+       const hitCode = Boolean(code) && String(it.clientCode || '').trim() === code;
+       const cn = noticeAlertNorm_(it.clientName);
+       if (!hitCode && !(nm && cn && cn === nm)) return;
+       out.push(briefNoticeRow_(it));
+     });
+     return out.slice(0, lim);
+   }
+
+   /** 거래처 기록이 없을 때 보여 줄 최근 공통 고시·삭감 — 고시·공지를 먼저, 없으면 삭감에서 */
+   function briefFallbackNotices_(items, excludeIds, limit) {
+     const lim = Math.max(1, Number(limit) || 2);
+     const skip = excludeIds || [];
+     const pool = (items || []).filter(function (it) {
+       if (!it) return false;
+       return skip.indexOf(String(it.archiveId || '')) === -1;
+     });
+     const notices = pool.filter(function (it) {
+       return String(it.docKindKey || noticeArchiveKindKey_(it.docKind)) === 'notice';
+     });
+     const use = notices.length ? notices : pool;
+     return use.slice(0, lim).map(briefNoticeRow_);
+   }
+
+   /** 퍼센트 표기 — 29.6 / 30.0 → '29.6' / '30.0' */
+   function briefPct_(n) {
+     const v = Number(n);
+     return isFinite(v) ? v.toFixed(1) : '0.0';
+   }
+
+   /** 고시·삭감 이력 목록(화면) */
+   function briefNoticeListHtml_(rows) {
+     return '<div class="bf-list">' + (rows || []).map(function (n) {
+       const cls = n.종류키 === 'cut' ? 'cut' : (n.종류키 === 'notice' ? 'notice' : '');
+       const badge = n.종류키 === 'cut' ? 'badge-danger' : (n.종류키 === 'notice' ? 'badge-blue' : 'badge-muted');
+       return '<div class="bf-li ' + cls + '">' +
+         '<div class="bf-li-top">' +
+           '<span class="badge ' + badge + '">' + esc(n.종류) + '</span>' +
+           '<span>' + esc(n.날짜 || '-') + '</span>' +
+           (n.품목 ? '<span class="bf-li-item">' + esc(n.품목) + '</span>' : '') +
+         '</div>' +
+         (n.취지 ? '<div class="bf-li-body">' + esc(n.취지) + '</div>' : '') +
+       '</div>';
+     }).join('') + '</div>';
+   }
+
+   /** 타사 대비 단가 이점 목록(화면) — 우리/타사 낱개 단가와 절감액을 한 줄에 */
+   function briefDealListHtml_(deals) {
+     return '<div class="bf-list">' + (deals || []).map(function (r, i) {
+       const meta = [r.성분, r.규격].filter(Boolean).join(' · ');
+       return '<div class="bf-li">' +
+         '<div class="bf-li-top">' +
+           '<span class="rank-badge' + (i === 0 ? ' gold' : '') + '">' + (i + 1) + '</span>' +
+           '<span class="bf-li-item">' + esc(r.제품명) + '</span>' +
+           (r.거래처품목 ? '<span class="bf-tag-used">이 거래처 취급</span>' : '') +
+         '</div>' +
+         (meta ? '<div class="bf-li-top" style="margin-top:2px;"><span>' + esc(meta) + '</span></div>' : '') +
+         '<div class="bf-price-row">' +
+           '<span class="bf-p our"><i>우리</i><b>' + fmtNum(r.ourUnit) + '원</b></span>' +
+           '<span class="bf-p tp"><i>타사</i><b>' + fmtNum(r.tpUnit) + '원</b></span>' +
+           '<span style="font-size:11.5px;color:var(--muted);word-break:break-all;">' + esc(r.타사명) +
+             (r.타사사 ? ' (' + esc(r.타사사) + ')' : '') + '</span>' +
+           '<span class="bf-save">절감 ' + fmtNum(r.절감) + '원 (' + briefPct_(r.pct) + '%)</span>' +
+         '</div>' +
+       '</div>';
+     }).join('') + '</div>';
+   }
+
+   /** 화면 카드 — 모달 본문 전체 */
+   function briefCardHtml_(b) {
+     const c = b.client || {};
+     const sum = b.summary || {};
+     const kv = function (k, v) {
+       const s = (v === null || v === undefined ? '' : String(v));
+       return '<div><span class="k">' + esc(k) + '</span><span class="v">' + (s ? esc(s) : '-') + '</span></div>';
+     };
+     const sub = [c.진료과, c.유통구분, c.담당자 ? '담당자 ' + c.담당자 : '', c.원장성함 ? '원장님 ' + c.원장성함 : ''].filter(Boolean).join(' · ');
+     const stat = function (label, val, cls) {
+       return '<div class="bf-stat"><span class="k">' + esc(label) + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + esc(val) + '</span></div>';
+     };
+
+     // ② 고시·삭감 이력
+     let noticeHtml = '';
+     if (!NOTICE_ALERT.loaded) {
+       noticeHtml = '<p class="bf-note">⏳ 고시·삭감 자료를 불러오는 중입니다...</p>';
+     } else if ((b.notices || []).length) {
+       noticeHtml = briefNoticeListHtml_(b.notices);
+     } else {
+       noticeHtml = '<p class="bf-note warn">이 거래처에 등록된 삭감·고시 이력이 없습니다.' +
+         ((b.fallback || []).length ? ' 아래는 최근 공통 고시·삭감 주요 건입니다.' : '') + '</p>' +
+         briefNoticeListHtml_(b.fallback || []);
+     }
+     if (NOTICE_ALERT.error) noticeHtml += '<p class="bf-note warn">고시·삭감 자료를 불러오지 못했습니다 — ' + esc(NOTICE_ALERT.error) + '</p>';
+
+     // ③ 타사 대비 단가 이점
+     let dealHtml = '';
+     if (!b.tpLoaded) {
+       dealHtml = '<p class="bf-note">⏳ 타사단가표를 불러오는 중입니다...</p>' +
+         (CLIENT_BRIEF.tpError
+           ? '<p class="bf-note warn">타사단가표를 불러오지 못했습니다 — ' + esc(CLIENT_BRIEF.tpError) + '</p>' +
+             '<button class="btn btn-outline btn-sm" onclick="briefRetryTp()">🔄 다시 시도</button>'
+           : '');
+     } else if ((b.deals || []).length) {
+       dealHtml = briefDealListHtml_(b.deals) +
+         '<p class="bf-note">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다. 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준' +
+         ' · 동일 성분 1:1 비교 ' + b.compared + '건 중 우리가 저렴한 ' + b.deals.length + '건</p>';
+     } else {
+       dealHtml = '<p class="bf-note warn">동일 성분 타사 단가와 견줄 수 있는 품목이 아직 없습니다.' +
+         (b.compared ? ' (비교 ' + b.compared + '건 — 우리 제품이 더 저렴한 품목 없음)' : '') +
+         ' 제품마스터의 성분키·기준단가와 타사단가표를 확인해 주세요.</p>';
+     }
+
+     return '<div class="bf-wrap">' +
+       '<div class="bf-head">' +
+         '<div>' +
+           '<div class="bf-title">' + esc(c.거래처명 || '-') + '<span class="bf-code">' + esc(c.거래처코드 || '') + '</span></div>' +
+           (sub ? '<div class="bf-sub">' + esc(sub) + '</div>' : '') +
+         '</div>' +
+         '<span class="bf-date">' + esc(b.date || '') + '</span>' +
+       '</div>' +
+       '<div class="bf-stats">' +
+         stat('이번 달 매출', fmtNum(sum.당월매출) + '원', 'primary') +
+         stat('이번 달 수금', fmtNum(sum.당월수금) + '원', 'success') +
+         stat('미수 잔고', fmtNum(sum.현재잔고) + '원', Number(sum.현재잔고) > 0 ? 'danger' : '') +
+         stat('최근 주문', sum.최근주문일 || '-') +
+       '</div>' +
+       (b.detailError ? '<p class="bf-note warn">상세 요약을 불러오지 못했습니다 — ' + esc(b.detailError) + '</p>' : '') +
+       '<div class="bf-sec">' +
+         '<h4>① 기본 정보</h4>' +
+         '<div class="bf-kv">' +
+           kv('거래처코드', c.거래처코드) +
+           kv('유통구분 · 사업유형', [c.유통구분, c.사업유형].filter(Boolean).join(' · ')) +
+           kv('진료과', c.진료과) +
+           kv('담당자', c.담당자) +
+           kv('원장님 성함', c.원장성함) +
+           kv('취향 · 특이사항', c.취향) +
+           kv('최근 주문일', sum.최근주문일) +
+           kv('누적 매출 / 주문', fmtNum(sum.누적매출) + '원 / ' + (sum.주문건수 || 0) + '건') +
+         '</div>' +
+       '</div>' +
+       '<div class="bf-sec">' +
+         '<h4>② 최근 고시·삭감 이력 <small>최대 5건 · «고시삭감기록»</small></h4>' +
+         noticeHtml +
+       '</div>' +
+       '<div class="bf-sec">' +
+         '<h4>③ 타사 대비 우리 제품 단가 이점 <small>낱개 단가 · TOP 5</small></h4>' +
+         dealHtml +
+       '</div>' +
+     '</div>';
+   }
+
+   /** 모달 본문 그리기 */
+   function renderClientBriefing_() {
+     const body = document.getElementById('cb-body');
+     if (!body) return;
+     if (!CLIENT_BRIEF.data) {
+       body.innerHTML = '<div class="bf-loading">⏳ 1장 브리핑을 만드는 중입니다...</div>';
+       return;
+     }
+     body.innerHTML = briefCardHtml_(CLIENT_BRIEF.data);
+     const pbtn = document.getElementById('cb-print-btn');
+     if (pbtn) pbtn.disabled = false;
+   }
+
+   /** 타사단가표 다시 받기 → 카드 다시 그리기 */
+   async function briefRetryTp() {
+     await briefLoadTpData_(true);
+     CLIENT_BRIEF.data = briefBuildData_(CLIENT_BRIEF.client, CLIENT_BRIEF.detail);
+     renderClientBriefing_();
+   }
+
+   /** A4 1장 인쇄물 — 화면 카드와 같은 자료로 만듭니다(원장님께 보여 줄 수 있는 내용만) */
+   function briefPrintHtml_(b) {
+     const c = b.client || {};
+     const sum = b.summary || {};
+     const comp = STATE.settings['회사명'] || '수메디팜';
+     const rep = STATE.settings['담당자명'] || '';
+     const phone = STATE.settings['담당자연락처'] || '';
+     const hist = (b.notices || []).length ? b.notices : (b.fallback || []);
+     const histNote = (b.notices || []).length
+       ? '거래처 고시·삭감 기록 ' + b.notices.length + '건 (최신순)'
+       : (hist.length ? '이 거래처의 등록 기록이 없어 최근 공통 고시·삭감을 보여 줍니다' : '등록된 고시·삭감 이력이 없습니다');
+     const histRows = hist.length
+       ? hist.map(function (n, i) {
+           return '<tr><td class="center" style="width:6%;">' + (i + 1) + '</td>' +
+             '<td class="center" style="width:13%;">' + esc(n.날짜 || '-') + '</td>' +
+             '<td class="center" style="width:14%;">' + esc(n.종류 || '-') + '</td>' +
+             '<td style="width:24%;">' + esc(n.품목 || '-') + '</td>' +
+             '<td>' + esc(n.취지 || '-') + '</td></tr>';
+         }).join('')
+       : '<tr><td colspan="5" class="center">등록된 고시·삭감 이력이 없습니다</td></tr>';
+     const dealRows = (b.deals || []).length
+       ? b.deals.map(function (r, i) {
+           const meta = [r.성분, r.규격].filter(Boolean).join(' · ');
+           return '<tr><td class="center" style="width:6%;">' + (i + 1) + '</td>' +
+             '<td style="width:34%;"><strong>' + esc(r.제품명) + '</strong>' +
+               (r.거래처품목 ? ' <span style="font-size:8.5px;">(이 거래처 취급)</span>' : '') +
+               (meta ? '<br /><span class="bf-pwhy">' + esc(meta) + '</span>' : '') + '</td>' +
+             '<td class="num" style="width:13%;">' + fmtNum(r.ourUnit) + '원</td>' +
+             '<td class="num" style="width:20%;">' + fmtNum(r.tpUnit) + '원<br /><span class="bf-pwhy">' + esc(r.타사명) + '</span></td>' +
+             '<td class="num bf-diff-our" style="width:17%;">' + fmtNum(r.절감) + '원<br />' + briefPct_(r.pct) + '%</td></tr>';
+         }).join('')
+       : '<tr><td colspan="5" class="center">동일 성분 타사 단가와 견줄 수 있는 품목이 아직 없습니다</td></tr>';
+     return '<h1>거래처 1장 브리핑</h1>' +
+       '<div class="print-brand-line"><span>' + esc(comp) + (rep ? ' · ' + esc(rep) : '') + (phone ? ' · ' + esc(phone) : '') + '</span>' +
+         '<span>작성일 ' + esc(b.date || '') + '</span></div>' +
+       '<div class="bf-ptitle">' + esc(c.거래처명 || '-') + ' (' + esc(c.거래처코드 || '-') + ')' +
+         (c.진료과 ? ' · ' + esc(c.진료과) : '') + '</div>' +
+       '<table class="meta">' +
+         '<tr><td class="lbl">원장님</td><td>' + esc(c.원장성함 || '-') + '</td><td class="lbl">담당자</td><td>' + esc(c.담당자 || '-') + '</td></tr>' +
+         '<tr><td class="lbl">유통구분</td><td>' + esc([c.유통구분, c.사업유형].filter(Boolean).join(' · ') || '-') + '</td><td class="lbl">최근 주문</td><td>' + esc(sum.최근주문일 || '-') + '</td></tr>' +
+         '<tr><td class="lbl">이번 달 매출</td><td>' + fmtNum(sum.당월매출) + '원</td><td class="lbl">이번 달 수금</td><td>' + fmtNum(sum.당월수금) + '원</td></tr>' +
+         '<tr><td class="lbl">미수 잔고</td><td>' + fmtNum(sum.현재잔고) + '원</td><td class="lbl">누적 매출</td><td>' + fmtNum(sum.누적매출) + '원 / ' + (sum.주문건수 || 0) + '건</td></tr>' +
+       '</table>' +
+       '<div class="bf-pbox"><h2>① 최근 고시·삭감 이력</h2><div class="bf-pbody">' +
+         '<table class="data"><thead><tr><th style="width:6%;">순위</th><th style="width:13%;">일자</th><th style="width:14%;">구분</th><th style="width:24%;">품목</th><th>핵심취지</th></tr></thead>' +
+         '<tbody>' + histRows + '</tbody></table>' +
+         '<div class="bf-pnote">' + esc(histNote) + '</div>' +
+       '</div></div>' +
+       '<div class="bf-pbox"><h2>② 타사 대비 우리 제품 단가 이점 (낱개 단가 TOP 5)</h2><div class="bf-pbody">' +
+         '<table class="data"><thead><tr><th style="width:6%;">순위</th><th style="width:34%;">우리 제품 · 성분</th><th style="width:13%;">우리 낱개</th><th style="width:20%;">타사 낱개</th><th style="width:17%;">절감</th></tr></thead>' +
+         '<tbody>' + dealRows + '</tbody></table>' +
+         '<div class="bf-pnote">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준 (동일 성분 1:1 비교 ' + (b.compared || 0) + '건).</div>' +
+       '</div></div>' +
+       '<div class="print-note-line">※ 본 자료는 방문 전 참고용입니다. 실제 처방·청구는 원장님 판단과 심평원 기준을 따릅니다.</div>';
+   }
+
+   /** 🖨️ 1장 인쇄 / PDF */
+   function briefPrint() {
+     const b = CLIENT_BRIEF.data;
+     if (!b) { showToast('1장 브리핑을 아직 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+     printArea_(briefPrintHtml_(b));
+   }
+
+   /** 📋 텍스트 복사 (카톡·메모 붙여넣기용) */
+   function briefText_(b) {
+     const c = b.client || {};
+     const sum = b.summary || {};
+     const out = [];
+     out.push('📋 ' + (c.거래처명 || '') + ' — 방문 전 1장 브리핑 (' + (b.date || '') + ')');
+     out.push('────────────');
+     out.push('[기본정보]');
+     out.push('· 거래처코드 ' + (c.거래처코드 || '-') + ' / ' + ([c.유통구분, c.사업유형].filter(Boolean).join(' · ') || '-'));
+     out.push('· 진료과 ' + (c.진료과 || '-') + ' / 담당자 ' + (c.담당자 || '-'));
+     out.push('· 원장님 ' + (c.원장성함 || '-') + (c.취향 ? ' (' + c.취향 + ')' : ''));
+     out.push('· 이번 달 매출 ' + fmtNum(sum.당월매출) + '원 · 수금 ' + fmtNum(sum.당월수금) + '원 · 미수 ' + fmtNum(sum.현재잔고) + '원');
+     out.push('· 최근 주문 ' + (sum.최근주문일 || '-') + ' · 누적 ' + fmtNum(sum.누적매출) + '원 / ' + (sum.주문건수 || 0) + '건');
+     out.push('');
+     out.push('[② 최근 고시·삭감 이력]');
+     if (!NOTICE_ALERT.loaded) {
+       out.push('· 고시·삭감 자료를 불러오는 중입니다.');
+     } else if ((b.notices || []).length) {
+       b.notices.forEach(function (n) {
+         out.push('· ' + (n.날짜 || '-') + ' ' + n.종류 + (n.품목 ? ' · ' + n.품목 : '') + ' — ' + (n.취지 || '-'));
+       });
+     } else {
+       out.push('· 이 거래처에 등록된 삭감·고시 이력이 없습니다.');
+       (b.fallback || []).forEach(function (n) {
+         out.push('  (공통) ' + (n.날짜 || '-') + ' ' + n.종류 + (n.품목 ? ' · ' + n.품목 : '') + ' — ' + (n.취지 || '-'));
+       });
+     }
+     out.push('');
+     out.push('[③ 타사 대비 우리 제품 단가 이점 — 낱개 단가]');
+     if (!b.tpLoaded) {
+       out.push('· 타사단가표를 불러오는 중입니다.');
+     } else if ((b.deals || []).length) {
+       b.deals.forEach(function (r, i) {
+         out.push((i + 1) + '. ' + r.제품명 + ' (' + [r.성분, r.규격].filter(Boolean).join(' · ') + ')' +
+           ' — 우리 ' + fmtNum(r.ourUnit) + '원 / 타사 ' + fmtNum(r.tpUnit) + '원 (' + r.타사명 + ')' +
+           ' → 절감 ' + fmtNum(r.절감) + '원 (' + briefPct_(r.pct) + '%)');
+       });
+       out.push('※ 낱개 단가 비교 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량.');
+     } else {
+       out.push('· 동일 성분 타사 단가와 견줄 수 있는 품목이 아직 없습니다.');
+     }
+     return out.join('\n');
+   }
+
+   function briefCopyText() {
+     const b = CLIENT_BRIEF.data;
+     if (!b) { showToast('1장 브리핑을 아직 만들지 못했습니다.'); return; }
+     copyText(briefText_(b), '1장 브리핑을 복사했습니다. 카톡·메모에 붙여넣으세요.');
    }
 
    // ---------------- 거래처 등록/수정 모달 ----------------
@@ -5861,6 +6459,7 @@
          '<td style="font-size:12px;">' + esc(c.취향 || '-') + '</td>' +
          '<td class="center" style="white-space:nowrap;">' +
            '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openClientDetail(\'' + esc(c.거래처코드) + '\')">상세</button> ' +
+           '<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openClientBriefing(\'' + esc(c.거래처코드) + '\')">📋 1장</button> ' +
            '<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();clientInfoHira(\'' + esc(c.거래처명) + '\')">심평원</button>' +
          '</td></tr>';
      }).join('');
