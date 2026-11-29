@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.34'" in js, 'APP_VERSION 이 v1.34 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.34</title>' in html, '브라우저 탭 제목의 버전이 v1.34 가 아닙니다')
-    check('ver-chip">v1.34' in html and 'ver-chip dark">v1.34' in html, '로그인 화면·상단 바의 버전 칩이 v1.34 가 아닙니다')
+    check("const APP_VERSION = 'v1.35'" in js, 'APP_VERSION 이 v1.35 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.35</title>' in html, '브라우저 탭 제목의 버전이 v1.35 가 아닙니다')
+    check('ver-chip">v1.35' in html and 'ver-chip dark">v1.35' in html, '로그인 화면·상단 바의 버전 칩이 v1.35 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,8 +321,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v29'" in _sw, '서비스워커 캐시가 v29 가 아닙니다')
-    check('soomedipharm-crm-v28' not in _sw, '서비스워커 캐시 이름이 v28 로 남아 있습니다')
+    check("'soomedipharm-crm-v30'" in _sw, '서비스워커 캐시가 v30 이 아닙니다')
+    check('soomedipharm-crm-v29' not in _sw, '서비스워커 캐시 이름이 v29 로 남아 있습니다')
     _dl = os.path.abspath(os.path.join(PROJECT, '..', '..', 'downloads', 'Index.html'))
     if os.path.exists(_dl):
         import hashlib
@@ -332,10 +332,10 @@ def main():
 
     # 2-c) v1.7 — 비거래처 사전조회(심평원 HIRA)
     check('renderHiraPage' in js and '비거래처 심평원(HIRA) 사전조회' in js, '비거래처 사전조회 화면이 없습니다')
-    # 메뉴 순서 (v1.14): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 처방 셋팅 → 처방전 입력
-    #   → 주사제 주문 → 수금 등록 → 약 검색 → 주문 → 원장 → 설정
+    # 메뉴 순서 (v1.35): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 약 검색 → 고시·삭감 자료실
+    #   → 처방 셋팅 → 처방전 입력 → 주사제 주문 → 수금 등록 → 주문 → 원장 → 설정
     order_ids = re.findall(r"\n       id: '([a-z]+)',", js)
-    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'docs']
+    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
     check('loadHiraModule' in js and 'hiraBase' in js, '사전조회 초기 로딩이 없습니다')
@@ -3163,6 +3163,117 @@ def main():
         check('loadNoticeAlertIndex' in js and 'loadSwitchOriginals_' in js, '색인을 미리 받지 않습니다')
     except ImportError:
         print('(quickjs 없음 — v1.34 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.35
+    #  📑 고시 · 삭감 자료실 탭 분리 — 메뉴 순서(약 검색 → 새 탭 → 처방 셋팅) · 처방 셋팅 정리 · 배지 → 새 탭
+    try:
+        import quickjs
+
+        # ---------- ① 메뉴 등록 · 순서 (사이드바·모바일 하단·비회원 미리보기가 모두 APP_MENUS 를 따름) ----------
+        _menu35 = js[js.index('const APP_MENUS = ['):]
+        _menu35 = _menu35[:_menu35.index('\n   ];')]
+        _ids35 = re.findall(r"\n       id: '([a-z]+)',", _menu35)
+        check(_ids35[:9] == ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide',
+                             'prescription', 'order'],
+              '메뉴 순서(약 검색 → 고시·삭감 자료실 → 처방 셋팅)가 다릅니다: %s' % _ids35)
+        _entry35 = re.search(r"\{\s*\n\s*id: 'notice',(.*?)\n     \}", _menu35, re.S)
+        check(bool(_entry35), 'APP_MENUS 에 고시 · 삭감 자료실 메뉴가 없습니다')
+        if _entry35:
+            for _needle in ["label: '고시 · 삭감 자료실'", "shortLabel: '고시'", "icon: '📑'",
+                            'render: renderNoticePage', 'onEnter: loadNoticeModule']:
+                check(_needle in _entry35.group(1), '고시·삭감 자료실 메뉴에 %s 가 없습니다' % _needle)
+            check('masterOnly' not in _entry35.group(1), '고시·삭감 자료실이 MASTER 전용으로 잠겨 있습니다')
+        check('function renderNoticePage' in js and 'function loadNoticeModule' in js,
+              '고시 · 삭감 자료실 화면 함수가 없습니다')
+        check('APP_MENUS.filter(canUseMenu)' in (extract_fn(js, 'buildNavMenus') or ''),
+              '사이드바 메뉴가 APP_MENUS 순서를 따르지 않습니다')
+        check('APP_MENUS.map' in (extract_fn(js, 'guestNavHtml_') or ''),
+              '비회원 미리보기 메뉴가 APP_MENUS 순서를 따르지 않습니다')
+
+        # ---------- ② 처방 셋팅에서는 두 카드가 빠지고 급여·삭감 가이드는 남았는지 ----------
+        _oral35 = extract_fn(js, 'renderGuideOralHtml_') or ''
+        check(_oral35 != '', '처방 셋팅 화면 함수를 찾지 못했습니다')
+        check('noticeDocCardHtml_()' not in _oral35 and 'noticeArchiveCardHtml_()' not in _oral35,
+              '처방 셋팅에 고시문 카드·자료실 아카이브가 남아 있습니다')
+        check("id=\"guide-coverage\"" in _oral35 and "id=\"guide-body\"" in _oral35,
+              '처방 셋팅의 급여·삭감 가이드·추천 자리가 빠졌습니다')
+        check('noticeRestoreUi_()' not in (extract_fn(js, 'renderGuidePage') or ''),
+              '처방 셋팅 화면이 아직 자료실 카드를 되살리려 합니다')
+        check('급여·삭감 주의 가이드' in js and 'renderCoverageCard' in js,
+              '처방 셋팅의 심평원 급여·삭감 주의 가이드가 사라졌습니다')
+
+        # ---------- ③ 배지 모달의 [📚 자료실에서 보기] → 새 탭 ----------
+        _open35 = extract_fn(js, 'openNoticeArchiveFor') or ''
+        check("STATE.activeMenu !== 'notice'" in _open35 and "switchMenu('notice')" in _open35,
+              '자료실에서 보기가 고시 · 삭감 자료실 탭으로 이동하지 않습니다')
+        check("'guide'" not in _open35, '자료실에서 보기가 아직 처방 셋팅으로 갑니다')
+        check('openNoticeArchiveFor' in (extract_fn(js, 'noticeAlertRecordHtml_') or ''),
+              '배지 모달에 [📚 자료실에서 보기] 버튼이 없습니다')
+
+        # ---------- ④ 화면 실행 — 새 탭이 두 카드를 그리고, 이전 상태를 되살리는지 ----------
+        c40 = quickjs.Context()
+        c40.eval(r"""
+        var __toast = '', __menu = '', __rendered = 0, __restored = 0, __alertIdx = 0;
+        var STATE = { settings: {}, clients: [{거래처코드: 'S001', 거래처명: '테스트내과의원'}],
+                      products: [{제품명: '아모잘탄정'}], guestMode: false, activeMenu: 'guide',
+                      isMaster: false, geminiConfigured: false, today: '2026-11-29' };
+        function showToast(m) { __toast = String(m); }
+        function switchMenu(id) { __menu = String(id); }
+        function renderActiveMenu() { __rendered++; }
+        function loadNoticeAlertIndex() { __alertIdx++; }
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function noticeDocCardHtml_() { return '<div id="notice-card">📑 고시문 · 삭감통보서 자동 읽기</div>'; }
+        function noticeArchiveCardHtml_() { return '<div id="notice-archive-card">📚 분석·교육 자료 아카이브</div>'; }
+        function noticeRestoreUi_() { __restored++; }
+        var __archiveLoads = 0;
+        function loadNoticeArchive() { __archiveLoads++; }
+        var document = { getElementById: function () { return null; }, querySelector: function () { return null; } };
+        function setTimeout(fn, ms) {}
+        var NOTICE_ARCHIVE = { open: false, loaded: true, busy: false, expanded: '', items: [] };
+        """)
+        for _n in ['renderNoticePage', 'loadNoticeModule', 'openNoticeArchiveFor']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.35 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c40.eval(_b)
+
+        # 새 탭 화면 — 제목·설명 + ① 읽기 카드 ② 아카이브 카드 순서, 이전 선택 되살리기
+        c40.eval("var __box = { innerHTML: '' }; renderNoticePage(__box);")
+        _page35 = _q34(c40.eval('__box.innerHTML'))
+        for _need in ['📑 고시 · 삭감 자료실', 'notice-card', 'notice-archive-card',
+                      '🧭 처방 셋팅으로 가기', 'switchMenu(\'guide\')']:
+            check(_need in _page35, '고시·삭감 자료실 화면에 %s 가 없습니다' % _need)
+        check(_page35.find('notice-card') < _page35.find('notice-archive-card'),
+              '고시·삭감 자료실의 카드 순서(읽기 → 아카이브)가 다릅니다')
+        check(int(_q34(c40.eval('__restored'))) == 1, '화면을 그린 뒤 이전 작업(파일·초안)을 되살리지 않습니다')
+
+        # 메뉴 진입 — 화면을 그리고 배지 색인을 갱신
+        c40.eval("STATE.activeMenu = 'notice'; loadNoticeModule();")
+        check(int(_q34(c40.eval('__rendered'))) == 1 and int(_q34(c40.eval('__alertIdx'))) == 1,
+              '고시·삭감 자료실 진입 시 화면·배지 색인을 준비하지 않습니다')
+
+        # ⚠️ 배지 모달의 [📚 자료실에서 보기] → 새 탭으로 전환하며 그 기록을 펼치기
+        c40.eval("STATE.activeMenu = 'guide'; __menu = ''; openNoticeArchiveFor('A1');")
+        check(_q34(c40.eval('__menu')) == 'notice', '자료실에서 보기가 고시 · 삭감 자료실 탭을 열지 않습니다')
+        check(bool(_q34(c40.eval('NOTICE_ARCHIVE.open'))) and _q34(c40.eval('NOTICE_ARCHIVE.expanded')) == 'A1',
+              '자료실에서 보기가 아카이브·기록을 펼지지 않습니다')
+        # 이미 새 탭이면 메뉴 전환 없이 그 화면만 다시 그림
+        c40.eval("STATE.activeMenu = 'notice'; __menu = ''; __rendered = 0; openNoticeArchiveFor('A1');")
+        check(_q34(c40.eval('__menu')) == '' and int(_q34(c40.eval('__rendered'))) == 1,
+              '이미 자료실 탭인데 메뉴를 다시 전환합니다')
+
+        # 비회원 미리보기에도 새 탭이 있어야 합니다 (입력·분석은 잠금)
+        _gbody35 = extract_fn(js, 'guestPreviewBody_') or ''
+        check("menuId === 'notice'" in _gbody35, '비회원 미리보기에 고시·삭감 자료실 화면이 없습니다')
+        _g35 = re.search(r"menuId === 'notice'\)(.*?)if \(menuId ===", _gbody35, re.S)
+        if _g35:
+            for _need in ['📑 고시문 · 삭감통보서 자동 읽기', '📚 분석·교육 자료 아카이브', 'gpBtn_', 'gpTable_']:
+                check(_need in _g35.group(1), '비회원 고시·삭감 자료실 미리보기에 %s 가 없습니다' % _need)
+            for _bad in ['onclick="noticeAnalyze(', 'onclick="loadNoticeArchive(']:
+                check(_bad not in _g35.group(1), '비회원 미리보기에 실제 기능(%s)이 열려 있습니다' % _bad)
+
+    except ImportError:
+        print('(quickjs 없음 — v1.35 기능 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)
