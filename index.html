@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.35</title>
+ <title>수메디팜 미니 CRM v1.36</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -977,7 +977,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.35</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.36</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1395,7 +1395,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.35</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.36</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1412,7 +1412,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.35</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.36</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1433,7 +1433,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.35';   // v1.35 — 📑 고시 · 삭감 자료실 단독 메뉴 분리 (🔎 약 검색 · 금기 바로 아래)
+   const APP_VERSION = 'v1.36';   // v1.36 — 🩺 심평원 급여·삭감 주의 가이드를 🧭 처방 셋팅 → 📑 고시 · 삭감 자료실 제일 상단으로
 
    const STATE = {
      // 로그인/권한
@@ -3161,7 +3161,12 @@
            '<p class="guest-note" style="margin:6px 0 0;">🔒 ' + esc(GUEST_PREVIEW_ROW) + '</p>');
      }
      if (menuId === 'notice') {
-       return gpCard_('📑 고시문 · 삭감통보서 자동 읽기', '사진·PDF 를 올리면 핵심 요약과 이의신청 초안',
+       return gpCard_('🩺 심평원 급여·삭감 주의 가이드 (28건)', '청구 전 확인할 삭감·급여 주의 항목 · 요약·참고용',
+           '<div class="gp-toolbar">' + gpBtn_('전체 28') + gpBtn_('삭감·심사') + gpBtn_('급여기준') +
+             gpBtn_('펼치기 ▼') + '</div>' +
+           gpTable_(['구분', '항목', '내용', '근거']) +
+           '<p class="guest-note" style="margin:8px 0 0;">삭감·급여 주의 28건의 내용·근거와 분류별 펼치기는 승인된 회원 계정에서 볼 수 있습니다.</p>') +
+         gpCard_('📑 고시문 · 삭감통보서 자동 읽기', '사진·PDF 를 올리면 핵심 요약과 이의신청 초안',
            '<div class="gp-toolbar">' + gpBtn_('📷 사진·PDF 선택', true) + gpSelect_('병원(거래처) — 선택') +
              gpSelect_('품목명 — 선택') + gpSelect_('종류 자동 판별') + gpBtn_('🔍 문서 읽고 초안 만들기') + '</div>' +
            '<p class="guest-note" style="margin:8px 0 0;">문서 읽기·초안 작성·PDF 저장은 승인된 회원 계정에서 동작합니다.</p>') +
@@ -8449,7 +8454,7 @@
        guideHospitalBarHtml_() +
        v14NoticeHtml_() +
        renderGuideOralHtml_();
-     loadCoverageNotes();
+     loadCoverageNotes();     // v1.36 — 카드는 📑 고시·삭감 자료실 맨 위로 옮기고, 이 화면은 삭감 예방 브리핑·원내 참고용 연계에 쓸 자료만 받아 둡니다
      renderGuideDeptChips();
      renderGuideBody();
      renderGuideMakerBar();
@@ -8457,6 +8462,7 @@
      renderGuideIngResult();
      renderGuidePicked();         // v1.21 — 담아 둔 품목이 있으면 화면에 다시 그립니다
      /* v1.35 — 고시문·삭감통보서 카드와 자료실 아카이브는 📑 고시 · 삭감 자료실 메뉴로 옮겼습니다 */
+     /* v1.36 — 🩺 심평원 급여·삭감 주의 가이드 카드도 그 화면 맨 위로 옮겼습니다 */
    }
 
    /** 🏥 지금 어느 병원에 담는 중인지 — 처방전에서 고른 병원을 그대로 이어받습니다 */
@@ -8505,7 +8511,6 @@
        '</div>' +
        guideIngSearchCardHtml_() +
        '<div id="guide-picked"></div>' +          /* v1.21 — 담은 품목 목록 (검색 결과 바로 아래) */
-       '<div id="guide-coverage"></div>' +
        '<div id="guide-body"></div>';
    }
 
@@ -9039,27 +9044,33 @@
 
    // ---------------------------------------------------------------- 📑 고시 · 삭감 자료실 (v1.35)
    //    v1.28~v1.34 에서 🧭 처방 셋팅 아래에 붙어 있던 카드를 「🔎 약 검색 · 금기」 바로 아래의
-   //    단독 메뉴로 뺐습니다. ① 고시문·삭감통보서 자동 읽기 → ② 분석·교육 자료 아카이브 순서.
-   //    ⚠️ 삭감/고시 N건 배지의 [📚 자료실에서 보기] 도 이 화면으로 들어옵니다.
+   //    단독 메뉴로 뺐습니다. ⚠️ 삭감/고시 N건 배지의 [📚 자료실에서 보기] 도 이 화면으로 들어옵니다.
+   //    v1.36 — ① 🩺 심평원 급여·삭감 주의 가이드 → ② 📑 고시문 · 삭감통보서 자동 읽기
+   //            → ③ 📚 분석·교육 자료 아카이브 순서로 정리(주의 가이드는 처방 셋팅에서 이 화면으로 옮김).
    function loadNoticeModule() {
      renderActiveMenu();
      loadNoticeAlertIndex();   // v1.34 — 다른 메뉴의 삭감·고시 배지 색인도 같이 최신으로
+     loadCoverageNotes();      // v1.36 — 화면 맨 위 급여·삭감 주의 가이드
    }
 
-   /** 📑 고시 · 삭감 자료실 화면 — 두 카드 + 지난 작업 되살리기 */
+   /** 📑 고시 · 삭감 자료실 화면 — 급여·삭감 주의 가이드 + 고시문 읽기 + 아카이브, 지난 작업 되살리기 */
    function renderNoticePage(container) {
      container.innerHTML =
        '<div class="page-header">' +
          '<h2 class="page-title">📑 고시 · 삭감 자료실</h2>' +
+         '<span class="badge badge-danger">심평원 급여 · 삭감 주의 가이드</span>' +
          '<span class="badge badge-blue">고시문 · 삭감통보서 자동 읽기</span>' +
          '<span class="badge badge-amber">로그인 회원 전용</span>' +
        '</div>' +
        '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin:-4px 0 10px;">' +
-         '① 문서를 올려 핵심 요약과 이의신청 초안을 만들고, ② 지난 분석은 아래 아카이브에서 다시 봅니다. ' +
+         '① 청구 전에 <b>급여·삭감 주의 가이드</b>를 먼저 확인하고, ② 문서를 올려 핵심 요약과 이의신청 초안을 만들며, ' +
+         '③ 지난 분석은 아래 아카이브에서 다시 봅니다. ' +
          '<button class="btn-link" onclick="switchMenu(\'guide\')">🧭 처방 셋팅으로 가기</button>' +
        '</div>' +
+       '<div id="notice-coverage"></div>' +     /* v1.36 — 🩺 심평원 급여·삭감 주의 가이드 (화면 제일 상단) */
        noticeDocCardHtml_() +
        noticeArchiveCardHtml_();
+     loadCoverageNotes();         // v1.36 — 이미 받아 둔 가이드는 바로 그리고, 없으면 서버에서 받아 옵니다
      noticeRestoreUi_();          // v1.28 — 고른 파일·초안은 화면을 다시 그려도 남겨 둡니다
    }
 
@@ -10493,7 +10504,7 @@
        STATE.coverage = res || null;
        renderCoverageCard();
      } catch (e) {
-       const el = document.getElementById('guide-coverage');
+       const el = document.getElementById('notice-coverage');
        if (el) el.innerHTML = '<div class="card" style="color:var(--danger);font-size:12.5px;">' + esc(v14ErrorText_(e)) + '</div>';
      }
    }
@@ -10511,7 +10522,7 @@
    }
 
    function renderCoverageCard() {
-     const el = document.getElementById('guide-coverage');
+     const el = document.getElementById('notice-coverage');
      if (!el) return;
      const d = STATE.coverage;
      if (!d || !d.items || !d.items.length) { el.innerHTML = ''; return; }

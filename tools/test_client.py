@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.35'" in js, 'APP_VERSION 이 v1.35 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.35</title>' in html, '브라우저 탭 제목의 버전이 v1.35 가 아닙니다')
-    check('ver-chip">v1.35' in html and 'ver-chip dark">v1.35' in html, '로그인 화면·상단 바의 버전 칩이 v1.35 가 아닙니다')
+    check("const APP_VERSION = 'v1.36'" in js, 'APP_VERSION 이 v1.36 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.36</title>' in html, '브라우저 탭 제목의 버전이 v1.36 이 아닙니다')
+    check('ver-chip">v1.36' in html and 'ver-chip dark">v1.36' in html, '로그인 화면·상단 바의 버전 칩이 v1.36 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -1225,7 +1225,10 @@ def main():
     lm = re.search(r'async function loadGuideModule\(\)\s*\{(.*?)\n   \}', js, re.S)
     if lm:
         check('loadInject' not in lm.group(1), '처방 셋팅 진입에서 주사제 자료를 불러오고 있습니다')
-        check('loadCoverageNotes' in lm.group(1), '처방 셋팅이 급여·삭감 가이드를 불러오지 않습니다')
+        check('loadCoverageNotes' in lm.group(1), '처방 셋팅이 급여·삭감 가이드 자료(삭감 예방 브리핑·원내 참고용)를 불러오지 않습니다')
+    nm0 = re.search(r'async function loadNoticeModule\(\)\s*\{(.*?)\n   \}', js, re.S)
+    if nm0:
+        check('loadCoverageNotes' in nm0.group(1), '고시 · 삭감 자료실 진입에서 급여·삭감 가이드를 불러오지 않습니다')
     om = re.search(r'async function loadOrderModule\(\)\s*\{(.*?)\n   \}', js, re.S)
     if om:
         check('injData' in om.group(1) and 'injProto' in om.group(1), '주사제 주문 진입에서 주사제 셋팅 자료를 불러오지 않습니다')
@@ -1373,11 +1376,11 @@ def main():
           STATE.coverageOpen = false; STATE.coverageCat = '';
           renderCoverageCard();
         ''')
-        cov_closed = qv(ctx.eval('__els["guide-coverage"].innerHTML'))
+        cov_closed = qv(ctx.eval('__els["notice-coverage"].innerHTML'))
         check('펼치기 ▼' in cov_closed and '당뇨' in cov_closed, '급여·삭감 가이드가 접힌 상태로 안 나옵니다')
         check('HbA1c' not in cov_closed, '접힌 급여 가이드에 표 내용이 그대로 보입니다')
         ctx.eval('toggleCoverageGuide();')
-        cov_open = qv(ctx.eval('__els["guide-coverage"].innerHTML'))
+        cov_open = qv(ctx.eval('__els["notice-coverage"].innerHTML'))
         check('HbA1c' in cov_open and '접기 ▲' in cov_open, '급여·삭감 가이드를 펼치면 표가 나오지 않습니다')
 
         # 프로토콜 — 기본은 그룹 헤더만, 검색하면 매칭 그룹 자동 펼침
@@ -2664,15 +2667,17 @@ def main():
     except ImportError:
         print('(quickjs 없음 — 메뉴판 브랜드 이름 검사 생략: pip install quickjs)')
 
-    # 16) v1.21 — 🛒 처방 셋팅 '담은 품목 목록' (검색 결과 바로 아래 · 심평원 급여 가이드 위)
+    # 16) v1.21 — 🛒 처방 셋팅 '담은 품목 목록' (검색 결과 바로 아래)
     check("'<div id=\"guide-picked\"></div>'" in js,
           '처방 셋팅에 담은 품목 목록 자리(#guide-picked)가 없습니다')
     oral_fn = extract_fn(js, 'renderGuideOralHtml_') or ''
     check(oral_fn != '', 'renderGuideOralHtml_ 를 찾지 못했습니다')
     if oral_fn:
         check(oral_fn.index('guideIngSearchCardHtml_()') < oral_fn.index('guide-picked')
-              < oral_fn.index('guide-coverage') < oral_fn.index('guide-body'),
-              '담은 품목 목록이 검색 결과와 심평원 급여 가이드 사이에 있지 않습니다')
+              < oral_fn.index('guide-body'),
+              '담은 품목 목록이 검색 결과와 추천 자리 사이에 있지 않습니다')
+        check('guide-coverage' not in oral_fn and 'notice-coverage' not in oral_fn,
+              'v1.36 — 처방 셋팅에 아직 급여·삭감 가이드 자리가 남아 있습니다')
     for need in ['guidePickedList_', 'guidePickedRow_', 'guidePickedCardHtml_', 'renderGuidePicked',
                  'guideRemovePicked', 'guideClearPicked', 'guideSendPickedToRx']:
         check('function %s' % need in js, 'v1.21 담은 품목 목록에 %s 가 없습니다' % need)
@@ -3213,17 +3218,25 @@ def main():
         check('APP_MENUS.map' in (extract_fn(js, 'guestNavHtml_') or ''),
               '비회원 미리보기 메뉴가 APP_MENUS 순서를 따르지 않습니다')
 
-        # ---------- ② 처방 셋팅에서는 두 카드가 빠지고 급여·삭감 가이드는 남았는지 ----------
+        # ---------- ② 처방 셋팅에서는 두 카드 + 급여·삭감 가이드가 빠졌는지 (v1.36) ----------
         _oral35 = extract_fn(js, 'renderGuideOralHtml_') or ''
         check(_oral35 != '', '처방 셋팅 화면 함수를 찾지 못했습니다')
         check('noticeDocCardHtml_()' not in _oral35 and 'noticeArchiveCardHtml_()' not in _oral35,
               '처방 셋팅에 고시문 카드·자료실 아카이브가 남아 있습니다')
-        check("id=\"guide-coverage\"" in _oral35 and "id=\"guide-body\"" in _oral35,
-              '처방 셋팅의 급여·삭감 가이드·추천 자리가 빠졌습니다')
+        check('guide-coverage' not in _oral35 and 'notice-coverage' not in _oral35,
+              'v1.36 — 처방 셋팅에 심평원 급여·삭감 주의 가이드 카드가 남아 있습니다')
+        check("id=\"guide-body\"" in _oral35, '처방 셋팅의 추천 자리가 빠졌습니다')
         check('noticeRestoreUi_()' not in (extract_fn(js, 'renderGuidePage') or ''),
               '처방 셋팅 화면이 아직 자료실 카드를 되살리려 합니다')
         check('급여·삭감 주의 가이드' in js and 'renderCoverageCard' in js,
-              '처방 셋팅의 심평원 급여·삭감 주의 가이드가 사라졌습니다')
+              '자료실의 심평원 급여·삭감 주의 가이드가 사라졌습니다')
+        _notice35 = extract_fn(js, 'renderNoticePage') or ''
+        check('notice-coverage' in _notice35 and 'loadCoverageNotes()' in _notice35,
+              'v1.36 — 고시·삭감 자료실이 급여·삭감 주의 가이드 카드를 그리지 않습니다')
+        if 'notice-coverage' in _notice35:
+            check(_notice35.index('notice-coverage') < _notice35.index('noticeDocCardHtml_()')
+                  < _notice35.index('noticeArchiveCardHtml_()'),
+                  'v1.36 — 자료실 화면 순서(급여·삭감 가이드 → 고시문 읽기 → 아카이브)가 다릅니다')
 
         # ---------- ③ 배지 모달의 [📚 자료실에서 보기] → 새 탭 ----------
         _open35 = extract_fn(js, 'openNoticeArchiveFor') or ''
@@ -3248,6 +3261,8 @@ def main():
         function noticeDocCardHtml_() { return '<div id="notice-card">📑 고시문 · 삭감통보서 자동 읽기</div>'; }
         function noticeArchiveCardHtml_() { return '<div id="notice-archive-card">📚 분석·교육 자료 아카이브</div>'; }
         function noticeRestoreUi_() { __restored++; }
+        var __covLoads = 0;
+        function loadCoverageNotes() { __covLoads++; }
         var __archiveLoads = 0;
         function loadNoticeArchive() { __archiveLoads++; }
         var document = { getElementById: function () { return null; }, querySelector: function () { return null; } };
@@ -3263,11 +3278,12 @@ def main():
         # 새 탭 화면 — 제목·설명 + ① 읽기 카드 ② 아카이브 카드 순서, 이전 선택 되살리기
         c40.eval("var __box = { innerHTML: '' }; renderNoticePage(__box);")
         _page35 = _q34(c40.eval('__box.innerHTML'))
-        for _need in ['📑 고시 · 삭감 자료실', 'notice-card', 'notice-archive-card',
+        for _need in ['📑 고시 · 삭감 자료실', 'notice-coverage', 'notice-card', 'notice-archive-card',
                       '🧭 처방 셋팅으로 가기', 'switchMenu(\'guide\')']:
             check(_need in _page35, '고시·삭감 자료실 화면에 %s 가 없습니다' % _need)
-        check(_page35.find('notice-card') < _page35.find('notice-archive-card'),
-              '고시·삭감 자료실의 카드 순서(읽기 → 아카이브)가 다릅니다')
+        check(_page35.find('notice-coverage') < _page35.find('notice-card') < _page35.find('notice-archive-card'),
+              'v1.36 — 고시·삭감 자료실의 카드 순서(급여·삭감 가이드 → 읽기 → 아카이브)가 다릅니다')
+        check(int(_q34(c40.eval('__covLoads'))) >= 1, '자료실 화면이 급여·삭감 가이드를 불러오지 않습니다')
         check(int(_q34(c40.eval('__restored'))) == 1, '화면을 그린 뒤 이전 작업(파일·초안)을 되살리지 않습니다')
 
         # 메뉴 진입 — 화면을 그리고 배지 색인을 갱신
@@ -3290,8 +3306,11 @@ def main():
         check("menuId === 'notice'" in _gbody35, '비회원 미리보기에 고시·삭감 자료실 화면이 없습니다')
         _g35 = re.search(r"menuId === 'notice'\)(.*?)if \(menuId ===", _gbody35, re.S)
         if _g35:
-            for _need in ['📑 고시문 · 삭감통보서 자동 읽기', '📚 분석·교육 자료 아카이브', 'gpBtn_', 'gpTable_']:
+            for _need in ['🩺 심평원 급여·삭감 주의 가이드', '📑 고시문 · 삭감통보서 자동 읽기',
+                          '📚 분석·교육 자료 아카이브', 'gpBtn_', 'gpTable_']:
                 check(_need in _g35.group(1), '비회원 고시·삭감 자료실 미리보기에 %s 가 없습니다' % _need)
+            check(_g35.group(1).find('🩺 심평원 급여·삭감 주의 가이드') < _g35.group(1).find('📑 고시문 · 삭감통보서 자동 읽기'),
+                  'v1.36 — 비회원 미리보기의 급여·삭감 가이드가 맨 위에 있지 않습니다')
             for _bad in ['onclick="noticeAnalyze(', 'onclick="loadNoticeArchive(']:
                 check(_bad not in _g35.group(1), '비회원 미리보기에 실제 기능(%s)이 열려 있습니다' % _bad)
 
