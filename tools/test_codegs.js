@@ -1792,6 +1792,86 @@ t('성분검색: 품목이 많은 성분은 상한까지만 보내고 잘림을 
   });
 });
 
+// ------------------------------------------------------------------ 13. v1.34 — 🔄 스위칭 비교표 오리지널 예시
+t('스위칭 비교표: 성분별 대표 오리지널 제품 예를 성분키·성분명으로 돌려줌', function () {
+  var r = getOriginalExamples(TOKEN);
+  ok(r.count > 50, '건수가 너무 적음: ' + r.count);
+  ok(String(r.byKey['rosuvastatin'] || '').indexOf('크레스토') !== -1, '로수바스타틴 예시가 없음');
+  ok(String(r.byKey['amlodipine'] || '').indexOf('노바스크') !== -1, '암로디핀 예시가 없음');
+  ok(String(r.byKey['atorvastatin'] || '').indexOf('리피토') !== -1, '아토르바스타틴 예시가 없음');
+  ok(!!r.byName['로수바스타틴'], '성분명 기준 사전이 없음');
+  ok(r.items.length > 0 && r.items[0].진료과, '진료과가 붙지 않음');
+});
+t('스위칭 비교표: 로그인 토큰이 없으면 거부', function () {
+  throwsMatch(function () { getOriginalExamples(''); }, '로그인');
+});
+t('성분명 정규화: 함량·공백을 지움', function () {
+  eq(normalizeIngName_(' Rosuvastatin 10mg '), 'rosuvastatin');
+  eq(normalizeIngName_('Amlodipine Besylate 6.94mg'), 'amlodipinebesylate');
+});
+
+// ------------------------------------------------------------------ 14. v1.34 — 🆕 부산·경남 신규 개원 의원 레이더
+t('신규 개원 레이더: HIRA_API_KEY 가 없으면 안내만 하고 오류 없음', function () {
+  saveSettings({ HIRA_API_KEY: '' }, TOKEN);
+  var r = getNewClinicsBusanGyeongnam({ months: 3 }, TOKEN);
+  eq(r.configured, false, 'configured');
+  eq(r.items.length, 0, '키가 없으면 결과가 비어야 함');
+  ok(r.message.indexOf('HIRA_API_KEY') !== -1, '안내 문구 없음: ' + r.message);
+  ok(r.keyGuide && r.keyGuide.services.length >= 4, '키 안내(keyGuide)가 없음');
+  ok(r.deptChips.length >= 5, '진료과 칩 목록이 없음');
+});
+t('신규 개원 레이더: 부산 최근 개설 의원만 (오래된 곳·치과·다른 지역 제외)', function () {
+  setHiraKey_('TEST_HIRA_KEY');
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', pages: 40 }, TOKEN);
+  ok(r.configured, 'configured 여야 함');
+  var names = r.items.map(function (x) { return x.요양기관명; });
+  ok(names.indexOf('부산신내과의원') !== -1, '부산 신규 내과가 없음: ' + names.join(','));
+  ok(names.indexOf('해운대맑은이비인후과의원') !== -1, '부산 신규 이비인후과가 없음');
+  ok(names.indexOf('부산정형새로정형외과의원') === -1, '기간 밖(2026-09-01) 개설이 들어옴');
+  ok(names.indexOf('부산오래된피부과의원') === -1, '오래된 의원이 들어옴');
+  ok(names.indexOf('부산새치과의원') === -1, '치과의원이 들어옴');
+  ok(names.indexOf('창원새봄내과의원') === -1, '다른 지역(경남)이 부산 조회에 들어옴');
+  ok(names.indexOf('서울의료원') === -1 && names.indexOf('부산동래한내과의원 별관') === -1, '다른 시도가 들어옴');
+  ok(r.items[0].개설일 >= r.items[r.items.length - 1].개설일, '최신순 정렬이 아님');
+  eq(r.done, true, '끝까지 훑었는데 done 이 아님');
+  ok(r.scanned > 0 && r.totalCount > 0, '훑은 건수·전체 건수가 없음');
+});
+t('신규 개원 레이더: 진료과 필터', function () {
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', depts: ['이비인후과'], pages: 40 }, TOKEN);
+  eq(r.items.length, 1, '이비인후과 1곳만 나와야 함');
+  eq(r.items[0].요양기관명, '해운대맑은이비인후과의원');
+  ok(r.items[0].전화번호 && r.items[0].주소 && r.items[0].개설일, '연락처·주소·개설일이 비어 있음');
+});
+t('신규 개원 레이더: 경남도 조회되고 부산과 섞이지 않음', function () {
+  var r = getNewClinicsBusanGyeongnam({ region: '경남', fromDate: '2026-09-15', pages: 40 }, TOKEN);
+  var names = r.items.map(function (x) { return x.요양기관명; });
+  ok(names.indexOf('창원새봄내과의원') !== -1, '경남 신규 의원이 없음: ' + names.join(','));
+  eq(names.indexOf('부산신내과의원'), -1, '부산이 경남 조회에 들어옴');
+});
+t('신규 개원 레이더: 페이지를 나눠 받고 nextPage 를 알려 줌', function () {
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', pages: 1, pageFrom: 1 }, TOKEN);
+  ok(r.scanned > 0, '한 페이지를 훑지 않음');
+  eq(r.nextPage, 2, 'nextPage');
+  eq(r.pageFrom, 1, 'pageFrom');
+});
+t('신규 개원 레이더: 두 지역 한 번에 (all) 조회', function () {
+  var r = getNewClinicsBusanGyeongnam({ region: 'all', fromDate: '2026-09-15', pages: 40 }, TOKEN);
+  var names = r.items.map(function (x) { return x.요양기관명; });
+  ok(names.indexOf('부산신내과의원') !== -1 && names.indexOf('창원새봄내과의원') !== -1, '두 지역이 함께 나오지 않음');
+  eq(r.regions.length, 2, '지역별 진행 정보가 없음');
+});
+t('신규 개원 레이더: 로그인 토큰이 없으면 거부', function () {
+  throwsMatch(function () { getNewClinicsBusanGyeongnam({ region: '부산' }, ''); }, '로그인');
+});
+t('신규 개원 레이더: 이미 등록된 거래처는 등록여부 표시', function () {
+  saveClient({ 거래처명: '부산신내과의원', 유통구분: '의원', 진료과: '내과' }, TOKEN);
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', pages: 40 }, TOKEN);
+  var hit = r.items.filter(function (x) { return x.요양기관명 === '부산신내과의원'; })[0];
+  ok(hit, '부산신내과의원이 결과에 없음');
+  eq(hit.등록여부, 'Y', '등록여부');
+  ok(hit.거래처코드, '거래처코드가 없음');
+});
+
 // ------------------------------------------------------------------ 결과
 var PASSED = RESULTS.filter(function (r) { return r.ok; }).length;
 var FAILED = RESULTS.length - PASSED;

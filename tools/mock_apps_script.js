@@ -188,7 +188,27 @@ var Utilities = {
   },
   getUuid: function () { return 'uuid-' + Math.random().toString(16).slice(2); },
   base64Encode: function (s) { return String(s).replace(/[^A-Za-z0-9]/g, '_').slice(0, 80); },
-  newBlob: function (a, b) { return { a: a, b: b }; }
+  newBlob: function (a, b) { return { a: a, b: b }; },
+  // v1.34 테스트 보수 — 비밀번호 해시(computeDigest) 모의 구현
+  //  · 실제 SHA-256 은 아니고, 같은 입력이면 같은 32바이트 배열을 돌려주는 결정적 해시입니다.
+  //  · 테스트는 '값이 매번 같고 다른 비밀번호면 달라진다'만 확인하므로 이 정도면 충분합니다.
+  DigestAlgorithm: { MD5: 'MD5', SHA_256: 'SHA_256' },
+  Charset: { UTF_8: 'UTF_8' },
+  computeDigest: function (alg, value) {
+    var s = String(value == null ? '' : value);
+    var out = [];
+    var h1 = 5381, h2 = 52711;
+    for (var i = 0; i < s.length; i++) {
+      h1 = ((h1 * 33) ^ s.charCodeAt(i)) >>> 0;
+      h2 = ((h2 * 31) + s.charCodeAt(i)) >>> 0;
+    }
+    for (var j = 0; j < 32; j++) {
+      h1 = ((h1 * 1103515245) + 12345) >>> 0;
+      h2 = ((h2 ^ (h1 >>> 7)) * 2654435761) >>> 0;
+      out.push((h1 ^ h2) & 0xff);
+    }
+    return out;
+  }
 };
 
 var PropertiesService = {

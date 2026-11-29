@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.24'" in js, 'APP_VERSION 이 v1.24 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.24</title>' in html, '브라우저 탭 제목의 버전이 v1.24 가 아닙니다')
-    check('ver-chip">v1.24' in html and 'ver-chip dark">v1.24' in html, '로그인 화면·상단 바의 버전 칩이 v1.24 가 아닙니다')
+    check("const APP_VERSION = 'v1.34'" in js, 'APP_VERSION 이 v1.34 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.34</title>' in html, '브라우저 탭 제목의 버전이 v1.34 가 아닙니다')
+    check('ver-chip">v1.34' in html and 'ver-chip dark">v1.34' in html, '로그인 화면·상단 바의 버전 칩이 v1.34 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -293,10 +293,15 @@ def main():
     check('font-weight: 700' in _totcell23 or 'font-weight: bold' in _totcell23, '합계 행 굵은 글씨가 없습니다')
     check('print-color-adjust: exact' in _tot23 and 'print-color-adjust: exact' in _totcell23,
           '합계 행 배경이 인쇄되도록 하는 print-color-adjust: exact 가 없습니다')
-    check('color-scheme: only light' in _doc23, '인쇄 영역의 color-scheme: only light(기기 다크모드 차단)가 없습니다')
+    check('color-scheme: light' in _doc23, '인쇄 영역의 color-scheme: light(기기 다크모드 차단)가 없습니다')
     _th23 = next((body for sel, body in _rules23 if sel == '#print-area table.data th'), '')
-    check('background: #1e3a5f' in _th23 and 'color: #fff' in _th23,
-          '표 머리글(thead)이 어두운 배경 + 흰 글씨가 아닙니다')
+    check('background: #f3f4f6' in _th23 and 'color: #111827' in _th23,
+          '표 머리글(thead)이 연회색 배경 + 진한 글씨(v1.33 색)가 아닙니다')
+    _bgth23 = re.search(r'background:\s*(#[0-9a-fA-F]{3,6})', _th23)
+    _fgth23 = re.search(r'(?<!-)color:\s*(#[0-9a-fA-F]{3,6})', _th23)
+    if _bgth23 and _fgth23:
+        check(lum_(_bgth23.group(1)) - lum_(_fgth23.group(1)) >= 0.7,
+              '표 머리글 배경·글자 대비가 부족합니다: %s / %s' % (_bgth23.group(1), _fgth23.group(1)))
     # 인쇄 규칙 어디에도 '어두운 배경 + 어두운 글자' 조합이 없어야 합니다
     for sel, body in _rules23:
         b = re.search(r'background(?:-color)?:\s*(#[0-9a-fA-F]{3,6})', body)
@@ -316,8 +321,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v19'" in _sw, '서비스워커 캐시가 v19 가 아닙니다')
-    check('soomedipharm-crm-v18' not in _sw, '서비스워커 캐시 이름이 v18 로 남아 있습니다')
+    check("'soomedipharm-crm-v29'" in _sw, '서비스워커 캐시가 v29 가 아닙니다')
+    check('soomedipharm-crm-v28' not in _sw, '서비스워커 캐시 이름이 v28 로 남아 있습니다')
     _dl = os.path.abspath(os.path.join(PROJECT, '..', '..', 'downloads', 'Index.html'))
     if os.path.exists(_dl):
         import hashlib
@@ -330,7 +335,7 @@ def main():
     # 메뉴 순서 (v1.14): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 처방 셋팅 → 처방전 입력
     #   → 주사제 주문 → 수금 등록 → 약 검색 → 주문 → 원장 → 설정
     order_ids = re.findall(r"\n       id: '([a-z]+)',", js)
-    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'guide', 'prescription', 'order', 'collection', 'drug', 'turnover', 'ledger', 'docs']
+    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
     check('loadHiraModule' in js and 'hiraBase' in js, '사전조회 초기 로딩이 없습니다')
@@ -1226,6 +1231,10 @@ def main():
           function v14NoticeHtml_() { return ''; }
           function renderActiveMenu() {}
           function renderGuidePicked() {}      // v1.21 — 담은 품목 목록은 별도 검사에서 그립니다
+          function noticeDocCardHtml_() { return ''; }      // v1.28 — 고시문·삭감통보서 카드
+          function noticeArchiveCardHtml_() { return ''; }  // v1.33 — 분석·교육 자료 아카이브 카드
+          function noticeRestoreUi_() {}
+          function noticeAlertPanelHtml_() { return ''; }   // v1.34 — 삭감·고시 연결 경고 자리
         ''')
         names = ['orderTabBar_', 'orderInjectStripHtml_', 'injCautionsHtml_', 'renderInjectPanelHtml_',
                  'renderInjectBody', 'renderInjectRecommend', 'renderInjectProtocols', 'renderInjectCards',
@@ -2176,6 +2185,7 @@ def main():
                     return __els[id];
                   } };
                 function runServer(fn, args) { __calls.push({ fn: fn, args: args }); return __RESULT[fn]; }
+                function noticeAlertBadgeHtml_() { return ''; }   // v1.34 — 삭감·고시 배지는 별도 검사에서 확인
                 var __RESULT = {};
                 """)
                 check(load_maker_ctx(c, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
@@ -2724,6 +2734,7 @@ def main():
             function renderActiveMenu() {}
             function renderRxRows() { __renders++; }
             function updateRxSummary() { __sums++; }
+            function noticeAlertBadgeHtml_() { return ''; }   // v1.34 — 삭감·고시 배지는 별도 검사
             var document = { querySelectorAll: function () { return []; },
               getElementById: function (id) {
                 if (!__els[id]) __els[id] = { _h: '', value: '', title: '', className: '', classList: { add: function () {}, remove: function () {} },
@@ -2868,6 +2879,291 @@ def main():
                   '성분이 10개 이하일 때 더 보기 버튼이 뜹니다')
     except ImportError:
         print('(quickjs 없음 — 제약사 성분 칩 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.34
+    #  ① 스위칭 비교표  ② 삭감·고시 연결 배지·한 장 브리핑  ③ 부산·경남 신규 개원 레이더
+    try:
+        import quickjs
+
+        # ---------- ① 삭감·고시 연결 규칙 (보험코드 · 품목명 어간 · 성분명) ----------
+        c34 = quickjs.Context()
+        load_ing_ctx(c34, js)
+        c34.eval(r"""
+        var NOTICE_ALERT = { loaded: true, busy: false, error: '', items: [
+          { archiveId: 'A1', docKind: '삭감통보서', docKindKey: 'cut', analyzedAt: '2026-11-20 10:00',
+            clientCode: 'S001', clientName: '테스트내과의원', itemName: '아모잘탄정',
+            docNo: '641600330', effectiveDate: '2026-11-01', gist: '아모잘탄정 5/50mg 용량 초과 삭감',
+            summary: '1일 1정 초과 처방분 삭감\n상병코드 확인 필요', draft: '', fileUrl: '' },
+          { archiveId: 'A2', docKind: '고시·공지', docKindKey: 'notice', analyzedAt: '2026-11-18 09:00',
+            clientCode: '', clientName: '', itemName: '',
+            docNo: '제2026-123호', effectiveDate: '2026-12-01', gist: '당뇨병 약제 급여기준 변경',
+            summary: 'HbA1c 7% 초과 시 병용 급여 인정', draft: '', fileUrl: '' }
+        ] };
+        function rxCodeNorm_(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+        function noticeArchiveKindKey_(name) {
+          var s = String(name == null ? '' : name);
+          if (s.indexOf('삭감') !== -1) return 'cut';
+          if (s.indexOf('고시') !== -1 || s.indexOf('공지') !== -1) return 'notice';
+          return '';
+        }
+        """)
+        for _n in ['noticeAlertNorm_', 'noticeAlertStem_', 'noticeAlertRecordsFor_', 'noticeAlertCount_',
+                   'noticePreventTips_', 'cutPreventionRecordsFor_']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.34 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c34.eval(_b)
+
+        def _q34(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        check(_q34(c34.eval("noticeAlertStem_('아모잘탄정 5/50mg')")) == '아모잘탄',
+              '품목명 어간(제형·함량 제거)이 다릅니다')
+        check(_q34(c34.eval("noticeAlertStem_('아모잘탄정')")) == '아모잘탄', '정(제형)이 안 떨어졌습니다')
+        check(int(_q34(c34.eval("noticeAlertCount_('641600330', '아모잘탄정', '')"))) == 1,
+              '보험코드로 기록을 찾지 못합니다')
+        check(int(_q34(c34.eval("noticeAlertCount_('', '아모잘탄정 5/50mg', '')"))) == 1,
+              '품목명으로 기록을 찾지 못합니다')
+        check(int(_q34(c34.eval("noticeAlertCount_('', '', '아모잘탄')"))) == 1,
+              '성분명으로 기록을 찾지 못합니다')
+        check(int(_q34(c34.eval("noticeAlertCount_('999999999', '다른약정', '다른성분')"))) == 0,
+              '관계없는 품목에 배지가 붙습니다')
+        _tips_cut = _q34(c34.eval("noticePreventTips_(NOTICE_ALERT.items[0]).join(' | ')"))
+        check('용량' in _tips_cut and '90일' in _tips_cut, '삭감 예방 체크리스트가 부족합니다: %s' % _tips_cut)
+        _tips_notice = _q34(c34.eval("noticePreventTips_(NOTICE_ALERT.items[1]).join(' | ')"))
+        check('HbA1c' in _tips_notice or '검사' in _tips_notice, '고시 예방 체크리스트가 부족합니다: %s' % _tips_notice)
+        check('시행일' in _tips_notice, '고시 적용일 안내가 없습니다: %s' % _tips_notice)
+        check(int(_q34(c34.eval("cutPreventionRecordsFor_({거래처코드:'S001', 거래처명:'테스트내과의원'}).length"))) == 1,
+              '거래처별 기록 묶기가 틀립니다')
+        check(int(_q34(c34.eval("cutPreventionRecordsFor_({거래처코드:'S002', 거래처명:'다른의원'}).length"))) == 0,
+              '다른 거래처 기록이 섞입니다')
+
+        # ---------- ② 배지 HTML · 모달 · 거래처별 한 장 브리핑 인쇄 ----------
+        c35 = quickjs.Context()
+        load_ing_ctx(c35, js)
+        c35.eval(r"""
+        var NOTICE_ALERT = { loaded: true, busy: false, error: '', items: [
+          { archiveId: 'A1', docKind: '삭감통보서', docKindKey: 'cut', analyzedAt: '2026-11-20 10:00',
+            clientCode: 'S001', clientName: '테스트내과의원', itemName: '아모잘탄정',
+            docNo: '641600330', effectiveDate: '2026-11-01', gist: '아모잘탄정 5/50mg 용량 초과 삭감',
+            summary: '1일 1정 초과 처방분 삭감\n상병코드 확인 필요', draft: '', fileUrl: '', engine: 'Gemini' },
+          { archiveId: 'A2', docKind: '고시·공지', docKindKey: 'notice', analyzedAt: '2026-11-18 09:00',
+            clientCode: '', clientName: '', itemName: '',
+            docNo: '제2026-123호', effectiveDate: '2026-12-01', gist: '당뇨병 약제 급여기준 변경',
+            summary: 'HbA1c 7% 초과 시 병용 급여 인정', draft: '', fileUrl: '' }
+        ] };
+        var NOTICE_ALERT_UI = { seq: 0, byId: {} };
+        var STATE = { settings: {회사명: '수메디팜', 담당자명: '최충의', 담당자연락처: '010-2227-8668'},
+                      today: '2026-11-29', rxClient: 'S001', guideData: null, guideDept: '내과',
+                      user: {담당자명: '최충의'}, guestMode: false };
+        var __printed = '', __toast = '', __modal = '', __modalBody = '';
+        var __els = {};
+        function el_(id) {
+          if (!__els[id]) __els[id] = { innerHTML: '', textContent: '', value: '',
+            classList: { add: function () {}, remove: function () {} } };
+          return __els[id];
+        }
+        var document = { getElementById: function (id) { return el_(id); },
+                         querySelector: function () { return null; }, body: { appendChild: function () {} } };
+        function showToast(m) { __toast = String(m); }
+        function openModal(id) { __modal = String(id); }
+        function closeModal(id) {}
+        function printArea_(html) { __printed = String(html); }
+        var __clients = {
+          S001: { 거래처코드: 'S001', 거래처명: '테스트내과의원', 진료과: '내과' },
+          S002: { 거래처코드: 'S002', 거래처명: '기록없는의원', 진료과: '내과' }
+        };
+        function findClient(code) { return __clients[String(code || '')] || null; }
+        function rxCodeNorm_(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+        function noticeArchiveKindKey_(name) {
+          var s = String(name == null ? '' : name);
+          if (s.indexOf('삭감') !== -1) return 'cut';
+          if (s.indexOf('고시') !== -1 || s.indexOf('공지') !== -1) return 'notice';
+          return '';
+        }
+        function noticeArchiveClip_(t, max) {
+          var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+          return s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s;
+        }
+        function ingLabel_(s) { return String(s == null ? '' : s); }
+        function fmtNum(n) { var v = Math.round(Number(n || 0)); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+        var NOTICE_ARCHIVE = { open: false, loaded: true, items: [] };
+        """)
+        for _n in ['noticeAlertNorm_', 'noticeAlertStem_', 'noticeAlertRecordsFor_', 'noticeAlertCount_',
+                   'noticeAlertBadgeHtml_', 'noticeAlertTextBadge_', 'openNoticeAlertById', 'openNoticeAlert', 'noticeAlertRecordHtml_',
+                   'noticePreventTips_', 'cutPreventionRecordsFor_', 'printCutPreventionBriefing',
+                   'printStamp_', 'noticeArchiveKindKey_']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.34 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c35.eval(_b)
+
+        _badge = _q34(c35.eval("noticeAlertBadgeHtml_('641600330', '아모잘탄정', '아모잘탄')"))
+        check('⚠️ 삭감/고시 1건' in _badge, '배지 문구가 없습니다: %s' % _badge)
+        check('openNoticeAlertById' in _badge and 'stopPropagation' in _badge,
+              '배지를 눌렀을 때 기록을 열도록 연결되지 않았습니다')
+        check(_q34(c35.eval("noticeAlertBadgeHtml_('999999999', '다른약정', '')")) == '',
+              '관계없는 품목에 배지가 붙습니다')
+        _regid = re.search(r"openNoticeAlertById\('(na\d+)'\)", _badge)
+        check(bool(_regid), '배지 등록 ID가 없습니다')
+        if _regid:
+            check(_q34(c35.eval("NOTICE_ALERT_UI.byId['%s'].name" % _regid.group(1))) == '아모잘탄정',
+                  '배지 등록부에 품목명이 없습니다')
+            c35.eval("openNoticeAlertById('%s');" % _regid.group(1))
+            check(_q34(c35.eval('__modal')) == 'notice-alert-modal', '배지를 눌러도 기록 모달이 열리지 않습니다')
+            _body = _q34(c35.eval("__els['na-alert-body'].innerHTML"))
+            for _need in ['삭감통보서', '아모잘탄정', '용량 초과', '예방 체크리스트', '90일', 'PDF 출력']:
+                check(_need in _body, '모달에 %s 가 없습니다' % _need)
+
+        # 거래처별 한 장 브리핑 — 기록이 있는 병원
+        c35.eval("printCutPreventionBriefing('S001');")
+        _brief = _q34(c35.eval('__printed'))
+        for _need in ['삭감 예방 한 장 브리핑', '테스트내과의원', '최근 삭감·조정 이력',
+                      '이번에 챙길 주의 포인트', '다음 처방부터 체크리스트', '100/100']:
+            check(_need in _brief, '브리핑에 %s 가 없습니다' % _need)
+        check('수수료' not in _brief, '브리핑에 내부 수수료 표기가 들어 있습니다')
+        check('요율' not in _brief, '브리핑에 내부 요율 표기가 들어 있습니다')
+        # 자료실이 비어 있는 병원 → 안내만
+        c35.eval("var __keep = NOTICE_ALERT.items; NOTICE_ALERT.items = []; __printed = ''; __toast = ''; printCutPreventionBriefing('S002'); NOTICE_ALERT.items = __keep;")
+        check(_q34(c35.eval('__printed')) == '', '기록이 없는데 브리핑을 인쇄합니다')
+        check('삭감·고시 기록이 없습니다' in _q34(c35.eval('__toast')), '기록이 없을 때 안내가 없습니다')
+
+        # ---------- ③ 스위칭 비교표 ----------
+        c36 = quickjs.Context()
+        load_ing_ctx(c36, js)
+        c36.eval(r"""
+        var STATE = { settings: {회사명: '수메디팜', 담당자명: '최충의', 담당자연락처: '010-2227-8668'},
+                      today: '2026-11-29', rxClient: 'S001', guideData: null, guideDept: '내과',
+                      user: {담당자명: '최충의'}, guestMode: false };
+        var SWITCH_ORIG = { loaded: true, busy: false, error: '',
+          byKey: { atorvastatin: '리피토정', rosuvastatin: '크레스토정' },
+          byName: { '아토르바스타틴': '리피토정' }, items: [] };
+        var __printed = '', __toast = '';
+        function showToast(m) { __toast = String(m); }
+        function printArea_(html) { __printed = String(html); }
+        function ingLabel_(s) { return String(s == null ? '' : s); }
+        function fmtNum(n) { var v = Math.round(Number(n || 0)); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+        function findClient(code) { return { 거래처코드: 'S001', 거래처명: '테스트내과의원' }; }
+        function noticeAlertTextBadge_(code, name, ing) { return code === '641600330' ? '<span class="na-print-badge">⚠️ 삭감/고시 1건</span>' : ''; }
+        function guidePrintRows_() {
+          return [
+            { 품목명: '아토브정10/10mg', 성분: '아토르바스타틴', 성분키: 'atorvastatin', 제약사: '한국파비스제약',
+              약가: 1254, 급여구분: '급여', 보험코드: '641600330', 규격: '10정', 생동여부: '생동' },
+            { 품목명: '로수정10mg', 성분: '로수바스타틴', 성분키: 'rosuvastatin', 제약사: '한화제약',
+              약가: 500, 급여구분: '급여', 보험코드: '641601230', 규격: '10정', 생동여부: '' },
+            { 품목명: '이름없는정', 성분: '미등록성분', 성분키: '', 제약사: '어딘가제약',
+              약가: 300, 급여구분: '비급여', 보험코드: '699999999', 규격: '30정', 생동여부: '' }
+          ];
+        }
+        """)
+        for _n in ['switchIngNorm_', 'switchOriginalOf_', 'switchGroupsFromRows_', 'printSwitchCompare',
+                   'printDocHtml_', 'printStamp_']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.34 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c36.eval(_b)
+
+        c36.eval("printSwitchCompare();")
+        _sw = _q34(c36.eval('__printed'))
+        for _need in ['스위칭 비교표', '대표 오리지널 제품', '수메디팜 취급 품목', '리피토정', '크레스토정',
+                      '아토르바스타틴', '한국파비스제약', '1,254원', '급여', '테스트내과의원']:
+            check(_need in _sw, '스위칭 비교표에 %s 가 없습니다' % _need)
+        check('미등록성분' in _sw and '—' in _sw, '오리지널이 없는 성분이 — 로 표시되지 않습니다')
+        check('수수료' not in _sw, '스위칭 비교표에 내부 수수료가 들어 있습니다')
+        check('⚠️ 삭감/고시 1건' in _sw, '스위칭 비교표 비고에 삭감 경고가 없습니다')
+        check('성분 / 품목' in _sw and '3성분' in _sw, '성분 묶음 수가 표시되지 않습니다')
+        check('color-scheme' not in _sw, '인쇄용 HTML 이 아닙니다')
+        # 품목이 없을 때 안내만
+        c36.eval("guidePrintRows_ = function () { return []; }; __printed = ''; printSwitchCompare();")
+        check(_q34(c36.eval('__printed')) == '' and '비교할 품목이 없습니다' in _q34(c36.eval('__toast')),
+              '출력할 품목이 없을 때 안내가 없습니다')
+
+        # ---------- ④ 부산·경남 신규 개원 레이더 ----------
+        c37 = quickjs.Context()
+        load_ing_ctx(c37, js)
+        c37.eval(r"""
+        var RADAR = { open: false, busy: false, region: '부산', months: 3, depts: [],
+          deptChips: ['내과', '이비인후과', '피부과'], items: [], pageFrom: 1, scanned: 0, totalCount: 0,
+          done: false, fromDate: '', message: '', warnings: [], keyGuide: null, error: '', loadedKey: false };
+        var STATE = { clients: [], user: {담당자명: '최충의'}, guestMode: false, today: '2026-11-29' };
+        var GUEST_LOCK_MSG = '🔒 승인된 회원 전용 기능입니다';
+        var SERVER_REDEPLOY_HINT = '시트 서버(Code.gs)가 예전 버전입니다.';
+        function isMissingFunctionError_(e) { return /허용되지 않은 함수|NOT_ALLOWED/.test(String((e && e.message) || e)); }
+        function friendlyError_(e) { return String((e && e.message) || e); }
+        function showToast(m) { __toast = String(m); }
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function fmtNum(n) { var v = Math.round(Number(n || 0)); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+        function safeHttpUrl_(u) { var s = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(s) ? s : ''; }
+        var __toast = '', __modalOpened = 0, __els = {};
+        function el_(id) { if (!__els[id]) __els[id] = { innerHTML: '', textContent: '', value: '',
+          style: {}, setAttribute: function () {}, classList: { add: function () {}, remove: function () {} } }; return __els[id]; }
+        var document = { getElementById: function (id) { return el_(id); }, querySelector: function () { return null; } };
+        function openClientModal() { __modalOpened++; }
+        """)
+        for _n in ['radarSummary_', 'radarCardHtml_', 'radarBodyHtml_', 'renderRadarBody_',
+                   'toggleRadarPanel', 'radarSetRegion', 'radarSetMonths', 'radarToggleDept',
+                   'radarClearDepts', 'registerClinicFromRadar', 'loadNewClinics']:
+            _b = extract_fn(js, _n)
+            check(_b is not None, 'v1.34 함수를 찾지 못했습니다: %s' % _n)
+            if _b:
+                c37.eval(_b)
+
+        _rcard = _q34(c37.eval('radarCardHtml_()'))
+        check('🆕 부산·경남 신규 개원 의원' in _rcard, '레이더 카드 제목이 없습니다')
+        check('id="radar-body" style="display:none;"' in _rcard, '레이더 카드가 기본 접힘이 아닙니다')
+        check('id="radar-caret">펼치기 ▼' in _rcard, '레이더 카드 펼치기 버튼이 없습니다')
+        _rbody = _q34(c37.eval('radarBodyHtml_()'))
+        for _need in ['🔎 신규 개원 조회', '최근 3개월', '내과', '이비인후과', '아직 조회하지 않았습니다']:
+            check(_need in _rbody, '레이더 화면에 %s 가 없습니다' % _need)
+
+        c37.eval(r"""
+        RADAR.loadedKey = true; RADAR.done = false; RADAR.scanned = 1200; RADAR.totalCount = 2600;
+        RADAR.items = [
+          { 요양기관명: '부산신내과의원', 요양기호: 'YKI1', 종별: '의원', 진료과목: '내과',
+            전화번호: '051-700-1001', 주소: '부산광역시 동래구 명륜로 12', 개설일: '2026-11-10',
+            시도: '부산', 시군구: '동래구', 등록여부: '', 거래처코드: '' },
+          { 요양기관명: '해운대맑은이비인후과의원', 요양기호: 'YKI2', 종별: '의원', 진료과목: '이비인후과',
+            전화번호: '051-700-1002', 주소: '부산광역시 해운대구 좌동로 88', 개설일: '2026-10-05',
+            시도: '부산', 시군구: '해운대구', 등록여부: 'Y', 거래처코드: 'S050' }
+        ];
+        RADAR.message = '부산 2026-08-31 이후 개설 의원 2곳 (아직 다 훑지 않았습니다 — [더 찾기]를 누르면 이어서 찾습니다)';
+        """)
+        _rbody2 = _q34(c37.eval('radarBodyHtml_()'))
+        for _need in ['부산신내과의원', '해운대맑은이비인후과의원', '➕ 거래처 등록', '등록됨 S050',
+                      '2026-11-10', '051-700-1001', '➕ 더 찾기', '지금까지 1,200곳 확인']:
+            check(_need in _rbody2, '레이더 결과 화면에 %s 가 없습니다' % _need)
+        check('2곳' in _q34(c37.eval('radarSummary_()')), '레이더 요약이 건수를 보여 주지 않습니다')
+
+        # ➕ 거래처 등록 → 기존 신규 거래처 모달에 자동 채우기
+        c37.eval('registerClinicFromRadar(0);')
+        check(int(_q34(c37.eval('__modalOpened'))) == 1, '거래처 등록 모달이 열리지 않습니다')
+        for _fid, _val in [('c-name', '부산신내과의원'), ('c-dist', '의원'), ('c-dept', '내과'),
+                           ('c-phone', '051-700-1001'), ('c-addr', '부산광역시 동래구 명륜로 12')]:
+            check(_q34(c37.eval("__els['%s'].value" % _fid)) == _val,
+                  '레이더 → 거래처 등록 칸(%s)이 채워지지 않았습니다' % _fid)
+        check('신규 개설 2026-11-10' in _q34(c37.eval("__els['c-memo'].value")), '메모에 개설일이 없습니다')
+        # 이미 등록된 곳은 모달을 열지 않고 알려만 줍니다
+        c37.eval("__modalOpened = 0; __toast = ''; registerClinicFromRadar(1);")
+        check(int(_q34(c37.eval('__modalOpened'))) == 0, '이미 등록된 병원인데 등록 모달을 엽니다')
+        check('이미 등록된 거래처' in _q34(c37.eval('__toast')), '이미 등록된 병원 안내가 없습니다')
+
+        # 서버가 v1.33 이하일 때 안내 (unknown action)
+        check('getNewClinicsBusanGyeongnam' in js and "runServer('getNewClinicsBusanGyeongnam'" in js,
+              '레이더가 서버 함수를 부르지 않습니다')
+        check('SERVER_REDEPLOY_HINT + ' in js, '서버 재배포 안내 연결이 없습니다')
+        check('허용되지 않은 함수' in js or 'isMissingFunctionError_' in js, 'unknown action 안내가 없습니다')
+
+        # (정적) 메뉴·화면 연결
+        check('radarCardHtml_() +' in js, '거래처 등록/관리 화면에 레이더 카드가 없습니다')
+        check('printSwitchCompare' in js and '🔄 스위칭 비교표' in js, '스위칭 비교표 버튼이 없습니다')
+        check('printCutPreventionBriefing' in js and '🖨️ 삭감 예방 브리핑' in js, '삭감 예방 브리핑 버튼이 없습니다')
+        check('noticeAlertBadgeHtml_' in js and '⚠️ 삭감/고시 ' in js, '삭감·고시 배지가 없습니다')
+        _page_html34 = open(os.path.join(PROJECT, 'index.html'), encoding='utf-8').read()
+        check('id="notice-alert-modal"' in _page_html34, '삭감·고시 기록 모달이 없습니다')
+        check('loadNoticeAlertIndex' in js and 'loadSwitchOriginals_' in js, '색인을 미리 받지 않습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.34 기능 실행 검사 생략: pip install quickjs)')
+
 
     print('=' * 62)
     if fails:
