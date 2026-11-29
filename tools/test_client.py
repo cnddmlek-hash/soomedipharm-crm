@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.39'" in js, 'APP_VERSION 이 v1.39 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.39</title>' in html, '브라우저 탭 제목의 버전이 v1.39 가 아닙니다')
-    check('ver-chip">v1.39' in html and 'ver-chip dark">v1.39' in html, '로그인 화면·상단 바의 버전 칩이 v1.39 가 아닙니다')
+    check("const APP_VERSION = 'v1.41'" in js, 'APP_VERSION 이 v1.41 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.41</title>' in html, '브라우저 탭 제목의 버전이 v1.41 가 아닙니다')
+    check('ver-chip">v1.41' in html and 'ver-chip dark">v1.41' in html, '로그인 화면·상단 바의 버전 칩이 v1.41 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v33'" in _sw, '서비스워커 캐시가 v33 이 아닙니다')
+    check("'soomedipharm-crm-v34'" in _sw, '서비스워커 캐시가 v34 이 아닙니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
     check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
 
@@ -1445,6 +1445,13 @@ def main():
     # 2026-11-28 — 이엘파마품목에서 주사제로 넘어오는 2품목도 '제약사 미확인'이 아니어야 합니다
     for code, maker in [('648508321', '하이알플렉스주'), ('648507821', '하이알원샷주')]:
         check('"%s": "신풍제약(이엘파마)"' % code in js, '앱 내장 제약사 목록에 %s(%s)이 없습니다' % (maker, code))
+    # v1.41 — 제품마스터 목록: 폰에서는 표 대신 카드(가로 스크롤 없이) — 표는 데스크톱에서만
+    check('class="table-wrap desktop-table"><table id="pm-table"' in js, '제품마스터 표가 데스크톱 전용(.desktop-table)으로 감싸지지 않았습니다')
+    check('class="mobile-cards" id="pm-cards"' in js, '제품마스터 모바일 카드 목록(pm-cards)이 없습니다')
+    for _need in ['pm-card', 'pm-name', 'pm-ing', 'pm-nums', 'pm-meta']:
+        check('.' + _need in raw, '제품마스터 모바일 카드 스타일(%s)이 없습니다' % _need)
+    check('id="pm-search" class="pm-search-input"' in js, '제품마스터 검색창이 폰 폭에 맞는 클래스(pm-search-input)를 쓰지 않습니다')
+    check("cardBox.querySelectorAll('.pm-card')" in js, '검색·필터가 모바일 카드에도 적용되지 않습니다')
     check('<th>보험코드</th><th>제품명</th><th>성분</th><th>제약사</th>' in js, '제품마스터 목록에 제약사 열이 없습니다')
     check("'<td>' + makerCellHtml_(p, 'inject') + '</td>'" in js, '제품마스터 목록 행에 제약사 값이 없습니다')
     check('return SELF_MAKER_LABEL' not in js and 'const SELF_MAKER_LABEL' not in js,
