@@ -10497,8 +10497,12 @@
    }
 
    // ---------------------------------------------------------------- 급여·삭감 가이드 (v1.5)
+   //    v1.36 — 카드는 📑 고시 · 삭감 자료실 맨 위에 있고, 같은 진입에서 두 번 부르면 한 번만 받습니다.
+   let _coverageLoading = false;
    async function loadCoverageNotes() {
      if (STATE.coverage) { renderCoverageCard(); return; }
+     if (_coverageLoading) return;
+     _coverageLoading = true;
      try {
        const res = await runServer('getCoverageNotes', [''], { silent: true });
        STATE.coverage = res || null;
@@ -10506,6 +10510,8 @@
      } catch (e) {
        const el = document.getElementById('notice-coverage');
        if (el) el.innerHTML = '<div class="card" style="color:var(--danger);font-size:12.5px;">' + esc(v14ErrorText_(e)) + '</div>';
+     } finally {
+       _coverageLoading = false;
      }
    }
 
