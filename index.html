@@ -1942,6 +1942,9 @@
          if (!isLegacyServerResponse_(env, err)) return false;
          setServerUrl(DEFAULT_SERVER_URL);   // localStorage 의 예전 주소를 새 기본 주소로 교체
          setTransport('auto');               // 예전 서버에서 JSONP 로 학습됐어도 새 주소에서는 POST 부터
+         // 쓰기 함수가 예전 서버에서 «성공»한 경우 — 그 서버(같은 시트)에 이미 저장됐으므로
+         //  같은 저장을 새 주소로 또 보내면 중복 기록이 됩니다. 주소만 바꾸고 이번 응답은 그대로 씁니다.
+         if (!err && READONLY_FNS.indexOf(fnName) === -1) return false;
          runServer(fnName, args, Object.assign({}, options, { _retriedDefault: true, silent: true }))
            .then(done).catch(fail);
          return true;

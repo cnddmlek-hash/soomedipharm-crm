@@ -3506,7 +3506,7 @@ def main():
         var DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec';
         var REQUIRED_SERVER_VERSION = 'v1.34';
         var LEGACY_SERVER_IDS = [];
-        var READONLY_FNS = [];
+        var READONLY_FNS = ['login', 'getBootstrapData', 'getNewClinicsBusanGyeongnam'];
         var lastToast = '';
         function showLoader() {}
         function showToast(m) { lastToast = String(m); }
@@ -3638,6 +3638,51 @@ def main():
         check(c39.eval('calls.length') == 1
               and c39.eval('localStorage._v') == 'https://script.google.com/macros/s/ANOTHER_OLD_DEPLOY_ID/exec',
               '정상 응답인데 주소를 바꾸거나 다시 호출했습니다')
+
+        # ⑥-b 쓰기 함수(READONLY_FNS 밖)가 예전 서버에서 «성공»한 경우 — 이미 저장됐으므로 재전송하지 않는다
+        c39.eval("""
+        calls = [];
+        postToSheetServer = function () {
+          calls.push(localStorage._v);
+          if (localStorage._v === DEFAULT_SERVER_URL) {
+            return Promise.resolve({ result: { success: true, tag: 'NEW' }, appVersion: 'v1.39' });
+          }
+          return Promise.resolve({ result: { success: true, tag: 'OLD' }, appVersion: 'v1.19' });
+        };
+        __settled39 = null;
+        localStorage._v = OLD_URL;
+        runServer('addTransaction', [{ 금액: 1 }], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), '쓰기 함수 호출이 끝나지 않았습니다')
+        check(c39.eval('calls.length') == 1,
+              '예전 서버에 저장이 성공했는데 같은 저장을 새 주소로 다시 보냈습니다(중복 기록 위험)')
+        check(c39.eval('JSON.stringify(__settled39.r)') == '{"success":true,"tag":"OLD"}',
+              '쓰기 성공 응답을 그대로 쓰지 않았습니다: %s' % c39.eval('JSON.stringify(__settled39.r)'))
+        check(c39.eval('localStorage._v') == 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec',
+              '쓰기 성공 응답 뒤 주소는 새 기본 주소로 바꿔 두지 않았습니다')
+
+        # ⑥-c 쓰기 함수가 예전 서버에서 «실패»하면 새 주소로 1회 재시도 (실패했으므로 중복 위험 없음)
+        c39.eval("""
+        calls = [];
+        postToSheetServer = function () {
+          calls.push(localStorage._v);
+          if (localStorage._v === DEFAULT_SERVER_URL) {
+            return Promise.resolve({ result: { success: true, tag: 'NEW' }, appVersion: 'v1.39' });
+          }
+          return Promise.reject(new Error('허용되지 않은 함수: addTransaction'));
+        };
+        __settled39 = null;
+        localStorage._v = OLD_URL;
+        runServer('addTransaction', [{ 금액: 1 }], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), '쓰기 함수 재시도가 완료되지 않았습니다')
+        check(bool(c39.eval('__settled39.ok')) and c39.eval('calls.length') == 2
+              and c39.eval('JSON.stringify(__settled39.r)') == '{"success":true,"tag":"NEW"}',
+              '예전 서버가 실패한 쓰기 함수를 새 주소로 재시도하지 않았습니다')
 
         # ⑦ 부팅 백그라운드 ping — 구버전(v1.19)이면 즉시 새 기본 주소로 갈아끼움
         c39.eval("""
