@@ -3732,6 +3732,7 @@ def main():
     for _n in ['switchTurnoverTab', 'loadTpModule', 'renderTpTab', 'applyTpFilter', 'setTpFilter',
                'tpPackQty_', 'tpUnitOf_', 'tpOurUnit_', 'tpCmpOf_', 'tpCmpText_', 'tpIngKey_',
                'tpDoseTokens_', 'tpPairScore_', 'tpProductList_', 'tpBuildGroups_', 'tpTierText_',
+               'tpDiscount_', 'tpGroupName_',
                'tpCmpHtml_', 'tpGroupHtml_', 'tpGroupHay_']:
         check(('function %s(' % _n) in js or ('async function %s(' % _n) in js, 'v1.42 함수가 없습니다: %s' % _n)
     # 검색창 + 필터 칩 4종
@@ -3774,6 +3775,7 @@ def main():
             c42.eval(_salt42.group(0))
         for _n in ['tpPackQty_', 'tpUnitOf_', 'tpOurUnit_', 'tpCmpOf_', 'tpCmpText_', 'tpIngKey_',
                    'tpDoseTokens_', 'tpPairScore_', 'tpProductList_', 'tpBuildGroups_', 'tpTierText_',
+                   'tpDiscount_', 'tpGroupName_',
                    'tpCmpHtml_', 'tpGroupHtml_', 'tpGroupHay_']:
             _b42 = extract_fn(js, _n)
             check(_b42 is not None, 'v1.42 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
@@ -3871,6 +3873,17 @@ def main():
         check('data-cheaper=' in _html_grp and 'data-matched="1"' in _html_grp, '필터용 성분 묶음 표시가 없습니다')
         check(_v42(c42.eval('tpTierText_({ 수량조건: "1감 이상", 할인율: "25%", 단가: 15400, 낱개가: 770, 규격: "5ml*20amp" })')) == '1감 이상 25% 15,400원 (770원)',
               '수량조건 표기가 다릅니다: %s' % _v42(c42.eval('tpTierText_({ 수량조건: "1감 이상", 할인율: "25%", 단가: 15400, 낱개가: 770, 규격: "5ml*20amp" })')))
+        # 할인율은 시트가 숫자(0.53)로 내려도 53% 로, 단가가 비어 있으면 «협의» 로
+        check(_v42(c42.eval('tpDiscount_(0.53)')) == '53%', '할인율 0.53 이 53%% 로 바뀌지 않습니다: %s' % _v42(c42.eval('tpDiscount_(0.53)')))
+        check(_v42(c42.eval('tpDiscount_("60%")')) == '60%', '이미 퍼센트인 할인율을 건드렸습니다')
+        check(_v42(c42.eval('tpDiscount_("-")')) == '', '할인율 - 는 빈 값이어야 합니다')
+        check(_v42(c42.eval('tpTierText_({ 수량조건: "20감 이상", 할인율: 0.53, 단가: 30800, 낱개가: 3080, 규격: "100ml*10vial" })')) == '20감 이상 53% 30,800원 (3,080원)',
+              '숫자 할인율 표기가 다릅니다: %s' % _v42(c42.eval('tpTierText_({ 수량조건: "20감 이상", 할인율: 0.53, 단가: 30800, 낱개가: 3080, 규격: "100ml*10vial" })')))
+        check(_v42(c42.eval('tpTierText_({ 수량조건: "200BOX", 할인율: "협의", 단가: 0, 낱개가: 0, 규격: "10vial*1box" })')) == '200BOX 협의',
+              '가격 미정 조건이 «협의» 로 나오지 않습니다: %s' % _v42(c42.eval('tpTierText_({ 수량조건: "200BOX", 할인율: "협의", 단가: 0, 낱개가: 0, 규격: "10vial*1box" })')))
+        # 영문 약어 성분은 한글 음차를 붙이지 않는다 (PDRN → «PDRN (으으으으)» 금지)
+        check(_v42(c42.eval("tpGroupName_({ 성분명: 'PDRN', key: 'pdrn' })")) == 'PDRN',
+              '영문 약어 성분에 이상한 한글 음차가 붙었습니다: %s' % _v42(c42.eval("tpGroupName_({ 성분명: 'PDRN', key: 'pdrn' })")))
     except ImportError:
         print('(quickjs 없음 — v1.42 기능 실행 검사 생략: pip install quickjs)')
 

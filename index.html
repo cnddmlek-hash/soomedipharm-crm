@@ -7164,14 +7164,25 @@
      renderActiveMenu();
    }
 
+   /** 할인율 표기 — 앱스스크립트가 숫자(0.53)로 내려도 «53%» 로 */
+   function tpDiscount_(v) {
+     const s = String(v === null || v === undefined ? '' : v).trim();
+     if (!s || s === '-') return '';
+     if (s.indexOf('%') !== -1) return s;
+     const n = Number(s);
+     if (isFinite(n) && n > 0 && n <= 1) return (Math.round(n * 1000) / 10) + '%';
+     return s;
+   }
+
    /** 수량조건 한 줄을 «1감 이상 25% 15,400원 (770원)» 처럼 */
    function tpTierText_(t) {
      const row = t || {};
      const cond = String(row.수량조건 || '').trim() || '기준가';
-     const dis = String(row.할인율 || '').trim();
+     const dis = tpDiscount_(row.할인율);
      const amt = Math.round(Number(row.단가 || 0));
      const u = tpUnitOf_(row);
-     return cond + (dis && dis !== '-' ? ' ' + dis : '') + ' ' + fmtNum(amt) + '원' +
+     if (amt <= 0) return cond + (dis && dis !== '협의' ? ' ' + dis : '') + ' 협의';
+     return cond + (dis ? ' ' + dis : '') + ' ' + fmtNum(amt) + '원' +
        (u > 0 && u !== amt ? ' (' + fmtNum(u) + '원)' : '');
    }
 
@@ -7180,12 +7191,12 @@
      if (!c || !c.cmp || !c.tp) return '';
      const t = c.tp, tier = c.tier || {}, cmp = c.cmp;
      const cond = String(tier.수량조건 || '').trim() || '기준가';
-     const dis = String(tier.할인율 || '').trim();
+     const dis = tpDiscount_(tier.할인율);
      const box = Math.round(Number(tier.단가 || 0));
      return '<div class="tp-cmp" data-cmp="' + (cmp.cheaper || 'even') + '">' +
        '<div class="tp-line"><span class="tp-tag tp">타사</span>' +
          '<span class="tp-nm">' + esc(t.제품명) + '</span>' +
-         '<span class="tp-meta">' + esc(t.제약사) + ' · ' + esc(t.규격) + ' · 최저 ' + esc(cond) + (dis && dis !== '-' ? ' ' + esc(dis) : '') + '</span>' +
+         '<span class="tp-meta">' + esc(t.제약사) + ' · ' + esc(t.규격) + ' · 최저 ' + esc(cond) + (dis ? ' ' + esc(dis) : '') + '</span>' +
          '<span class="tp-price' + (cmp.cheaper === 'tp' ? ' tp-cheap' : '') + '">' + fmtNum(c.tpUnit) + '원</span></div>' +
        '<div class="tp-line"><span class="tp-tag our">우리</span>' +
          '<span class="tp-nm">' + esc(c.our.제품명) + '</span>' +
@@ -7198,7 +7209,7 @@
 
    /** 성분 한 묶음 — 비교 카드 + 타사 단가표 전체(표·카드) */
    function tpGroupHtml_(g) {
-     const name = g.성분명 ? ingLabel_(g.성분명) : (g.key.indexOf('__') === 0 ? '성분 미확인' : esc(g.key));
+     const name = tpGroupName_(g);
      const cmps = g.cmps.filter(function (c) { return c.cmp && c.tp; }).map(tpCmpHtml_).join('');
      // 같은 규격의 타사가 없어 비교하지 못한 우리 품목은 한 줄로만 모아 둡니다
      const noTp = g.cmps.filter(function (c) { return !(c.cmp && c.tp); });
@@ -7229,7 +7240,7 @@
      return '<div class="tp-group" data-q="' + esc(tpGroupHay_(g)) + '" data-matched="' + (g.matched ? '1' : '0') + '"' +
          ' data-cheaper="' + esc(cheaper.join(' ')) + '" data-pcount="' + g.products.length + '" data-ccount="' + ccount + '">' +
        '<div class="tp-head"><span class="tp-ing">🧬 ' + name + '</span>' +
-         '<span class="tp-gu">타사 ' + g.products.length + '</span>' +
+         '<span class="tp-gu">단가표 ' + g.products.length + '</span>' +
          (g.matched ? '<span class="tp-tag our">동일성분 우리 ' + g.ours.length + '</span>' : '') +
        '</div>' +
        (g.matched && g.ours.length ? '<div class="tp-ours-title">우리 취급 품목 가격 비교</div>' : '') +
@@ -7239,6 +7250,15 @@
        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
        '<div class="mobile-cards tp-raw">' + cards + '</div>' +
      '</div>';
+   }
+
+   /** 성분 이름 — 영문 약어(PDRN 등)는 한글 음차를 붙이지 않습니다 */
+   function tpGroupName_(g) {
+     const raw = String((g && g.성분명) || '').trim();
+     if (!raw) return g.key.indexOf('__') === 0 ? '성분 미확인' : esc(g.key);
+     const latin = raw.replace(/[^A-Za-z]/g, '');
+     const acronym = latin.length >= 2 && latin === latin.toUpperCase();
+     return acronym ? esc(raw) : ingLabel_(raw);
    }
 
    /** 검색어 대조용 문자열 — 성분·제품명·제약사·규격 + 우리 품목 */
