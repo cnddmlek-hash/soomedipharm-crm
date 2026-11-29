@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.38'" in js, 'APP_VERSION 이 v1.38 이 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.38</title>' in html, '브라우저 탭 제목의 버전이 v1.38 이 아닙니다')
-    check('ver-chip">v1.38' in html and 'ver-chip dark">v1.38' in html, '로그인 화면·상단 바의 버전 칩이 v1.38 이 아닙니다')
+    check("const APP_VERSION = 'v1.39'" in js, 'APP_VERSION 이 v1.39 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.39</title>' in html, '브라우저 탭 제목의 버전이 v1.39 가 아닙니다')
+    check('ver-chip">v1.39' in html and 'ver-chip dark">v1.39' in html, '로그인 화면·상단 바의 버전 칩이 v1.39 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,8 +321,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v32'" in _sw, '서비스워커 캐시가 v32 가 아닙니다')
-    check('soomedipharm-crm-v31' not in _sw, '서비스워커 캐시 이름이 v31 로 남아 있습니다')
+    check("'soomedipharm-crm-v33'" in _sw, '서비스워커 캐시가 v33 이 아닙니다')
+    check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
     check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
 
     # 기본 시트 서버 주소 고정 (v1.36) — 새 기기·빈 캐시에서 '시트 서버 연결하기' 없이 바로 로그인
@@ -3460,6 +3460,211 @@ def main():
         check(_q34(c38.eval("el_('cl-caret').textContent")) == '접기 ▲', '펼친 카드 표시가 유지되지 않습니다')
     except ImportError:
         print('(quickjs 없음 — v1.38 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.39
+    #  🔄 구버전 시트 서버 응답 시 새 기본 주소(DEFAULT_SERVER_URL)로 자동 전환 + 1회 재시도
+    #   PC PWA 의 localStorage 에 LEGACY_SERVER_IDS 에 없는 또 다른 예전 배포 주소가 남아 있어도,
+    #   서버가 응답에 밝힌 appVersion 이 v1.34 미만이면 그 자리에서 새 기본 주소로 갈아끼웁니다.
+    check("const REQUIRED_SERVER_VERSION = 'v1.34';" in js,
+          'v1.39 최소 서버 버전(REQUIRED_SERVER_VERSION = v1.34) 선언이 없습니다')
+    for _n in ['compareAppVer_', 'envelopeAppVersion_', 'isLegacyServerResponse_',
+               'isDefaultServerUrl_', 'syncServerUrlOnBoot_']:
+        check(('function %s(' % _n) in js, 'v1.39 함수가 없습니다: %s' % _n)
+    _post39 = extract_fn(js, 'postToSheetServer') or ''
+    check('envelopeAppVersion_(json)' in _post39, 'POST 응답이 서버 appVersion 을 돌려주지 않습니다')
+    check('result:' in _post39 and 'appVersion:' in _post39,
+          'POST 응답이 { result, appVersion } 봉투가 아닙니다')
+    _jsonp39 = extract_fn(js, 'jsonpGet_') or ''
+    check('finish(null, res || null)' in _jsonp39, 'JSONP 응답이 봉투(appVersion)를 버리고 result 만 넘깁니다')
+    _run39 = extract_fn(js, 'runServer') or ''
+    check('_retriedDefault' in _run39, 'runServer 에 1회 재시도 플래그(_retriedDefault)가 없습니다')
+    check('isLegacyServerResponse_' in _run39 and 'setServerUrl(DEFAULT_SERVER_URL)' in _run39,
+          'runServer 가 구버전 서버 감지 시 새 기본 주소로 전환하지 않습니다')
+    check('isDefaultServerUrl_()' in _run39,
+          'runServer 가 «이미 새 기본 주소면 전환하지 않음» 을 확인하지 않습니다(무한 루프 위험)')
+    check('syncServerUrlOnBoot_();' in (extract_fn(js, 'initApp') or ''),
+          '앱 시작(initApp) 때 백그라운드 서버 버전 확인을 부르지 않습니다')
+    try:
+        import quickjs as _qjs39
+
+        def _drain39(ctx, flag='__settled39', limit=400):
+            for _ in range(limit):
+                if ctx.eval('%s !== null' % flag) is True:
+                    return True
+                try:
+                    ctx.execute_pending_job()
+                except Exception:
+                    return False
+            return False
+
+        c39 = _qjs39.Context()
+        c39.eval("""
+        var STATE = { guestMode: false, authToken: 'tok' };
+        var localStorage = { _v: null, getItem: function () { return localStorage._v; },
+                             setItem: function (k, v) { localStorage._v = v; } };
+        var SERVER_URL_KEY = 'crm_server_url';
+        var DEFAULT_SERVER_URL = 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec';
+        var REQUIRED_SERVER_VERSION = 'v1.34';
+        var LEGACY_SERVER_IDS = [];
+        var READONLY_FNS = [];
+        var lastToast = '';
+        function showLoader() {}
+        function showToast(m) { lastToast = String(m); }
+        function forceLogout() {}
+        function showSetupOverlay() {}
+        function normalizeMakerLabels_(v) { return v; }
+        function setTransport() {}
+        function getTransport() { return 'auto'; }
+        function isAppsScriptHost() { return false; }
+        function serverError_(m) { return new Error(m); }
+        """)
+        for _n in ['serverDeployId_', 'getServerUrl', 'setServerUrl', 'compareAppVer_',
+                   'envelopeAppVersion_', 'isLegacyServerResponse_', 'isDefaultServerUrl_',
+                   'postToSheetServer', 'jsonpToSheetServer', 'runServer', 'syncServerUrlOnBoot_',
+                   'pingSheetServer']:
+            _b39 = extract_fn(js, _n)
+            check(_b39 is not None, 'v1.39 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b39:
+                c39.eval(_b39)
+
+        # ① 버전 비교는 숫자 크기 기준 ('v1.9' < 'v1.34', 'v1.8' < 'v1.19')
+        c39.eval('var __cmp1 = compareAppVer_(\'v1.19\', \'v1.34\');')
+        check(c39.eval('__cmp1') == -1, 'compareAppVer_(v1.19, v1.34) 가 음수가 아닙니다')
+        c39.eval('var __cmp2 = compareAppVer_(\'v1.8\', \'v1.34\');')
+        check(c39.eval('__cmp2') == -1, 'compareAppVer_(v1.8, v1.34) 가 음수가 아닙니다(문자열 비교 오류)')
+        c39.eval('var __cmp3 = compareAppVer_(\'v1.34\', \'v1.34\');')
+        check(c39.eval('__cmp3') == 0, 'compareAppVer_(v1.34, v1.34) 가 0 이 아닙니다')
+        c39.eval('var __cmp4 = compareAppVer_(\'v1.38\', \'v1.34\');')
+        check(c39.eval('__cmp4') == 1, 'compareAppVer_(v1.38, v1.34) 가 양수가 아닙니다')
+        c39.eval('var __cmp5 = compareAppVer_(\'\', \'v1.34\');')
+        check(c39.eval('__cmp5 === null'), '버전이 비었을 때 compareAppVer_ 가 null 을 돌려주지 않습니다')
+
+        # ② 구버전 응답 판정 — appVersion / «허용되지 않은 함수» 오류 / 그 외 오류 구분
+        for _expr, _want, _label in [
+            ("isLegacyServerResponse_({ result: {}, appVersion: 'v1.19' }, null)", True, 'appVersion v1.19'),
+            ("isLegacyServerResponse_({ result: { appVersion: 'v1.8' } }, null)", True, 'result 안의 v1.8'),
+            ("isLegacyServerResponse_({ result: {}, appVersion: 'v1.34' }, null)", False, 'appVersion v1.34'),
+            ("isLegacyServerResponse_({ result: {}, appVersion: 'v1.39' }, null)", False, 'appVersion v1.39'),
+            ("isLegacyServerResponse_(null, new Error('허용되지 않은 함수: getOriginalExamples'))", True,
+             '허용되지 않은 함수 오류'),
+            ("isLegacyServerResponse_(null, new Error('스크립트 함수를 찾을 수 없습니다: getOriginalExamples'))", True,
+             '스크립트 함수를 찾을 수 없습니다 오류'),
+            ("isLegacyServerResponse_(null, new Error('로그인이 필요합니다.'))", False, '로그인 만료 오류'),
+            ("isLegacyServerResponse_({ result: {} }, null)", False, '버전 없는 정상 응답'),
+        ]:
+            c39.eval('var __lg = %s;' % _expr)
+            check(bool(c39.eval('__lg')) is _want, '구버전 응답 판정(%s)이 틀렸습니다' % _label)
+
+        # ③ 임의의 예전 주소가 v1.19 로 응답 → DEFAULT_SERVER_URL 로 갈아끼우고 1회 자동 재시도
+        c39.eval("""
+        var OLD_URL = 'https://script.google.com/macros/s/ANOTHER_OLD_DEPLOY_ID/exec';
+        var calls = [];
+        postToSheetServer = function (fnName, fullArgs) {
+          calls.push(localStorage._v);
+          if (localStorage._v === DEFAULT_SERVER_URL) {
+            return Promise.resolve({ result: { success: true, tag: 'NEW' }, appVersion: 'v1.39' });
+          }
+          return Promise.resolve({ result: { success: true, tag: 'OLD' }, appVersion: 'v1.19' });
+        };
+        jsonpToSheetServer = function () { return Promise.reject(new Error('no jsonp')); };
+        var __settled39 = null;
+        localStorage._v = OLD_URL;
+        runServer('login', ['id', 'pw'], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), 'runServer 재시도가 완료되지 않았습니다(응답 없음)')
+        check(bool(c39.eval('__settled39.ok')), '예전 서버 → 새 주소 재시도가 실패로 끝났습니다')
+        check(c39.eval('JSON.stringify(__settled39.r)') == '{"success":true,"tag":"NEW"}',
+              '자동 재시도가 새 서버의 결과를 돌려주지 않습니다: %s' % c39.eval('JSON.stringify(__settled39.r)'))
+        check(c39.eval('calls.length') == 2, '자동 재시도가 정확히 1회가 아닙니다(%s회)' % c39.eval('calls.length'))
+        check(c39.eval('calls[0]') == 'https://script.google.com/macros/s/ANOTHER_OLD_DEPLOY_ID/exec'
+              and c39.eval('calls[1]') == 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec',
+              '재시도가 새 기본 주소로 나가지 않았습니다: %s' % c39.eval('JSON.stringify(calls)'))
+        check(c39.eval('localStorage._v') == 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec',
+              '구버전 응답 뒤 localStorage 주소가 새 기본 주소로 바뀌지 않았습니다')
+
+        # ④ «허용되지 않은 함수» 오류도 같은 방식으로 전환·1회 재시도
+        c39.eval("""
+        calls = [];
+        postToSheetServer = function () {
+          calls.push(localStorage._v);
+          if (localStorage._v === DEFAULT_SERVER_URL) {
+            return Promise.resolve({ result: { success: true, tag: 'NEW' }, appVersion: 'v1.39' });
+          }
+          var e = new Error('허용되지 않은 함수: getNewClinicsBusanGyeongnam');
+          return Promise.reject(e);
+        };
+        __settled39 = null;
+        localStorage._v = OLD_URL;
+        runServer('getNewClinicsBusanGyeongnam', [], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), '허용되지 않은 함수 재시도가 완료되지 않았습니다')
+        check(bool(c39.eval('__settled39.ok')) and c39.eval('calls.length') == 2,
+              '허용되지 않은 함수 오류에서 새 주소로 1회 재시도하지 않았습니다(%s회)' % c39.eval('calls.length'))
+
+        # ⑤ 이미 새 기본 주소면 재시도하지 않음(무한 루프 방지) — 구버전이어도 한 번만 부르고 끝
+        c39.eval("""
+        calls = [];
+        postToSheetServer = function () {
+          calls.push(localStorage._v);
+          return Promise.resolve({ result: { success: true, tag: 'OLD' }, appVersion: 'v1.19' });
+        };
+        __settled39 = null;
+        localStorage._v = DEFAULT_SERVER_URL;
+        runServer('login', ['id', 'pw'], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), '기본 주소 호출이 끝나지 않았습니다')
+        check(c39.eval('calls.length') == 1, '이미 새 기본 주소인데 재시도했습니다(%s회)' % c39.eval('calls.length'))
+
+        # ⑥ 정상(새 버전) 응답은 주소를 건드리지 않음
+        c39.eval("""
+        calls = [];
+        postToSheetServer = function () {
+          calls.push(localStorage._v);
+          return Promise.resolve({ result: { success: true, tag: 'OK' }, appVersion: 'v1.39' });
+        };
+        __settled39 = null;
+        localStorage._v = OLD_URL;
+        runServer('login', ['id', 'pw'], { silent: true })
+          .then(function (r) { __settled39 = { ok: true, r: r }; },
+                function (e) { __settled39 = { ok: false, e: String(e && e.message) }; });
+        """)
+        check(_drain39(c39), '정상 응답 호출이 끝나지 않았습니다')
+        check(c39.eval('calls.length') == 1
+              and c39.eval('localStorage._v') == 'https://script.google.com/macros/s/ANOTHER_OLD_DEPLOY_ID/exec',
+              '정상 응답인데 주소를 바꾸거나 다시 호출했습니다')
+
+        # ⑦ 부팅 백그라운드 ping — 구버전(v1.19)이면 즉시 새 기본 주소로 갈아끼움
+        c39.eval("""
+        pingSheetServer = function () { return Promise.resolve({ version: 'v1.19' }); };
+        localStorage._v = OLD_URL;
+        syncServerUrlOnBoot_();
+        """)
+        for _ in range(50):
+            c39.execute_pending_job()
+            if c39.eval("localStorage._v === 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec'"):
+                break
+        check(c39.eval('localStorage._v') == 'https://script.google.com/macros/s/NEW_DEFAULT_ID/exec',
+              '부팅 ping 이 구버전(v1.19) 응답을 받고도 주소를 바꾸지 않았습니다')
+        c39.eval("""
+        pingSheetServer = function () { return Promise.resolve({ version: 'v1.39' }); };
+        localStorage._v = OLD_URL;
+        syncServerUrlOnBoot_();
+        """)
+        for _ in range(50):
+            try:
+                c39.execute_pending_job()
+            except Exception:
+                break
+        check(c39.eval('localStorage._v') == 'https://script.google.com/macros/s/ANOTHER_OLD_DEPLOY_ID/exec',
+              '부팅 ping 이 최신(v1.39) 응답인데도 주소를 바꿨습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.39 기능 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)
