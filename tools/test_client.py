@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.41'" in js, 'APP_VERSION 이 v1.41 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.41</title>' in html, '브라우저 탭 제목의 버전이 v1.41 가 아닙니다')
-    check('ver-chip">v1.41' in html and 'ver-chip dark">v1.41' in html, '로그인 화면·상단 바의 버전 칩이 v1.41 가 아닙니다')
+    check("const APP_VERSION = 'v1.42'" in js, 'APP_VERSION 이 v1.42 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.42</title>' in html, '브라우저 탭 제목의 버전이 v1.42 가 아닙니다')
+    check('ver-chip">v1.42' in html and 'ver-chip dark">v1.42' in html, '로그인 화면·상단 바의 버전 칩이 v1.42 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v34'" in _sw, '서비스워커 캐시가 v34 이 아닙니다')
+    check("'soomedipharm-crm-v35'" in _sw, '서비스워커 캐시가 v35 이 아닙니다')
+    check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
     check('soomedipharm-crm-v30' not in _sw, '서비스워커 캐시 이름이 v30 으로 남아 있습니다')
 
@@ -3717,6 +3718,161 @@ def main():
               '부팅 ping 이 최신(v1.39) 응답인데도 주소를 바꿨습니다')
     except ImportError:
         print('(quickjs 없음 — v1.39 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.42
+    #  💰 타사단가표 탭 — 시트 '타사단가표' 전체 목록 + 동일 성분 우리 제품 가격 비교
+    #   · 제품마스터 옆 서브탭, 탭을 열면 searchThirdPartyPrices('', 200) 로 전체를 받아 캐시
+    #   · 비교는 낱개 단가 기준 · 더 저렴한 쪽 금액을 빨간색(.tp-cheap)으로
+    check(r"switchTurnoverTab(\'tp\')" in js, '타사단가표 서브탭 버튼이 없습니다')
+    check('>타사단가표' in js, '서브탭 이름(타사단가표)이 없습니다')
+    check('제품마스터 (' in js and "sub === 'tp'" in js, '제품마스터 옆 타사단가표 탭 분기가 없습니다')
+    check("runServer('searchThirdPartyPrices', ['', 200])" in js,
+          "타사단가표 전체 로드 호출(searchThirdPartyPrices('', 200))이 없습니다")
+    check("'searchThirdPartyPrices'" in js and 'READONLY_FNS' in js, '타사단가표 로드가 읽기전용 재시도 목록에 없습니다')
+    for _n in ['switchTurnoverTab', 'loadTpModule', 'renderTpTab', 'applyTpFilter', 'setTpFilter',
+               'tpPackQty_', 'tpUnitOf_', 'tpOurUnit_', 'tpCmpOf_', 'tpCmpText_', 'tpIngKey_',
+               'tpDoseTokens_', 'tpPairScore_', 'tpProductList_', 'tpBuildGroups_', 'tpTierText_',
+               'tpCmpHtml_', 'tpGroupHtml_', 'tpGroupHay_']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js, 'v1.42 함수가 없습니다: %s' % _n)
+    # 검색창 + 필터 칩 4종
+    check('id="tp-search"' in js, '타사단가표 검색창이 없습니다')
+    for _lab in ["chip('', '전체'", "chip('tp', '타사가 저렴'", "chip('our', '우리가 저렴'", "chip('matched', '동일성분 있음'"]:
+        check(_lab in js, '타사단가표 필터 칩이 없습니다: %s' % _lab)
+    # 데스크톱 표 · 폰 카드 (가로 스크롤 없이)
+    check('class="table-wrap desktop-table tp-raw"><table class="tp-table"' in js,
+          '타사단가표 목록이 데스크톱 전용 표(.desktop-table)로 감싸지지 않았습니다')
+    check('class="mobile-cards tp-raw"' in js, '타사단가표 모바일 카드 목록이 없습니다')
+    # 더 저렴한 금액 빨간색 — #dc2626 · 폰 다크모드 #ef4444 · 굵게
+    _cheap42 = re.search(r'\n\s*\.tp-cheap \{([^}]*)\}', raw)
+    check(bool(_cheap42), '빨간색 강조 스타일(.tp-cheap)이 없습니다')
+    if _cheap42:
+        check('color: #dc2626' in _cheap42.group(1), '빨간색 강조가 #dc2626 이 아닙니다: %s' % _cheap42.group(1).strip())
+        check('font-weight: 700' in _cheap42.group(1), '빨간색 강조가 굵은 글씨(font-weight: 700)가 아닙니다')
+    _cheapdark42 = re.search(r'@media \(prefers-color-scheme: dark\) \{ \.tp-cheap \{([^}]*)\}', raw)
+    check(bool(_cheapdark42) and '#ef4444' in _cheapdark42.group(1), '다크모드용 빨간색(#ef4444)이 없습니다')
+    check("cmp.cheaper === 'tp' ? ' tp-cheap' : ''" in js and "cmp.cheaper === 'our' ? ' tp-cheap' : ''" in js,
+          '더 저렴한 쪽(타사/우리)에만 빨간색을 붙이는 분기가 없습니다')
+    # 비회원 미리보기 — 안내/샘플 표
+    check("gpCard_('💰 타사단가표'" in js, '비회원 미리보기에 타사단가표 안내 카드가 없습니다')
+    check('동일 성분 우리 제품과의 가격 비교' in js, '비회원 미리보기 안내 문구가 없습니다')
+
+    try:
+        import quickjs as _qjs42
+
+        def _v42(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        c42 = _qjs42.Context()
+        check(load_ing_ctx(c42, js), 'v1.42 실행 검사용 공통 함수(esc·ingLabel_)를 넣지 못했습니다')
+        _fn42 = extract_fn(js, 'fmtNum')
+        check(_fn42 is not None, 'fmtNum 을 추출하지 못했습니다')
+        if _fn42:
+            c42.eval(_fn42)
+        _salt42 = re.search(r'\n\s*const TP_SALT_WORDS_ = \{.*?\};', js, re.S)
+        check(bool(_salt42), '업·수화물 꼬리표 표(TP_SALT_WORDS_)가 없습니다')
+        if _salt42:
+            c42.eval(_salt42.group(0))
+        for _n in ['tpPackQty_', 'tpUnitOf_', 'tpOurUnit_', 'tpCmpOf_', 'tpCmpText_', 'tpIngKey_',
+                   'tpDoseTokens_', 'tpPairScore_', 'tpProductList_', 'tpBuildGroups_', 'tpTierText_',
+                   'tpCmpHtml_', 'tpGroupHtml_', 'tpGroupHay_']:
+            _b42 = extract_fn(js, _n)
+            check(_b42 is not None, 'v1.42 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b42:
+                c42.eval(_b42)
+
+        # (1) 규격 → 포장 낱개 수
+        for spec, want in [('10V', 10), ('50A', 50), ('4PFS', 4), ('1EA', 1),
+                           ('1백(1bx=50백)', 1), ('1병(1bx=20)', 1), ('2ml/50A[PP]', 50),
+                           ('10ml*25amp', 25), ('5ml*20amp', 20), ('110ml*20bag', 20),
+                           ('1vial', 1), ('5갑 적용', 5), ('박스', 1)]:
+            got = _v42(c42.eval('tpPackQty_(%s)' % json.dumps(spec, ensure_ascii=False)))
+            check(got == want, '규격 포장 수량 %r → %r (기대 %r)' % (spec, got, want))
+
+        # (2) 낱개 단가 — 낱개가 우선 · 없으면 단가÷포장수량 · 펜/키트는 포장가 나누기
+        def _unit42(row):
+            return _v42(c42.eval('tpUnitOf_(%s)' % json.dumps(row, ensure_ascii=False)))
+        check(_unit42({'규격': '2ml*50amp', '단가': 18150, '낱개가': 363}) == 363,
+              '낱개가가 있으면 그 값을 쓰지 않았습니다')
+        check(_unit42({'규격': '6ml*10amp', '단가': 18700, '낱개가': ''}) == 1870,
+              '낱개가가 없을 때 단가÷포장수량을 쓰지 않았습니다')
+        check(_unit42({'규격': '2.5mg/0.5ml 4PEN', '단가': 274000, '낱개가': 274000}) == 68500,
+              '펜(4PEN)은 포장가를 낱개로 나눠야 합니다')
+        check(_unit42({'규격': '100ml*10vial', '단가': 39600, '낱개가': 3960}) == 3960,
+              '관행 자료(낱개가 < 단가)를 그대로 쓰지 않았습니다')
+        check(_v42(c42.eval("tpOurUnit_({ 기준단가: 16500, 규격: '25A' })")) == 660,
+              '우리 품목 낱개 단가(기준단가÷규격) 계산이 틀렸습니다')
+
+        # (3) 차액·%·문장 — 타사가 싼 경우 / 우리가 싼 경우 / 같음
+        _c = json.loads(_v42(c42.eval('JSON.stringify(tpCmpOf_(2500, 1760))')))
+        check(_c['diff'] == 740 and _c['cheaper'] == 'tp', '타사가 싼 경우 계산이 틀렸습니다: %s' % _c)
+        check(abs(_c['pct'] - 29.6) < 0.05, '저렴 비율이 틀렸습니다: %s' % _c['pct'])
+        check(_v42(c42.eval('tpCmpText_(tpCmpOf_(2500, 1760))')) == '타사가 740원 저렴 (-29.6%)',
+              '타사가 저렴 문장이 다릅니다: %s' % _v42(c42.eval('tpCmpText_(tpCmpOf_(2500, 1760))')))
+        check(_v42(c42.eval('tpCmpText_(tpCmpOf_(660, 770))')) == '우리 제품이 110원 저렴 (-14.3%)',
+              '우리가 저렴 문장이 다릅니다: %s' % _v42(c42.eval('tpCmpText_(tpCmpOf_(660, 770))')))
+        check(_v42(c42.eval('tpCmpText_(tpCmpOf_(770, 770))')) == '같은 가격', '같은 가격 문장이 없습니다')
+
+        # (4) 성분키 정규화·규격 짝 점수
+        check(_v42(c42.eval("tpIngKey_({ 성분키: 'Fursultiamine' })")) == 'fursultiamine', '성분키 소문자 정리가 없습니다')
+        check(_v42(c42.eval("tpIngKey_({ 성분명: 'Ceftriaxone Sodium Hydrate 1g' })")) == 'ceftriaxone',
+              '성분명 정규화(업·수화물·함량 제거)가 틀렸습니다')
+        _same = _v42(c42.eval("tpPairScore_({ 제품명: '마시주사10%/5ml/20A', 규격: '25A' }, { 제품명: '마시주사 10% 5ml(마그네슘)', 성분명: '마그네슘', 규격: '5ml*20amp' })"))
+        check(float(_same) >= 0.5, '같은 규격(5ml) 짝 점수가 너무 낮습니다: %s' % _same)
+        _diff = _v42(c42.eval("tpPairScore_({ 제품명: '마시주사10%/5ml/20A', 규격: '25A' }, { 제품명: '마시주사 10% 20ml(마그네슘)', 성분명: '마그네슘', 규격: '20ml*50btl' })"))
+        check(float(_diff) < 0.5, '다른 규격(5ml vs 20ml)을 같은 짝으로 봅니다: %s' % _diff)
+
+        # (5) 성분 묶음 → 우리 품목 비교 (타사 최저 조건 기준)
+        c42.eval("""
+        var STATE = {
+          products: [
+            { 제품명: '포비원주10ml/10A', 규격: '10A', 기준단가: 25000, 수수료율: 60, 급여구분: '비급여', 시장가: 25000, 성분명: 'Fursultiamine 100mg', 성분키: 'fursultiamine' },
+            { 제품명: '마시주사10%/5ml/20A', 규격: '25A', 기준단가: 16500, 수수료율: 55, 급여구분: '급여', 시장가: 0, 성분명: 'Magnesium sulfate hydrate 500mg', 성분키: 'magnesium' }
+          ],
+          tpData: { products: [
+            { 제약사: '휴온스', 제품명: '비타메스주(마늘주사)', 성분명: '푸르설티아민(비타민B1)', 성분키: 'fursultiamine', 규격: '10ml*25amp', tiers: [
+              { 제약사: '휴온스', 구분: '자사 비급여', 제품명: '비타메스주(마늘주사)', 성분명: '푸르설티아민(비타민B1)', 성분키: 'fursultiamine', 규격: '10ml*25amp', 수량조건: '1감 이상', 할인율: '-', 단가: 110000, 낱개가: 4400 },
+              { 제약사: '휴온스', 구분: '자사 비급여', 제품명: '비타메스주(마늘주사)', 성분명: '푸르설티아민(비타민B1)', 성분키: 'fursultiamine', 규격: '10ml*25amp', 수량조건: '100앰플 이상', 할인율: '60%', 단가: 44000, 낱개가: 1760 }
+            ] },
+            { 제약사: '휴온스', 제품명: '마시주사 10% 5ml(마그네슘)', 성분명: '마그네슘', 성분키: 'magnesium', 규격: '5ml*20amp', tiers: [
+              { 제약사: '휴온스', 구분: '자사 비급여', 제품명: '마시주사 10% 5ml(마그네슘)', 성분명: '마그네슘', 성분키: 'magnesium', 규격: '5ml*20amp', 수량조건: '5감 이상', 할인율: '25%', 단가: 15400, 낱개가: 770 },
+              { 제약사: '휴온스', 구분: '자사 비급여', 제품명: '마시주사 10% 5ml(마그네슘)', 성분명: '마그네슘', 성분키: 'magnesium', 규격: '5ml*20amp', 수량조건: '10감 이상', 할인율: '30%', 단가: 13200, 낱개가: 660 }
+            ] },
+            { 제약사: '녹십자웰빙', 제품명: '지씨아르기닌 25ml', 성분명: '아르기닌', 성분키: 'l-arginine', 규격: '25ml*10vial', tiers: [
+              { 제약사: '녹십자웰빙', 구분: '타사', 제품명: '지씨아르기닌 25ml', 성분명: '아르기닌', 성분키: 'l-arginine', 규격: '25ml*10vial', 수량조건: '10vial 1통', 할인율: '', 단가: 198000, 낱개가: 19800 }
+            ] }
+          ] }
+        };
+        """)
+        _groups = json.loads(_v42(c42.eval('JSON.stringify(tpBuildGroups_())')))
+        check(len(_groups) == 3, '타사단가표 성분 묶음 수가 다릅니다: %d' % len(_groups))
+        check(_groups[0]['matched'] is True and _groups[1]['matched'] is True, '동일성분 있는 성분이 먼저 오지 않습니다')
+        _cm = _groups[0]['cmps'][0] if _groups[0]['cmps'] else {}
+        check(_cm.get('ourUnit') == 2500, '우리 낱개 단가가 2,500 이 아닙니다: %s' % _cm.get('ourUnit'))
+        check(_cm.get('tpUnit') == 1760, '타사 최저 낱개 단가가 1,760 이 아닙니다: %s' % _cm.get('tpUnit'))
+        check(_cm.get('cmp', {}).get('cheaper') == 'tp', '타사가 더 싼 것으로 나오지 않았습니다')
+        check(_cm.get('tier', {}).get('수량조건') == '100앰플 이상', '타사 최저 조건을 고르지 않았습니다')
+        _cm2 = _groups[1]['cmps'][0] if _groups[1]['cmps'] else {}
+        check(_cm2.get('cmp', {}).get('diff') == 0, '마그네슘 같은 값을 «같은 가격»으로 보지 않았습니다')
+
+        # (6) 비교 카드 — 더 싼 쪽 금액만 빨갛게
+        _html_tp = _v42(c42.eval('tpCmpHtml_(tpBuildGroups_()[0].cmps[0])'))
+        check('tp-cheap' in _html_tp and '1,760원</span>' in _html_tp,
+              '타사가 싼 경우 타사 금액(1,760원)이 빨간색으로 나오지 않습니다')
+        check("class=\"tp-price tp-cheap\">1,760원" in _html_tp, '빨간색 강조가 낱개 금액에 붙지 않았습니다')
+        check("class=\"tp-price\">2,500원" in _html_tp, '비싼 쪽(우리 2,500원)에 빨간색이 묻었습니다')
+        check('타사가 740원 저렴 (-29.6%)' in _html_tp, '비교 문장이 카드에 없습니다')
+        _html_our = _v42(c42.eval("tpCmpHtml_({ our: { 제품명: '에이치피셀비타란주/3ml', 규격: '3ml/10V', 기준단가: 96160 }, ourUnit: 9616, tp: { 제약사: '휴온스', 제품명: '리비탑렉스주(연어주사)', 규격: '3ml*10vial' }, tier: { 수량조건: '100감 이상', 할인율: '50%', 단가: 55000 }, tpUnit: 14580, cmp: tpCmpOf_(9616, 14580) })"))
+        check('우리 제품이 4,964원 저렴 (-34.0%)' in _html_our, '우리가 싼 경우 문장이 다릅니다: %s' % _html_our[:260])
+        check("class=\"tp-price tp-cheap\">9,616원" in _html_our, '우리가 싼 경우 우리 금액이 빨간색이 아닙니다')
+        check("class=\"tp-price\">14,580원" in _html_our, '비싼 쪽(타사 14,580원)에 빨간색이 묻었습니다')
+        _html_grp = _v42(c42.eval('tpGroupHtml_(tpBuildGroups_()[0])'))
+        check('desktop-table' in _html_grp and 'tp-table' in _html_grp and 'mobile-cards' in _html_grp and 'tp-card' in _html_grp,
+              '성분 묶음에 데스크톱 표·폰 카드가 함께 없습니다')
+        check('data-cheaper=' in _html_grp and 'data-matched="1"' in _html_grp, '필터용 성분 묶음 표시가 없습니다')
+        check(_v42(c42.eval('tpTierText_({ 수량조건: "1감 이상", 할인율: "25%", 단가: 15400, 낱개가: 770, 규격: "5ml*20amp" })')) == '1감 이상 25% 15,400원 (770원)',
+              '수량조건 표기가 다릅니다: %s' % _v42(c42.eval('tpTierText_({ 수량조건: "1감 이상", 할인율: "25%", 단가: 15400, 낱개가: 770, 규격: "5ml*20amp" })')))
+    except ImportError:
+        print('(quickjs 없음 — v1.42 기능 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)
