@@ -1159,17 +1159,21 @@
    .proof-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface);
      display: flex; flex-direction: column; min-width: 0; }
    .proof-card.sel { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12); }
-   .proof-thumb { width: 100%; height: 118px; object-fit: cover; background: #f1f5f9; display: block; }
+   .proof-thumb-wrap { position: relative; width: 100%; height: 118px; background: #f1f5f9; display: flex;
+     align-items: center; justify-content: center; overflow: hidden; }
+   .proof-thumb-ph { position: absolute; font-size: 24px; opacity: 0.45; }
+   .proof-thumb { position: relative; width: 100%; height: 118px; object-fit: cover; display: block; }
    .proof-meta { padding: 7px 9px 2px; font-size: 12px; line-height: 1.5; min-width: 0; }
    .proof-meta b { word-break: break-all; }
    .proof-meta small { color: var(--muted); font-size: 11px; }
    .proof-actions { display: flex; gap: 6px; padding: 6px 9px 9px; flex-wrap: wrap; align-items: center; }
-   .proof-check { position: absolute; top: 6px; left: 6px; background: rgba(255,255,255,0.9); border-radius: 6px;
-     padding: 1px 5px; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+   .proof-chk { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; color: var(--muted);
+     border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; cursor: pointer; }
+   .proof-chk input { margin: 0; }
    .proof-card-wrap { position: relative; }
    @media (max-width: 768px) {
      .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-     .proof-thumb { height: 96px; }
+     .proof-thumb-wrap, .proof-thumb { height: 96px; }
      .proof-actions .btn { padding: 4px 7px; font-size: 11.5px; }
    }
 </style>
@@ -9683,14 +9687,17 @@
        const on = Boolean(PROOF_STATE.sel[id]);
        const thumb = r.파일ID ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.파일ID) + '&sz=w400') : '';
        return '<div class="proof-card-wrap"><div class="proof-card' + (on ? ' sel' : '') + '">' +
-           (STATE.isMaster ? '<label class="proof-check"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="proofToggle(\'' + esc(id) + '\', this.checked)" /> 선택</label>' : '') +
-           (thumb ? '<img class="proof-thumb" src="' + esc(thumb) + '" alt="' + esc(r.파일명) + '" loading="lazy" onerror="this.style.display=\'none\'" />' : '<div class="proof-thumb"></div>') +
+           '<div class="proof-thumb-wrap">' +
+             '<span class="proof-thumb-ph">📷</span>' +
+             (thumb ? '<img class="proof-thumb" src="' + esc(thumb) + '" alt="' + esc(r.파일명) + '" loading="lazy" onerror="this.remove()" />' : '') +
+           '</div>' +
            '<div class="proof-meta">' +
              '<b>' + esc(r.거래처명 || '-') + '</b> <small>(' + esc(r.거래처코드 || '') + ')</small><br>' +
              '<small>' + esc(r.기준월 || '') + ' · ' + esc(r.업로더명 || r.업로더ID || '') + ' · ' + fmtNum(r.파일크기KB || 0) + 'KB</small><br>' +
              '<small>' + esc(r.등록일시 || '') + '</small>' +
            '</div>' +
            '<div class="proof-actions">' +
+             (STATE.isMaster ? '<label class="proof-chk"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="proofToggle(\'' + esc(id) + '\', this.checked)" /> 선택</label>' : '') +
              (r.보기URL ? '<a class="btn btn-outline btn-sm" href="' + esc(r.보기URL) + '" target="_blank" rel="noopener">👁 보기</a>' : '') +
              (STATE.isMaster && r.다운로드URL ? '<a class="btn btn-outline btn-sm" href="' + esc(r.다운로드URL) + '" target="_blank" rel="noopener">⬇ 저장</a>' : '') +
              (STATE.isMaster ? '<button class="btn btn-danger-soft btn-sm" onclick="proofDelete(\'' + esc(id) + '\')">🗑 삭제</button>' : '') +
