@@ -9565,7 +9565,15 @@
        PROOF_STATE.data = res || null;
        PROOF_STATE.sel = {};
      } catch (e) {
-       PROOF_STATE.data = { error: friendlyError_(e), rows: [], summary: {} };
+       const msg = friendlyError_(e);
+       const needsServer = /허용되지 않은 함수|NOT_ALLOWED/i.test(String(msg)) || !rxProofReady_();
+       PROOF_STATE.data = {
+         error: needsServer
+           ? '처방 증빙 사진함은 시트 서버(Code.gs) v1.44 부터 쓸 수 있습니다 — 지금 연결된 서버는 ' + (STATE.serverVersion || '버전 미확인') + ' 입니다.'
+           : msg,
+         needsServer: needsServer,
+         rows: [], summary: {}
+       };
      } finally {
        PROOF_STATE.loading = false;
        renderProofBody();
@@ -9601,6 +9609,7 @@
            '<input type="text" id="proof-q" placeholder="파일명·거래처 검색" autocomplete="off" oninput="proofOnSearch(this.value)" style="max-width:200px;" />' +
            '<button class="btn btn-outline btn-sm" onclick="loadProofData()">🔄 새로고침</button>' +
          '</div>' +
+         '<div id="proof-server-notice" style="margin-top:8px;">' + rxProofServerNoticeHtml_() + '</div>' +
          '<div id="proof-sum" class="proof-sum" style="margin-top:8px;"></div>' +
          '<div id="proof-selbar" class="proof-toolbar" style="margin-top:8px;"></div>' +
        '</div>' +
@@ -9657,7 +9666,11 @@
      const count = document.getElementById('proof-list-count');
      if (!list) return;
      if (PROOF_STATE.loading) { list.innerHTML = '<div class="rx-empty">사진 목록을 불러오는 중입니다...</div>'; return; }
-     if (d.error) { list.innerHTML = '<div class="rx-empty">❌ ' + esc(d.error) + '<br>잠시 후 [🔄 새로고침]을 눌러 주세요.</div>'; return; }
+     if (d.error) {
+       list.innerHTML = '<div class="rx-empty">' + (d.needsServer ? '🔧 ' : '❌ ') + esc(d.error) +
+         (d.needsServer ? '<br>수기 처방 입력은 그대로 쓸 수 있습니다.' : '<br>잠시 후 [🔄 새로고침]을 눌러 주세요.') + '</div>';
+       return;
+     }
      const rows = d.rows || [];
      if (count) count.textContent = rows.length ? (rows.length + '장' + (d.total > rows.length ? ' (전체 ' + d.total + '장 중 최근 ' + rows.length + '장)' : '')) : '';
      if (!rows.length) {
