@@ -15933,7 +15933,8 @@
            kind: 'unpaid', code: code, name: name,
            badge: '💰 장기 미입금',
            title: '미수금 ' + fmtNum(bal) + '원',
-           sub: (since === null ? '수금 기록 없음' : '마지막 수금 ' + fmtNum(since) + '일 전') +
+           sub: '미수 ' + fmtNum(bal) + '원 · ' +
+             (since === null ? '수금 기록 없음' : '마지막 수금 ' + fmtNum(since) + '일 전') +
              ' · 이번 달 수금 0원'
          }, bal);
        }

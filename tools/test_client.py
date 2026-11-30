@@ -4331,6 +4331,9 @@ def main():
         check('12-20' not in json.dumps(_built, ensure_ascii=False), '8일 뒤 생일이 이번 주 알림에 들어갔습니다')
         check('미수 500,000원' in next(it for it in _built['items'] if it['code'] == 'S001')['sub'],
               '미수금 표기가 항목에 없습니다')
+        _unpaid_sub = next(it for it in _built['items'] if it['code'] == 'S002')['sub']
+        check('미수 900,000원' in _unpaid_sub and '45일 전' in _unpaid_sub,
+              '장기 미입금 항목에 미수금·경과일이 함께 없습니다: %s' % _unpaid_sub)
 
         # 5건 제한 + 전체 건수
         c45.eval("""
