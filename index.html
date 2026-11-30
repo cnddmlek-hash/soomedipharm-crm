@@ -1158,7 +1158,7 @@
    .qt-sum .v { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; word-break: break-all; }
    .qt-sum .v.save { color: #15803d; }
    .qt-sum .v.loss { color: #b91c1c; }
-   .qt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 155px 96px; align-items: center; gap: 8px;
+   .qt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 186px 96px; align-items: center; gap: 8px;
      border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; background: #fff; }
    .qt-row.picked { border-color: #86efac; background: #f6fef9; }
    .qt-name { font-size: 12.5px; font-weight: 700; word-break: break-all; }
@@ -1176,6 +1176,16 @@
      .qt-qty { grid-column: 3 / 4; grid-row: 1; }
    }
    @media print {
+     #print-area .qt-print table.data { table-layout: fixed; }
+     #print-area .qt-print table.data th:nth-child(1) { width: 12%; }
+     #print-area .qt-print table.data th:nth-child(2) { width: 20%; }
+     #print-area .qt-print table.data th:nth-child(3) { width: 10%; }
+     #print-area .qt-print table.data th:nth-child(4) { width: 7%; }
+     #print-area .qt-print table.data th:nth-child(5) { width: 9%; }
+     #print-area .qt-print table.data th:nth-child(6) { width: 22%; }
+     #print-area .qt-print table.data th:nth-child(7) { width: 9%; }
+     #print-area .qt-print table.data th:nth-child(8) { width: 11%; }
+     #print-area .qt-print table.data td { word-break: keep-all; }
      #print-area td.qt-save { color: #15803d !important; -webkit-text-fill-color: #15803d !important; font-weight: 700; }
      #print-area td.qt-loss { color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important; }
      #print-area .qt-pnote { font-size: 8.5px; line-height: 1.45; color: #475569 !important; -webkit-text-fill-color: #475569 !important; margin: 6px 0 0; }
@@ -8465,7 +8475,7 @@
        '타사 단가는 제약사 단가표의 가장 싼 수량조건, 당사 단가는 기준단가를 포장 수량으로 나눈 값입니다. ' +
        '실제 공급 조건·처방 수량에 따라 달라질 수 있으며 부가세는 별도입니다. ' +
        '월 절감액은 담은 품목 전체의 차액 합계(연 ' + fmtNum(t.순절감 * 12) + '원)입니다.</div>';
-     return printDocHtml_('타사 → 당사 전환 월 절감 견적서', meta, heads, body + totRow, note);
+     return '<div class="qt-print">' + printDocHtml_('타사 → 당사 전환 월 절감 견적서', meta, heads, body + totRow, note) + '</div>';
    }
 
    function tpQuotePrint() {
