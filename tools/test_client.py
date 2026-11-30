@@ -4210,7 +4210,7 @@ def main():
           '폰에서 오늘 챙길 거래처 카드가 접히지 않습니다')
 
     # 🧾 묶음 절감 견적서
-    for _n in ['tpQuoteKeyOf_', 'tpQuoteCandidates_', 'tpQuoteRows_', 'tpQuoteToggle', 'tpQuoteSetQty',
+    for _n in ['tpQuoteIngHtml_', 'tpQuoteKeyOf_', 'tpQuoteCandidates_', 'tpQuoteRows_', 'tpQuoteToggle', 'tpQuoteSetQty',
                'tpQuoteClear', 'tpQuoteTotals_', 'tpQuoteSumHtml_', 'tpQuoteAmtHtml_', 'setTpMode',
                'tpQuotePanelHtml_', 'tpQuotePrintHtml_', 'tpQuotePrint', 'tpQuoteToGuide', 'tpQuoteToOrder']:
         check(('function %s(' % _n) in js, 'v1.45 묶음 견적 함수가 없습니다: %s' % _n)
@@ -4278,7 +4278,8 @@ def main():
         c45 = _qjs45.Context()
         check(load_ing_ctx(c45, js), 'v1.45 실행 검사용 공통 함수를 넣지 못했습니다')
         for _n in ['fmtNum', 'birthDday_', 'careBuild_', 'tpQuoteTotals_', 'tpQuoteAmtHtml_',
-                   'printStamp_', 'printDocHtml_', 'tpQuotePrintHtml_', 'settleCsvText_']:
+                   'printStamp_', 'printDocHtml_', 'tpQuotePrintHtml_', 'settleCsvText_',
+                   'tpQuoteIngHtml_']:
             _b45 = extract_fn(js, _n)
             check(_b45 is not None, 'v1.45 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
             if _b45:
@@ -4339,6 +4340,12 @@ def main():
         check(_lim['counts']['rotate'] == 7 and _lim['total'] == 7, '전체 건수 집계가 틀렸습니다: %s' % _lim['counts'])
         check([it['code'] for it in _lim['items']] == ['X7', 'X6', 'X5', 'X4', 'X3'],
               '회전일이 큰 순서로 정렬되지 않았습니다: %s' % [it['code'] for it in _lim['items']])
+
+        # (1-b) 성분 표기 — 영문 약어는 음차하지 않음
+        check(_v45(c45.eval("tpQuoteIngHtml_('PDRN')")) == 'PDRN', '영문 약어 성분이 음차되었습니다')
+        check('히알' in _v45(c45.eval("tpQuoteIngHtml_('Hyaluronic acid')")) or
+              'hyaluronic' in _v45(c45.eval("tpQuoteIngHtml_('Hyaluronic acid')")).lower(),
+              '일반 성분명이 표기되지 않았습니다')
 
         # (2) 묶음 견적 — 월 절감·증가·순절감 합산
         c45.eval("""
