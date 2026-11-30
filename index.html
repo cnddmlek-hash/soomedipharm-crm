@@ -8415,7 +8415,7 @@
        return '<div class="card"><div class="tp-empty">⏳ 타사단가표를 불러오는 중입니다...</div></div>';
      }
      return '<div class="card">' +
-         '<div class="card-title"><span>🧾 묶음 절감 견적서 <span class="badge badge-success">' + fmtNum(t.품목수) + '품목</span></span>' +
+         '<div class="card-title"><span style="flex:0 0 auto;white-space:nowrap;">🧾 묶음 절감 견적서 <span class="badge badge-success">' + fmtNum(t.품목수) + '품목</span></span>' +
            '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
              '<button class="btn btn-primary btn-sm" id="qt-print-btn" onclick="tpQuotePrint()"' + (t.품목수 ? '' : ' disabled') + '>🖨️ 원장님 안내용 견적서 (A4 1장)</button>' +
              '<button class="btn btn-accent btn-sm" onclick="tpQuoteToGuide()">🧭 처방 셋팅에 담기</button>' +

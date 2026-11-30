@@ -4221,6 +4221,7 @@ def main():
     check('tpQuotePrint()' in _tpq and 'tpQuoteToGuide()' in _tpq and 'tpQuoteToOrder()' in _tpq,
           '견적 화면에 인쇄·셋팅·주문 연결 버튼이 없습니다')
     check('tpMode' in extract_fn(js, 'setTpMode') or '', '견적 모드 전환이 없습니다')
+    check('white-space:nowrap;' in _tpq, '폰에서 견적 제목이 단어 중간에서 끊기지 않게 하는 처리가 없습니다')
     _qtprint = extract_fn(js, 'tpQuotePrintHtml_') or ''
     check('printDocHtml_' in _qtprint, '견적서가 기존 A4 인쇄 틀(printDocHtml_)을 쓰지 않습니다')
     check('수수료' not in _qtprint, '견적 인쇄물에 수수료 표기가 들어 있습니다')
