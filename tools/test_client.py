@@ -4445,11 +4445,13 @@ def main():
     for _n in ['kcOpenCard_', 'kcOpenFromTp', 'kcOpenFromDrug', 'kcOpenFromGuide', 'kcCandidatesFor_',
                'kcPriceCmp_', 'kcCardModel_', 'kcCardText_', 'kcDrawCard_', 'kcRenderCanvas_',
                'kcSaveImage', 'kcShareImage', 'kcCopyText', 'kcTogglePick', 'kcSearchBase_', 'kcPickBase',
+               'kcOpenFromProduct',
                'kcRenderModalBody_', 'kcArgSafe_']:
         check(('function %s(' % _n) in js, 'v1.46 스위칭 카드 함수가 없습니다: %s' % _n)
     check('id="kc-modal"' in raw and 'id="kc-body"' in raw, '카톡 스위칭 카드 모달이 없습니다')
-    check('kcOpenFromGuide()' in raw and 'kcOpenFromDrug(' in raw and 'kcOpenFromTp(' in raw,
-          '처방 셋팅·약 검색·타사단가표에 카톡 카드 버튼이 없습니다')
+    check('kcOpenFromGuide()' in raw and 'kcOpenFromDrug(' in raw and 'kcOpenFromTp(' in raw
+          and 'kcOpenFromProduct(' in raw,
+          '처방 셋팅·약 검색·타사단가표·제품마스터에 카톡 카드 버튼이 없습니다')
     _kct = extract_fn(js, 'kcCardText_') or ''
     _kcm = extract_fn(js, 'kcCardModel_') or ''
     check('수수료' not in _kct and '실손' not in _kct, '카톡 글 빌더에 수수료·실손 표현이 있습니다')

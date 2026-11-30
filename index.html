@@ -7781,7 +7781,8 @@
          : '<span style="color:var(--muted);">-</span>';
        rowsHtml.push('<tr data-gubun="' + gubun + '" data-q="' + qAttr + '">' +
          '<td>' + esc(p.보험코드) + '</td>' +
-         '<td><strong>' + esc(p.제품명) + '</strong></td>' +
+         '<td><strong>' + esc(p.제품명) + '</strong> <button class="btn-link" title="원장님 카톡 스위칭 카드" ' +
+           'style="font-size:11px;" onclick="kcOpenFromProduct(\'' + esc(kcArgSafe_(p.보험코드)) + '\')">💬</button></td>' +
          '<td style="font-size:12px;">' + (p.성분명 ? ingLabel_(p.성분명) : '-') + '</td>' +
          '<td>' + makerCellHtml_(p, 'inject') + '</td>' +
          '<td>' + esc(p.규격) + '</td>' +
@@ -7801,6 +7802,8 @@
          '</div>' +
          '<div class="pm-meta">' + esc(makerOf_(p, 'inject')) + ' · ' + esc(p.규격 || '-') +
            ' · 보험코드 ' + esc(p.보험코드 || '-') + '</div>' +
+         '<div style="margin-top:7px;"><button class="btn btn-outline btn-sm" onclick="kcOpenFromProduct(\'' +
+           esc(kcArgSafe_(p.보험코드)) + '\')">💬 카톡 스위칭 카드</button></div>' +
        '</div>');
      });
 
@@ -18403,6 +18406,27 @@
            규격: (first && first.규격) || '', 약가: (first && first.약가) || 0,
            성분명: (g && g.성분명) || ingName || '', 성분키: key }, '약 검색', '약가');
      kcOpenCard_(base, orig ? '대표 오리지널을 기존 약으로 잡았습니다 — 약가는 아래에서 기존 약을 찾아 바꿔 주세요.' : '');
+   }
+
+   /** 📊 제품마스터 목록에서 열기 — 그 품목 성분의 대표 오리지널을 기존 약으로 잡습니다 */
+   function kcOpenFromProduct(code) {
+     const key = reconCodeKey_(code);
+     const p = (STATE.products || []).filter(function (x) { return reconCodeKey_(x.보험코드) === key; })[0];
+     if (!p) { showToast('품목을 찾지 못했습니다.'); return; }
+     /* 대표 오리지널 목록을 아직 안 받았으면 한 번만 받고 이어서 — 실패해도 한 번은 그대로 진행 */
+     if (!SWITCH_ORIG.loaded && !KCARD.origTried) {
+       KCARD.origTried = true;
+       loadSwitchOriginals_(false).then(function () { kcOpenFromProduct(code); },
+         function () { kcOpenFromProduct(code); });
+       return;
+     }
+     const ing = String(p.성분명 || '').trim();
+     const orig = switchOriginalOf_(p);
+     const base = kcBaseOf_(orig
+       ? { 품목명: orig, 성분명: ing, 성분키: p.성분키 || '' }
+       : { 품목명: p.제품명, 제약사: p.제약사, 규격: p.규격, 약가: p.기준단가,
+           성분명: ing, 성분키: p.성분키 || '' }, '제품마스터', '약가');
+     kcOpenCard_(base, orig ? '대표 오리지널을 기존 약으로 잡았습니다 — 약가는 «기존 약 찾기»로 바꿀 수 있습니다.' : '');
    }
 
    /** 💊 경구제 셋팅의 담은 품목에서 열기 — 첫 품목의 대표 오리지널이 기존 약 */
