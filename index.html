@@ -1913,6 +1913,7 @@
      // 공통 마스터 데이터
      activeMenu: 'board',
      groupLeaf: {},           // v1.47 — 대분류별로 마지막에 보던 중분류 화면 (하단 바에서 돌아올 때)
+     orderJump: '',           // v1.47 — openInjectSetting() 이 '주사 셋팅'으로 한 번만 보낼 때 쓰는 표
      settings: {},
      clients: [],
      products: [],
@@ -3768,12 +3769,14 @@
    /**
     * 예전 메뉴 id → 지금 화면 id (v1.47 완전 호환)
     *  · switchMenu('order') 는 원래 '주사제 주문' 화면이었고, 그 안에 '💉 주사제 셋팅' 탭이 있었습니다.
-    *    주사제 셋팅에서 부르는 openInjectSetting() 처럼 STATE.orderTab = 'inject' 를 먼저 켜 두면
-    *    새 '주사 셋팅' 중분류로, 아니면 '주사 주문'(매출 등록) 화면으로 갑니다.
+    *    주사제 셋팅으로 바로 가야 하는 곳(openInjectSetting)만 직전에 STATE.orderJump 를 켜 두고,
+    *    그 표는 화면을 옮기는 순간 한 번만 쓰고 지웁니다 —
+    *    그래야 주사 셋팅을 보고 있던 중에 거래처 상세의 [주문 등록] 처럼
+    *    switchMenu('order') 를 부르는 다른 화면이 엉뚱하게 주사 셋팅으로 새지 않습니다.
     */
    function resolveMenuId_(menuId) {
      const id = String(menuId == null ? '' : menuId);
-     if (id === 'order' && STATE.orderTab === 'inject') return 'injectset';
+     if (id === 'order' && STATE.orderJump === 'injectset') return 'injectset';
      return id;
    }
 
@@ -4318,6 +4321,7 @@
        return;
      }
      const targetId = resolveMenuId_(menuId);
+     STATE.orderJump = '';            // 한 번만 쓰는 표 — 다음 전환에는 영향이 없게 지웁니다
      const menu = menuById_(targetId);
      STATE.activeMenu = targetId;
      /* 중분류 안의 내부 탭 상태를 화면에 맞춥니다 —
@@ -7251,6 +7255,7 @@
    /** 다른 화면에서 💉 주사제 셋팅 탭으로 바로 이동 (경구제 셋팅의 '주사·수액 N개 보기' 등) */
    function openInjectSetting() {
      STATE.orderTab = 'inject';
+     STATE.orderJump = 'injectset';        // v1.47 — 예전 '주사제 주문' 안 탭 → '주사 셋팅' 중분류
      switchMenu('order');
    }
 

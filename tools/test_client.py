@@ -4836,10 +4836,10 @@ def main():
         check(c47.eval("STATE.activeMenu") == 'injectset', '주사 대분류 첫 화면이 주사 셋팅이 아닙니다')
         c47.eval("STATE.activeMenu = 'collection'; rememberGroupLeaf_('collection'); openGroup('inject');")
         check(c47.eval("STATE.activeMenu") == 'collection', '대분류를 다시 열면 마지막 화면으로 가야 합니다')
-        c47.eval("STATE.orderTab = 'inject'; STATE.activeMenu = 'guide';")
+        c47.eval("STATE.orderJump = 'injectset'; STATE.activeMenu = 'guide';")
         check(c47.eval("resolveMenuId_('order')") == 'injectset',
-              "orderTab='inject' 인 switchMenu('order') 가 주사 셋팅으로 가지 않습니다")
-        c47.eval("STATE.orderTab = 'entry';")
+              "openInjectSetting 의 switchMenu('order') 가 주사 셋팅으로 가지 않습니다")
+        c47.eval("STATE.orderJump = '';")
         check(c47.eval("resolveMenuId_('order')") == 'order', "switchMenu('order') 가 주사 주문으로 가지 않습니다")
         # 알약 탭 → 그 탭의 첫 화면이 APP_MENUS 에 실제로 있어야 합니다
         _leaf_ids47 = set(re.findall(r"\n       id: '([a-z]+)',", js[js.index('const APP_MENUS = ['):][:9000]))

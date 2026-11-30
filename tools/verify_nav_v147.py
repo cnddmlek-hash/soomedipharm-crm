@@ -128,7 +128,8 @@ def main():
         # 예전 호출 호환
         compat = pc.evaluate("""() => {
           const out = {};
-          STATE.orderTab = 'inject';  switchMenu('order');       out.injectSet = STATE.activeMenu;
+          openInjectSetting();                                   out.injectSet = STATE.activeMenu;
+          switchMenu('order');                                   out.orderFromInject = STATE.activeMenu;
           STATE.orderTab = 'entry';   switchMenu('order');       out.order = STATE.activeMenu;
           switchMenu('turnover');                                out.turnover = STATE.activeMenu;
           switchTurnoverTab('tp');                               out.tp = STATE.activeMenu; out.tpSub = STATE.turnoverSubtab;
@@ -145,6 +146,9 @@ def main():
         }""")
         check(compat['injectSet'] == 'injectset', "openInjectSetting 흐름(switchMenu('order')+orderTab=inject) 이 주사 셋팅으로 안 갑니다: %s" % compat['injectSet'])
         check(compat['order'] == 'order', "switchMenu('order') 가 주사 주문으로 안 갑니다: %s" % compat['order'])
+        check(compat['orderFromInject'] == 'order',
+              "주사 셋팅을 보던 중 다른 화면의 switchMenu('order') 가 주사 셋팅으로 새면 안 됩니다: %s"
+              % compat['orderFromInject'])
         check(compat['turnover'] == 'turnover', "switchMenu('turnover') 가 회전일로 안 갑니다: %s" % compat['turnover'])
         check(compat['tp'] == 'price' and compat['tpSub'] == 'tp', 'switchTurnoverTab(tp) 가 단가·견적 타사단가표로 안 갑니다: %s/%s' % (compat['tp'], compat['tpSub']))
         check(compat['backDash'] == 'turnover', 'switchTurnoverTab(dashboard) 가 회전일로 안 돌아옵니다: %s' % compat['backDash'])
