@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.43'" in js, 'APP_VERSION 이 v1.43 이 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.43</title>' in html, '브라우저 탭 제목의 버전이 v1.43 이 아닙니다')
-    check('ver-chip">v1.43' in html and 'ver-chip dark">v1.43' in html, '로그인 화면·상단 바의 버전 칩이 v1.43 이 아닙니다')
+    check("const APP_VERSION = 'v1.44'" in js, 'APP_VERSION 이 v1.44 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.44</title>' in html, '브라우저 탭 제목의 버전이 v1.44 가 아닙니다')
+    check('ver-chip">v1.44' in html and 'ver-chip dark">v1.44' in html, '로그인 화면·상단 바의 버전 칩이 v1.44 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v36'" in _sw, '서비스워커 캐시가 v36 이 아닙니다')
+    check("'soomedipharm-crm-v37'" in _sw, '서비스워커 캐시가 v37 이 아닙니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
@@ -377,14 +377,14 @@ def main():
         import hashlib
         def md5_(p):
             return hashlib.md5(open(p, 'rb').read()).hexdigest()
-        check(md5_(_dl) == md5_(INDEX), 'downloads/Index.html 이 projects/soomedipharm-crm/index.html 과 다릅니다')
+        check(md5_(_dl) == md5_(INDEX), 'downloads/Index.html 이 현재 프로젝트 index.html 과 다릅니다')
 
     # 2-c) v1.7 — 비거래처 사전조회(심평원 HIRA)
     check('renderHiraPage' in js and '비거래처 심평원(HIRA) 사전조회' in js, '비거래처 사전조회 화면이 없습니다')
     # 메뉴 순서 (v1.35): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 약 검색 → 고시·삭감 자료실
-    #   → 처방 셋팅 → 처방전 입력 → 주사제 주문 → 수금 등록 → 주문 → 원장 → 설정
+    #   → 처방 셋팅 → 처방전 입력 → 주사제 주문 → 수금 등록 → 주문 → 원장 → (v1.44) 처방 증빙 사진함 → 설정
     order_ids = re.findall(r"\n       id: '([a-z]+)',", js)
-    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'docs']
+    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'proofs', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
     check('loadHiraModule' in js and 'hiraBase' in js, '사전조회 초기 로딩이 없습니다')
@@ -3887,6 +3887,125 @@ def main():
               '영문 약어 성분에 이상한 한글 음차가 붙었습니다: %s' % _v42(c42.eval("tpGroupName_({ 성분명: 'PDRN', key: 'pdrn' })")))
     except ImportError:
         print('(quickjs 없음 — v1.42 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.44
+    #  📸 처방 사진 판독 · 자동 입력 · 드라이브 자동 저장 · 처방 증빙 사진함
+    check('id="rx-photo-card"' in js or 'rxPhotoCardHtml_' in js, '처방전 화면의 사진 카드가 없습니다')
+    _rxpage = extract_fn(js, 'renderPrescriptionPage') or ''
+    check('rxPhotoCardHtml_()' in _rxpage, '처방전 화면이 사진 카드를 그리지 않습니다')
+    check('rxPhotoRestoreUi_()' in _rxpage, '처방전 화면이 올려 둔 사진을 되살리지 않습니다')
+    for _n in ['rxProofReady_', 'rxProofServerNoticeHtml_', 'rxPhotoCardHtml_', 'rxPhotoStateLabel_',
+               'renderRxPhotoList', 'rxPhotoSetStatus_', 'rxPhotoRestoreUi_', 'rxPhotoPick', 'rxPhotoChosen',
+               'rxPhotoRestoreRunButton_', 'rxPhotoRemove', 'rxPhotoBase64_', 'rxPhotoAnalyze',
+               'rxApplyPhotoResult_', 'renderRxPhotoMiss', 'rxFindMiss', 'rxPhotoPayload_',
+               'rxPhotoMarkSaved_', 'rxPhotoSaveOnly', 'renderProofPage', 'loadProofModule', 'loadProofData',
+               'proofStatusBadge_', 'proofUploaderOptionsHtml_', 'renderProofBody', 'proofSetMonth',
+               'proofSetClient', 'proofSetUploader', 'proofOnSearch', 'proofToggle', 'proofSelectAll',
+               'proofSelectedIds_', 'proofDownloadSelected', 'proofDownloadMonth', 'proofRequestZip_',
+               'proofOpenFolder', 'proofDelete']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js,
+              'v1.44 함수가 없습니다: %s' % _n)
+
+    # ① 사진 촬영·앨범 선택 (모바일 카메라 capture + 여러 장)
+    _card = extract_fn(js, 'rxPhotoCardHtml_') or ''
+    check('accept="image/*"' in _card, '사진 파일 입력에 accept="image/*" 가 없습니다')
+    check('capture="environment"' in _card, '폰 카메라 촬영(capture="environment") 입력이 없습니다')
+    check(re.search(r'id="rx-photo-file"[^>]*multiple', _card) is not None,
+          '여러 장 선택(multiple)이 없습니다')
+    check('rxPhotoPick' in _card and 'rxPhotoAnalyze()' in _card and 'rxPhotoSaveOnly()' in _card,
+          '사진 카드에 찍기/판독/저장 버튼이 없습니다')
+
+    # ② 판독 — 서버 analyzePrescriptionPhotos 호출 + 결과 반영
+    _ana = extract_fn(js, 'rxPhotoAnalyze') or ''
+    check("runServer('analyzePrescriptionPhotos'" in _ana, '사진 판독이 서버 analyzePrescriptionPhotos 를 부르지 않습니다')
+    check('rxApplyPhotoResult_' in _ana, '판독 결과를 입력 표에 반영하지 않습니다')
+    check('허용되지 않은 함수' in _ana and 'v1.44' in _ana,
+          '서버가 구버전일 때 Code.gs v1.44 안내가 없습니다')
+    _apply = extract_fn(js, 'rxApplyPhotoResult_') or ''
+    check('STATE.rxRows.push' in _apply and 'rxPhotoMiss' in _apply,
+          '판독 결과를 수량 표·확인 필요 목록에 넣지 않습니다')
+    check('사진판독' in _apply, '판독한 줄에 사진 표시가 없습니다')
+    _notice = extract_fn(js, 'rxProofServerNoticeHtml_') or ''
+    check('v1.44' in _notice and 'Code.gs' in _notice,
+          '시트 서버 v1.44 업데이트 안내 문구가 없습니다')
+    _ready = extract_fn(js, 'rxProofReady_') or ''
+    check("serverAtLeast_('v1.44')" in _ready, '서버 v1.44 확인이 없습니다')
+
+    # ③ 저장 — 품목 저장 요청에 사진을 함께 (photos) + 실패해도 품목은 저장
+    _save = extract_fn(js, 'saveRxRows') or ''
+    check('photos: photos' in _save, '저장 요청에 사진(photos)이 실리지 않습니다')
+    check("runServer('savePrescriptions'" in _save, '처방 저장 호출이 없습니다')
+    check('res.proofs' in _save and 'res.proofError' in _save,
+          '사진 저장 결과·실패(proofError) 안내가 없습니다')
+    check('rxPhotoSaveOnly' in _save, '품목 없이 사진만 저장으로 넘기는 길이 없습니다')
+    _only = extract_fn(js, 'rxPhotoSaveOnly') or ''
+    check("runServer('savePrescriptionProofs'" in _only, '사진만 저장이 savePrescriptionProofs 를 부르지 않습니다')
+    _payload = extract_fn(js, 'rxPhotoPayload_') or ''
+    check('status === \'saved\'' in _payload or "status === 'saved'" in _payload,
+          '이미 저장한 사진을 다시 보내지 않는 처리가 없습니다')
+
+    # ④ 증빙 사진함 — 메뉴·목록·필터·다운로드(MASTER) / STAFF 본인만
+    _menu44 = js[js.index('const APP_MENUS = ['):]
+    _menu44 = _menu44[:_menu44.index('\n   ];')]
+    _proofentry = re.search(r"\{\s*\n\s*id: 'proofs',(.*?)\n     \}", _menu44, re.S)
+    check(bool(_proofentry), 'APP_MENUS 에 처방 증빙 사진함 메뉴가 없습니다')
+    if _proofentry:
+        for _needle in ["label: '처방 증빙 사진함'", "shortLabel: '증빙'", "icon: '📸'",
+                        'render: renderProofPage', 'onEnter: loadProofModule']:
+            check(_needle in _proofentry.group(1), '증빙 사진함 메뉴에 %s 가 없습니다' % _needle)
+        check('masterOnly' not in _proofentry.group(1), '증빙 사진함이 MASTER 전용으로 잠겨 있습니다(STAFF 본인 사진 확인 필요)')
+    _load = extract_fn(js, 'loadProofData') or ''
+    check("runServer('getPrescriptionProofs'" in _load, '사진함이 서버 목록을 부르지 않습니다')
+    check('기준월' in _load and '거래처코드' in _load and '업로더' in _load,
+          '사진함 필터(기준월·거래처·담당자)가 서버로 가지 않습니다')
+    _body = extract_fn(js, 'renderProofBody') or ''
+    check("STATE.isMaster && r.다운로드URL" in _body, 'STAFF 에게 다운로드 버튼이 보입니다(MASTER 전용이어야 함)')
+    check('proofDownloadSelected' in _body and 'proofDownloadMonth' in _body,
+          '선택/월 전체 ZIP 다운로드 버튼이 없습니다')
+    check('본인이 올린 사진만' in _body, 'STAFF 화면의 안내가 없습니다')
+    _zip = extract_fn(js, 'proofRequestZip_') or ''
+    check("runServer('getPrescriptionProofZip'" in _zip, 'ZIP 다운로드가 서버를 부르지 않습니다')
+    _del = extract_fn(js, 'proofDelete') or ''
+    check("runServer('deletePrescriptionProof'" in _del, '사진 삭제가 서버를 부르지 않습니다')
+    check('📸 처방 증빙 사진함' in js and '📸 처방 사진으로 자동 입력' in js,
+          '사진 관련 화면 제목이 없습니다')
+
+    # ⑤ 비회원 미리보기 — 새 메뉴·사진 카드도 잠금 안내만
+    _gbody44 = extract_fn(js, 'guestPreviewBody_') or ''
+    check("menuId === 'proofs'" in _gbody44, '비회원 미리보기에 처방 증빙 사진함이 없습니다')
+    check('📸 처방 사진으로 자동 입력' in _gbody44, '비회원 미리보기에 사진 카드 구성이 없습니다')
+
+    # ⑥ 폰(≤768px) — 사진함 카드가 2칸으로 접히고 가로 스크롤 없음
+    check(re.search(r'@media \(max-width: 768px\) \{[\s\S]{0,300}?\.proof-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);', raw) is not None,
+          '폰에서 사진함 카드가 2칸으로 접히지 않습니다')
+
+    # ⑦ 실행 검사 — 사진 상태 이름표·선택 목록·서버 안내
+    try:
+        import quickjs as _qjs44
+
+        def _v44(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        c44 = _qjs44.Context()
+        check(load_ing_ctx(c44, js), 'v1.44 실행 검사용 공통 함수(esc)를 넣지 못했습니다')
+        for _n in ['rxPhotoStateLabel_', 'proofSelectedIds_']:
+            _b44 = extract_fn(js, _n)
+            check(_b44 is not None, 'v1.44 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b44:
+                c44.eval(_b44)
+        c44.eval("""
+        var PROOF_STATE = { sel: { 'PF-1': true, 'PF-2': false, 'PF-3': true } };
+        """)
+        check(_v44(c44.eval("rxPhotoStateLabel_('saved').text")) == '저장됨', '저장됨 이름표')
+        check(_v44(c44.eval("rxPhotoStateLabel_('read').text")) == '판독됨', '판독됨 이름표')
+        check(_v44(c44.eval("rxPhotoStateLabel_('new').text")) == '대기', '대기 이름표')
+        check(_v44(c44.eval("rxPhotoStateLabel_('saved').cls")) == 'saved', '저장됨 색 구분')
+        check(_v44(c44.eval("JSON.stringify(proofSelectedIds_())")) == '["PF-1","PF-3"]',
+              '선택한 사진만 골라내지 못합니다')
+        c44.eval("PROOF_STATE.sel = {};")
+        check(int(c44.eval("proofSelectedIds_().length")) == 0, '선택 없음')
+    except ImportError:
+        print('(quickjs 없음 — v1.44 실행 검사 생략: pip install quickjs)')
 
     # ================================================================ v1.43
     #  📋 거래처 «1장 브리핑 카드» — 기본정보 · 고시·삭감 이력 · 타사 대비 단가 이점 · 인쇄/PDF · 텍스트 복사

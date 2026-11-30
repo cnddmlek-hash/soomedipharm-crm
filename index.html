@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.43</title>
+ <title>수메디팜 미니 CRM v1.44</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1121,6 +1121,57 @@
      #print-area table.data td.bf-diff-our { color: #15803d !important; -webkit-text-fill-color: #15803d !important; font-weight: 700; }
      #print-area .bf-pnote { font-size: 8.5px; line-height: 1.4; color: #475569 !important; -webkit-text-fill-color: #475569 !important; margin: 5px 0 0; }
    }
+   /* ================================================================================
+      v1.44 — 📸 처방 사진 판독 · 자동 입력 · 처방 증빙 사진함
+        · 사진은 브라우저에서 긴 변 1600px · JPEG 0.82 로 줄여 보냅니다(요청 크기 제한 회피).
+        · 폰(≤768px)에서는 사진함이 2칸 카드로 접히고 가로 스크롤이 없습니다.
+      ================================================================================ */
+   .rx-photo-status { font-size: 12.5px; line-height: 1.6; margin-top: 6px; color: var(--muted); }
+   .rx-photo-warn { font-size: 12px; line-height: 1.6; color: #b45309; background: #fffbeb; border: 1px solid #fde68a;
+     border-radius: 8px; padding: 7px 10px; margin-top: 8px; }
+   .rx-photo-note { font-size: 11.5px; line-height: 1.65; color: var(--muted); margin-top: 8px;
+     background: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; padding: 7px 10px; }
+   .rx-photo-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+   .rx-photo-item { position: relative; width: 104px; }
+   .rx-photo-item img { width: 104px; height: 78px; object-fit: cover; border-radius: 8px;
+     border: 1px solid var(--border); background: #fff; display: block; }
+   .rx-photo-item .nm { font-size: 10.5px; color: var(--muted); line-height: 1.3; margin-top: 3px;
+     max-height: 2.7em; overflow: hidden; word-break: break-all; }
+   .rx-photo-item .st { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+   .rx-photo-item .st.new { color: var(--muted); }
+   .rx-photo-item .st.read { color: var(--accent); }
+   .rx-photo-item .st.saved { color: var(--success); }
+   .rx-photo-x { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%;
+     border: 1px solid var(--border); background: #fff; color: var(--danger); font-size: 12px; line-height: 1;
+     cursor: pointer; padding: 0; box-shadow: var(--shadow); }
+   .rx-miss { border: 1px solid #fde68a; background: #fffbeb; border-radius: 10px; padding: 9px 11px; margin-top: 10px; }
+   .rx-miss-t { font-size: 12.5px; font-weight: 700; color: #b45309; margin-bottom: 6px; }
+   .rx-miss-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;
+     padding: 4px 0; border-top: 1px dashed #fde68a; }
+   .rx-miss-row:first-of-type { border-top: 0; }
+   .rx-miss-row .nm { font-weight: 600; word-break: break-all; }
+   .rx-badge-photo { background: #e0f2fe; color: #0369a1; }
+
+   .proof-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+   .proof-sum { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+   .proof-sum b { color: var(--text); }
+   .proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; margin-top: 10px; }
+   .proof-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface);
+     display: flex; flex-direction: column; min-width: 0; }
+   .proof-card.sel { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12); }
+   .proof-thumb { width: 100%; height: 118px; object-fit: cover; background: #f1f5f9; display: block; }
+   .proof-meta { padding: 7px 9px 2px; font-size: 12px; line-height: 1.5; min-width: 0; }
+   .proof-meta b { word-break: break-all; }
+   .proof-meta small { color: var(--muted); font-size: 11px; }
+   .proof-actions { display: flex; gap: 6px; padding: 6px 9px 9px; flex-wrap: wrap; align-items: center; }
+   .proof-check { position: absolute; top: 6px; left: 6px; background: rgba(255,255,255,0.9); border-radius: 6px;
+     padding: 1px 5px; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+   .proof-card-wrap { position: relative; }
+   @media (max-width: 768px) {
+     .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+     .proof-thumb { height: 96px; }
+     .proof-actions .btn { padding: 4px 7px; font-size: 11.5px; }
+   }
 </style>
 </head>
 <body>
@@ -1135,7 +1186,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.43</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.44</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1572,7 +1623,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.43</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.44</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1589,7 +1640,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.43</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.44</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1610,7 +1661,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.43';   // v1.43 — 📋 거래처 1장 브리핑 카드(기본정보·고시삭감 이력·타사 대비 단가 이점 · 인쇄/PDF · 텍스트 복사)
+   const APP_VERSION = 'v1.44';   // v1.44 — 📸 처방 사진 판독·자동 입력 + 드라이브 자동 저장 · 처방 증빙 사진함(MASTER 다운로드)
 
    const STATE = {
      // 로그인/권한
@@ -1696,6 +1747,14 @@
      rxSearching: false,
      rxDirty: false,
      rxReqSeq: 0,
+     // v1.44 — 📸 처방 사진 판독 · 증빙 사진 저장
+     rxPhotos: [],                // {id, file, name, size, url, base64, mimeType, status:'new'|'read'|'saved'}
+     rxPhotoBusy: false,
+     rxPhotoStatusHtml: '',
+     rxPhotoStatusKind: '',
+     rxPhotoMiss: [],             // 사진에서 읽었지만 품목과 확실히 맞지 않는 줄
+     rxPhotoEngine: '',           // 마지막 판독 엔진 (Gemini AI / 드라이브 OCR)
+     rxPhotoReadCount: 0,
      elpharmaCount: 0,
      // v1.4 — 약 검색·가이드·생일
      drugQuery: '',
@@ -1953,7 +2012,7 @@
      'getRecentOrdersByClient', 'getHiraHospitalInfo', 'getHiraPrevisitBriefing', 'checkHiraApi',
     'getMailLogs', 'getHiraKeyStatus',
      'getMonthlyPerformance', 'searchElpharmaProducts', 'getFrequentElpharmaProducts',
-     'getPrescriptionQuickItems', 'getPrescriptions',
+     'getPrescriptionQuickItems', 'getPrescriptions', 'getPrescriptionProofs',
      'searchGuideIngredients', 'guideMakers', 'getDeptGuide', 'recommendRegimen', 'searchThirdPartyPrices'];
 
    /** Apps Script 웹앱에 JSON 본문을 text/plain 으로 POST (CORS preflight 회피) */
@@ -3210,6 +3269,14 @@
        onEnter: function () { renderActiveMenu(); }
      },
      {
+       id: 'proofs',
+       label: '처방 증빙 사진함',
+       shortLabel: '증빙',
+       icon: '📸',
+       render: renderProofPage,
+       onEnter: loadProofModule
+     },
+     {
        id: 'docs',
        label: '발송이력 · 설정',
        shortLabel: '설정',
@@ -3450,9 +3517,22 @@
            gpForm_([['병원명', gpSelect_('거래처 선택')], ['기준월', gpInput_('YYYY-MM')],
              ['처방일', gpInput_('YYYY-MM-DD')], ['처방의 (선택)', gpInput_('원장님 성함')]],
              [gpBtn_('💾 처방 저장', true), gpBtn_('🖨️ 원장님용 출력 / PDF'), gpBtn_('🖨️ 내부용 출력 / PDF')])) +
+         gpCard_('📸 처방 사진으로 자동 입력', '사진을 찍으면 품목·수량을 읽어 채웁니다', 
+           '<div class="gp-toolbar">' + gpBtn_('📷 사진 찍기') + gpBtn_('🖼️ 앨범에서 선택') +
+             gpBtn_('🔍 사진 판독해 자동 입력', true) + gpBtn_('💾 사진만 저장') + '</div>' +
+           '<p class="guest-note" style="margin:8px 0 0;">사진 판독·자동 입력과 드라이브 자동 저장은 승인된 회원 계정에서 쓸 수 있습니다.</p>') +
          gpCard_('📋 처방 품목', '보험코드 · 품목명 · 수량 · 단가',
            gpTable_(['품목명', '보험코드', '수량', '처방금액']) +
            '<p class="guest-note" style="margin:8px 0 0;">이엘파마 경구 품목 서버 검색과 빠른 수량 입력은 회원 전용입니다.</p>');
+     }
+     if (menuId === 'proofs') {
+       return gpCard_('📸 처방 증빙 사진함', '이엘파마 정산 제출용 · 회원이 올린 처방 사진',
+           '<div class="gp-toolbar">' + gpInput_('YYYY-MM') + gpSelect_('병원(거래처) — 전체') +
+             gpSelect_('담당자 — 전체') + gpInput_('파일명·거래처 검색', 180) + gpBtn_('🔄 새로고침') + '</div>' +
+           gpKpi_([['사진', '—'], ['거래처', '—'], ['올린 사람', '—'], ['용량', '—']]) +
+           '<div class="gp-toolbar" style="margin-top:8px;">' + gpBtn_('⬇ 선택 ZIP 다운로드', true) +
+             gpBtn_('⬇ 이 달 전체 ZIP') + gpBtn_('📂 드라이브 폴더 열기') + '</div>' +
+           '<p class="guest-note" style="margin:8px 0 0;">사진 목록·미리보기·다운로드는 승인된 회원 계정에서 쓸 수 있고, 다운로드는 관리자(MASTER)가 합니다.</p>');
      }
      if (menuId === 'order') {
        return gpCard_('💉 주사제 주문', '💳 주문(매출) 등록 · 💉 주사제 셋팅 (프로토콜·배합금기)',
@@ -8635,6 +8715,8 @@
          '<div id="rx-client-strip" class="info-strip" style="margin-top:10px;display:none;"></div>' +
        '</div>' +
 
+       rxPhotoCardHtml_() +
+
        '<div class="card" id="rx-quick-card">' +
          '<div class="card-title">' +
            '<span>💊 빠른 입력 — 알약 사용 개수만 입력하세요</span>' +
@@ -8690,6 +8772,7 @@
      renderRxResults();
      updateRxSummary();
      if (STATE.rxClient && (STATE.guidePending || []).length) applyGuidePending();
+     rxPhotoRestoreUi_();   // v1.44 — 올려 둔 사진·판독 결과를 다시 그립니다
    }
 
    function rxClientInfoStrip(c) {
@@ -8842,6 +8925,9 @@
            '<div class="rx-name">' + esc(r.품목명) +
              (r.규격 ? ' <span style="font-weight:500;color:var(--muted);font-size:11.5px;">' + esc(r.규격) + '</span>' : '') +
              (r.saved ? ' <span class="badge badge-success">저장됨</span>' : '') +
+             (r.사진판독 ? ' <span class="badge rx-badge-photo">📷 사진</span>' : '') +
+             (r.사진판독 && r.매칭 === '비슷한이름' ? ' <span class="badge badge-amber">이름 유사 · 확인</span>' : '') +
+             (r.사진판독 && Number(r.후보수) > 1 ? ' <span class="badge badge-muted">동일 성분 ' + Number(r.후보수) + '개</span>' : '') +
              (r.수수료율 ? ' <span class="badge badge-muted">수수료 ' + r.수수료율 + '%</span>' : '') +
            '</div>' +
            '<div class="rx-sub">' + esc(r.보험코드) + (r.제약사 ? ' · ' + esc(r.제약사) : '') +
@@ -8955,30 +9041,62 @@
          약가: Number(r.약가) || 0, 수량: Number(r.수량) || 0, 수수료율: Number(r.수수료율) || 0
        };
      });
-     if (!items.length) { showToast('수량을 입력한 품목이 없습니다. 개수를 입력해 주세요.'); return; }
+     // v1.44 — 아직 저장하지 않은 사진
+     const pendingPhotos = (STATE.rxPhotos || []).filter(function (p) { return p.status !== 'saved'; });
+     if (!items.length) {
+       if (pendingPhotos.length) {
+         if (confirm('수량을 입력한 품목이 없습니다.\n올린 사진 ' + pendingPhotos.length + '장만 드라이브에 저장할까요?')) {
+           await rxPhotoSaveOnly();
+         }
+         return;
+       }
+       showToast('수량을 입력한 품목이 없습니다. 개수를 입력해 주세요.'); return;
+     }
 
+     const canPhotos = rxProofReady_() && pendingPhotos.length > 0;
      const c = findClient(STATE.rxClient);
      const t = rxTotals();
      const msg = (c ? c.거래처명 : STATE.rxClient) + ' · ' + STATE.rxMonth + '\n' +
        items.length + '품목 / ' + t.qty + '개\n' +
-       '처방금액 ' + fmtNum(t.amount) + '원 · 예상수수료 ' + fmtNum(t.fee) + '원\n\n저장할까요?';
+       '처방금액 ' + fmtNum(t.amount) + '원 · 예상수수료 ' + fmtNum(t.fee) + '원\n' +
+       (pendingPhotos.length
+         ? '처방 사진 ' + pendingPhotos.length + '장도 ' + (canPhotos ? '함께 드라이브에 저장합니다.' : '있습니다 (서버 v1.44 전이라 사진은 저장되지 않습니다).') + '\n'
+         : '') +
+       '\n저장할까요?';
      if (!confirm(msg)) return;
 
      const btn = document.getElementById('rx-save-btn');
      if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
      try {
+       let photos = [];
+       if (canPhotos) {
+         try { photos = await rxPhotoPayload_(); } catch (e) { photos = []; }
+       }
        const res = await runServer('savePrescriptions', [{
          기준월: STATE.rxMonth,
          처방일: STATE.rxDate,
          거래처코드: STATE.rxClient,
-         items: items
+         items: items,
+         photos: photos,
+         판독엔진: STATE.rxPhotoEngine || '',
+         판독품목수: Number(STATE.rxPhotoReadCount) || 0
        }]);
        items.forEach(function (it) { rxCachePut(STATE.rxClient, it); });
        STATE.rxDirty = false;
        STATE.rxGuideCodes = [];
        STATE.guidePending = [];
-       showToast('저장 완료 — 새 ' + (res.created || 0) + '건 / 갱신 ' + (res.updated || 0) + '건');
+       let done = '저장 완료 — 새 ' + (res.created || 0) + '건 / 갱신 ' + (res.updated || 0) + '건';
+       if (res && res.proofs && res.proofs.length) {
+         rxPhotoMarkSaved_(res.proofs);
+         done += ' · 사진 ' + res.proofs.length + '장 저장';
+         rxPhotoSetStatus_('✅ 처방 사진 ' + res.proofs.length + '장을 드라이브 «수메디팜/처방증빙사진/' + esc(STATE.rxMonth) + '» 에 저장했습니다. <b>📸 처방 증빙 사진함</b>에서 내려받을 수 있습니다.', 'ok');
+       }
+       if (res && res.proofError) {
+         rxPhotoSetStatus_('⚠️ 품목은 저장했지만 사진 저장은 실패했습니다 — ' + esc(res.proofError) + '<br>[💾 사진만 저장]으로 한 번 더 시도해 주세요.', 'err');
+       }
+       showToast(done);
        await loadRxData({ keepRows: false });
+       rxPhotoRestoreUi_();
      } catch (e) {
        /* runServer 토스트 */
      } finally {
@@ -9046,6 +9164,598 @@
        showToast('처방 기록을 삭제했습니다.');
        await loadRxData({ keepRows: false });
      } catch (e) {}
+   }
+
+   // =========================================================================
+   // 6-D-2. v1.44 — 📸 처방 사진 판독 · 자동 입력 · 드라이브 자동 저장
+   //   · 사진은 cBizCertShrinkImage_ 로 긴 변 1600px · JPEG 0.82 로 줄여 보냅니다.
+   //   · 서버(analyzePrescriptionPhotos)가 품목·수량을 읽어 우리 품목과 매칭해 돌려주면
+   //     아래 수량 입력 표(rxRows)에 그대로 채웁니다. 맞지 않는 줄은 «확인 필요»로 따로 보여 줍니다.
+   //   · 저장할 때 사진이 있으면 savePrescriptions 의 photos 로 같이 보내 드라이브에 자동 저장합니다.
+   //   · 서버가 아직 v1.44 가 아니면 안내만 하고 수기 입력은 그대로 쓸 수 있습니다.
+   // =========================================================================
+   const RX_PHOTO_MAX_ = 8;
+   const RX_PHOTO_MAX_MB_ = 12;
+
+   /** 시트 서버가 v1.44(사진 판독·증빙 저장)를 지원하는지 */
+   function rxProofReady_() {
+     return serverAtLeast_('v1.44');
+   }
+
+   function rxProofServerNoticeHtml_() {
+     if (rxProofReady_()) return '';
+     return '<div class="rx-photo-warn">⚠️ 사진 판독·자동 저장은 시트 서버(Code.gs) <b>v1.44</b> 부터 됩니다 — 지금 연결된 서버는 <b>' +
+       esc(STATE.serverVersion || '버전 미확인') + '</b> 입니다. 구글 시트 Apps Script 에 새 <b>Code.gs(v1.44)</b>를 넣고 ' +
+       '[배포 → 배포 관리 → 수정 → 버전: 새 버전 → 배포]로 올려 주세요. 그전에도 <b>수기 입력은 그대로</b> 쓸 수 있습니다.</div>';
+   }
+
+   /** 처방전 화면의 사진 카드 */
+   function rxPhotoCardHtml_() {
+     const n = (STATE.rxPhotos || []).length;
+     return '<div class="card" id="rx-photo-card">' +
+         '<div class="card-title"><span>📸 처방 사진으로 자동 입력</span>' +
+           '<small style="font-weight:500;font-size:12px;color:var(--muted);">사진을 찍으면 품목·수량을 읽어 채웁니다 · 수기 입력과 함께 쓸 수 있습니다</small></div>' +
+         '<input type="file" id="rx-photo-file" accept="image/*" multiple style="display:none" onchange="rxPhotoChosen(\'gallery\')" />' +
+         '<input type="file" id="rx-photo-camera" accept="image/*" capture="environment" style="display:none" onchange="rxPhotoChosen(\'camera\')" />' +
+         '<div class="toolbar" style="gap:6px;flex-wrap:wrap;">' +
+           '<button class="btn btn-primary btn-sm" onclick="rxPhotoPick(\'camera\')">📷 사진 찍기</button>' +
+           '<button class="btn btn-outline btn-sm" onclick="rxPhotoPick(\'gallery\')">🖼️ 앨범에서 선택</button>' +
+           '<button class="btn btn-accent btn-sm" id="rx-photo-run" onclick="rxPhotoAnalyze()">🔍 사진 판독해 자동 입력' + (n ? ' (' + n + '장)' : '') + '</button>' +
+           '<button class="btn btn-outline btn-sm" onclick="rxPhotoSaveOnly()">💾 사진만 저장</button>' +
+         '</div>' +
+         '<div id="rx-photo-list" class="rx-photo-list"></div>' +
+         '<div id="rx-photo-status" class="rx-photo-status"></div>' +
+         '<div id="rx-photo-miss"></div>' +
+         rxProofServerNoticeHtml_() +
+         '<div class="rx-photo-note">※ 올린 사진은 <b>구글 드라이브 «수메디팜/처방증빙사진/{기준월}/»</b> 에 자동 저장되고, ' +
+           '관리자(MASTER)가 <b>📸 처방 증빙 사진함</b> 에서 내려받아 정산처(이엘파마)에 제출합니다. ' +
+           '환자 성명·주민번호는 가리고 찍어 주세요.</div>' +
+       '</div>';
+   }
+
+   function rxPhotoStateLabel_(st) {
+     if (st === 'saved') return { text: '저장됨', cls: 'saved' };
+     if (st === 'read') return { text: '판독됨', cls: 'read' };
+     return { text: '대기', cls: 'new' };
+   }
+
+   function renderRxPhotoList() {
+     const el = document.getElementById('rx-photo-list');
+     if (!el) return;
+     const list = STATE.rxPhotos || [];
+     if (!list.length) { el.innerHTML = ''; return; }
+     el.innerHTML = list.map(function (p) {
+       const lb = rxPhotoStateLabel_(p.status);
+       const kb = Math.round(Number(p.size || 0) / 1024);
+       return '<div class="rx-photo-item">' +
+           '<img src="' + esc(p.url) + '" alt="' + esc(p.name) + '" />' +
+           '<button class="rx-photo-x" onclick="rxPhotoRemove(\'' + esc(p.id) + '\')" title="이 사진 빼기">✕</button>' +
+           '<div class="nm">' + esc(p.name) + ' · ' + fmtNum(kb) + 'KB</div>' +
+           '<div class="st ' + lb.cls + '">' + lb.text + '</div>' +
+         '</div>';
+     }).join('');
+   }
+
+   function rxPhotoSetStatus_(html, kind) {
+     STATE.rxPhotoStatusHtml = html || '';
+     STATE.rxPhotoStatusKind = kind || '';
+     const el = document.getElementById('rx-photo-status');
+     if (!el) return;
+     el.innerHTML = html || '';
+     el.style.color = kind === 'err' ? 'var(--danger)' : (kind === 'ok' ? 'var(--success)' : (kind === 'warn' ? 'var(--warn)' : 'var(--muted)'));
+   }
+
+   function rxPhotoRestoreUi_() {
+     renderRxPhotoList();
+     const el = document.getElementById('rx-photo-status');
+     if (el) {
+       el.innerHTML = STATE.rxPhotoStatusHtml || '';
+       const kind = STATE.rxPhotoStatusKind;
+       el.style.color = kind === 'err' ? 'var(--danger)' : (kind === 'ok' ? 'var(--success)' : (kind === 'warn' ? 'var(--warn)' : 'var(--muted)'));
+     }
+     renderRxPhotoMiss();
+     const run = document.getElementById('rx-photo-run');
+     if (run) {
+       run.disabled = Boolean(STATE.rxPhotoBusy);
+       const n = (STATE.rxPhotos || []).length;
+       run.textContent = STATE.rxPhotoBusy ? '⏳ 판독 중...' : ('🔍 사진 판독해 자동 입력' + (n ? ' (' + n + '장)' : ''));
+     }
+   }
+
+   function rxPhotoPick(kind) {
+     if (STATE.rxPhotoBusy) return;
+     const el = document.getElementById(kind === 'camera' ? 'rx-photo-camera' : 'rx-photo-file');
+     if (!el) return;
+     el.value = '';
+     el.click();
+   }
+
+   function rxPhotoChosen(kind) {
+     const input = document.getElementById(kind === 'camera' ? 'rx-photo-camera' : 'rx-photo-file');
+     if (!input || !input.files) return;
+     const files = Array.prototype.slice.call(input.files);
+     let added = 0, skipped = 0, big = 0;
+     files.forEach(function (f) {
+       if ((STATE.rxPhotos || []).length >= RX_PHOTO_MAX_) { skipped++; return; }
+       const isImage = /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|heic|heif|bmp)$/i.test(f.name || '');
+       if (!isImage) { skipped++; return; }
+       if (Number(f.size || 0) > RX_PHOTO_MAX_MB_ * 1024 * 1024) { big++; return; }
+       STATE.rxPhotos.push({
+         id: 'p' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+         file: f,
+         name: f.name || ('처방사진_' + (STATE.rxPhotos.length + 1) + '.jpg'),
+         size: Number(f.size || 0),
+         url: (window.URL && URL.createObjectURL) ? URL.createObjectURL(f) : '',
+         base64: '',
+         mimeType: 'image/jpeg',
+         status: 'new'
+       });
+       added++;
+     });
+     input.value = '';
+     renderRxPhotoList();
+     if (big) rxPhotoSetStatus_('사진이 너무 큽니다 (' + RX_PHOTO_MAX_MB_ + 'MB 초과) — 다른 사진을 골라 주세요.', 'err');
+     else if (skipped) rxPhotoSetStatus_('사진은 한 번에 ' + RX_PHOTO_MAX_ + '장까지 올릴 수 있습니다. 사진이 아닌 파일은 빠졌습니다.', 'warn');
+     else if (added) rxPhotoSetStatus_('📷 사진 ' + added + '장을 올렸습니다. [🔍 사진 판독해 자동 입력]을 눌러 품목을 채워 주세요.', '');
+     rxPhotoRestoreRunButton_();
+   }
+
+   function rxPhotoRestoreRunButton_() {
+     const run = document.getElementById('rx-photo-run');
+     if (!run) return;
+     const n = (STATE.rxPhotos || []).length;
+     run.textContent = '🔍 사진 판독해 자동 입력' + (n ? ' (' + n + '장)' : '');
+   }
+
+   function rxPhotoRemove(id) {
+     if (STATE.rxPhotoBusy) return;
+     const list = STATE.rxPhotos || [];
+     const i = list.map(function (p) { return p.id; }).indexOf(String(id));
+     if (i < 0) return;
+     const p = list[i];
+     try { if (p.url && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(p.url); } catch (e) {}
+     list.splice(i, 1);
+     renderRxPhotoList();
+     rxPhotoRestoreRunButton_();
+   }
+
+   /** 사진을 긴 변 1600px JPEG 로 줄여 base64(헤더 없음) 준비 — 한 번 줄이면 재사용 */
+   async function rxPhotoBase64_(p) {
+     if (p.base64) return p.base64;
+     p.base64 = await cBizCertShrinkImage_(p.file, 1600, 0.82);
+     p.mimeType = 'image/jpeg';
+     return p.base64;
+   }
+
+   /** [🔍 사진 판독해 자동 입력] — 사진을 서버로 보내 품목을 읽고 입력 표에 채웁니다 */
+   async function rxPhotoAnalyze() {
+     if (STATE.rxPhotoBusy) return;
+     if (!rxProofReady_()) {
+       rxPhotoSetStatus_('⚠️ 사진 판독은 시트 서버(Code.gs) v1.44 업데이트 후 쓸 수 있습니다. 지금은 수기로 입력해 주세요.', 'err');
+       return;
+     }
+     if (!STATE.rxClient) { showToast('먼저 병원(거래처)을 선택해 주세요. 사진은 그 병원·기준월로 저장됩니다.'); return; }
+     if (!(STATE.rxPhotos || []).length) { rxPhotoSetStatus_('사진을 먼저 찍거나 선택해 주세요.', 'err'); return; }
+
+     STATE.rxPhotoBusy = true;
+     STATE.rxPhotoStatusKind = '';
+     const btn = document.getElementById('rx-photo-run');
+     if (btn) { btn.disabled = true; btn.textContent = '⏳ 판독 중...'; }
+     const started = Date.now();
+     const n = STATE.rxPhotos.length;
+     const tick = function () {
+       const sec = Math.max(0, Math.round((Date.now() - started) / 1000));
+       rxPhotoSetStatus_('📤 사진 ' + n + '장을 읽는 중... ' + sec + '초 (처음엔 20~40초 걸릴 수 있습니다)', '');
+     };
+     tick();
+     clearInterval(window._rxPhotoTimer);
+     window._rxPhotoTimer = setInterval(tick, 1000);
+
+     try {
+       const photos = [];
+       for (let i = 0; i < STATE.rxPhotos.length; i++) {
+         const p = STATE.rxPhotos[i];
+         const b64 = await rxPhotoBase64_(p);
+         if (!b64) continue;
+         photos.push({ fileName: p.name, mimeType: p.mimeType || 'image/jpeg', base64: b64 });
+       }
+       if (!photos.length) throw new Error('사진 내용을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요.');
+
+       const c = findClient(STATE.rxClient);
+       const res = await runServer('analyzePrescriptionPhotos', [{
+         기준월: STATE.rxMonth,
+         거래처코드: STATE.rxClient,
+         거래처명: c ? c.거래처명 : '',
+         photos: photos
+       }], { silent: true });
+
+       const applied = rxApplyPhotoResult_(res);
+       const msg = (res && res.message) || '사진을 읽었습니다.';
+       const kind = applied.filled ? 'ok' : 'warn';
+       rxPhotoSetStatus_(esc(msg) + (applied.filled ? '<br>수량 입력 표에 <b>' + applied.filled + '품목</b>을 채웠습니다 — 저장 전에 수량을 확인해 주세요.' : ''), kind);
+     } catch (e) {
+       const raw = friendlyError_(e);
+       if (/허용되지 않은 함수|NOT_ALLOWED/i.test(String(raw))) {
+         rxPhotoSetStatus_('⚠️ 시트 서버가 아직 v1.44 가 아닙니다 — Code.gs v1.44 로 업데이트·재배포해 주세요. (지금은 수기 입력을 써 주세요)', 'err');
+       } else {
+         rxPhotoSetStatus_('❌ ' + esc(raw), 'err');
+       }
+     } finally {
+       clearInterval(window._rxPhotoTimer);
+       STATE.rxPhotoBusy = false;
+       rxPhotoRestoreUi_();
+     }
+   }
+
+   /** 판독 결과를 수량 입력 표(rxRows)에 반영 */
+   function rxApplyPhotoResult_(res) {
+     const items = (res && res.items) || [];
+     let filled = 0, added = 0, changed = 0;
+     items.forEach(function (it) {
+       const code = rxCodeNorm_(it.보험코드);
+       const key = rxCodeKey_(code);
+       if (!key) return;
+       let row = null;
+       for (let i = 0; i < STATE.rxRows.length; i++) {
+         if (rxCodeKey_(STATE.rxRows[i].보험코드) === key) { row = STATE.rxRows[i]; break; }
+       }
+       const qty = Number(it.수량) || 0;
+       if (row) {
+         if (qty > 0) {
+           if (Number(row.수량) !== qty) changed++;
+           row.수량 = qty;
+         }
+         row.사진판독 = true;
+         row.매칭 = it.매칭 || '';
+         row.후보수 = it.후보수 || 1;
+         row.원문 = it.원문 || '';
+         filled++;
+       } else {
+         STATE.rxRows.push({
+           보험코드: code,
+           품목명: it.품목명,
+           규격: it.규격 || '',
+           제약사: it.제약사 || '',
+           약가: Number(it.약가) || 0,
+           수수료율: Number(it.수수료율) || 0,
+           수량: qty,
+           지난수량: 0,
+           지난월: '',
+           saved: false,
+           사진판독: true,
+           매칭: it.매칭 || '',
+           후보수: it.후보수 || 1,
+           원문: it.원문 || ''
+         });
+         if (qty > 0) filled++;
+         added++;
+       }
+     });
+     STATE.rxPhotoMiss = (res && res.unmatched) || [];
+     STATE.rxPhotoEngine = (res && res.engineLabel) || '';
+     (STATE.rxPhotos || []).forEach(function (p) { if (p.status !== 'saved') p.status = 'read'; });
+     if (filled || added) STATE.rxDirty = true;
+     renderRxRows();
+     updateRxSummary();
+     renderRxPhotoList();
+     renderRxPhotoMiss();
+     return { filled: filled, added: added, changed: changed };
+   }
+
+   /** 사진에서 읽었지만 우리 품목과 확실히 맞지 않는 줄 — 직접 찾아 담게 안내 */
+   function renderRxPhotoMiss() {
+     const el = document.getElementById('rx-photo-miss');
+     if (!el) return;
+     const list = STATE.rxPhotoMiss || [];
+     if (!list.length) { el.innerHTML = ''; return; }
+     el.innerHTML = '<div class="rx-miss">' +
+         '<div class="rx-miss-t">❓ 사진에서 읽었지만 우리 품목과 확실히 맞지 않는 줄 — ' + list.length + '건</div>' +
+         list.map(function (m, i) {
+           return '<div class="rx-miss-row">' +
+               '<span class="nm">' + esc(m.품목명 || '(이름 없음)') + '</span>' +
+               (Number(m.수량) ? ' <b>' + fmtNum(m.수량) + '개</b>' : '') +
+               (m.보험코드 ? ' <small style="color:var(--muted);">' + esc(m.보험코드) + '</small>' : '') +
+               ' <button class="btn btn-outline btn-sm" onclick="rxFindMiss(' + i + ')">🔎 이 이름으로 찾기</button>' +
+             '</div>';
+         }).join('') +
+       '</div>';
+   }
+
+   /** 확인 필요 줄 → 아래 «새 약 추가» 검색창에 이름을 넣고 바로 검색 */
+   function rxFindMiss(i) {
+     const m = (STATE.rxPhotoMiss || [])[i];
+     if (!m) return;
+     const q = String(m.품목명 || m.보험코드 || '').trim();
+     const el = document.getElementById('rx-search');
+     if (!el) return;
+     el.value = q;
+     STATE.rxQuery = q;
+     STATE.rxResults = { items: rxLocalSearch(q), query: q, local: true };
+     renderRxResults();
+     onRxSearchInput();
+     try { el.scrollIntoView({ block: 'center' }); el.focus(); } catch (e) {}
+     if (Number(m.수량) > 0) showToast('사진에서 읽은 수량은 ' + fmtNum(m.수량) + '개입니다 — 담은 뒤 수량을 넣어 주세요.');
+   }
+
+   /** 저장 요청에 실을 사진 목록 (이미 저장된 사진은 빼고) */
+   async function rxPhotoPayload_() {
+     const out = [];
+     for (let i = 0; i < (STATE.rxPhotos || []).length; i++) {
+       const p = STATE.rxPhotos[i];
+       if (p.status === 'saved') continue;
+       const b64 = await rxPhotoBase64_(p);
+       if (!b64) continue;
+       out.push({ fileName: p.name, mimeType: p.mimeType || 'image/jpeg', base64: b64 });
+     }
+     return out;
+   }
+
+   function rxPhotoMarkSaved_(savedPhotos) {
+     const byName = {};
+     (savedPhotos || []).forEach(function (s) { byName[String(s.파일명 || '')] = true; });
+     (STATE.rxPhotos || []).forEach(function (p) {
+       if (p.status === 'saved') return;
+       if (!savedPhotos || !savedPhotos.length) return;
+       p.status = 'saved';
+     });
+   }
+
+   /** 💾 사진만 저장 — 처방 품목 없이 사진부터 드라이브에 올려 둡니다 */
+   async function rxPhotoSaveOnly() {
+     if (STATE.rxPhotoBusy) return;
+     if (!rxProofReady_()) {
+       rxPhotoSetStatus_('⚠️ 사진 저장은 시트 서버(Code.gs) v1.44 업데이트 후 쓸 수 있습니다.', 'err');
+       return;
+     }
+     if (!STATE.rxClient) { showToast('먼저 병원(거래처)을 선택해 주세요.'); return; }
+     if (!(STATE.rxPhotos || []).length) { rxPhotoSetStatus_('저장할 사진을 먼저 찍거나 선택해 주세요.', 'err'); return; }
+     const c = findClient(STATE.rxClient);
+     if (!confirm((c ? c.거래처명 : STATE.rxClient) + ' · ' + STATE.rxMonth + '\n사진 ' + STATE.rxPhotos.length + '장을 드라이브에 저장할까요?\n(품목 입력과는 별개로 사진만 저장합니다)')) return;
+
+     STATE.rxPhotoBusy = true;
+     clearInterval(window._rxPhotoTimer);
+     const started = Date.now();
+     const tick = function () {
+       const sec = Math.max(0, Math.round((Date.now() - started) / 1000));
+       rxPhotoSetStatus_('📤 사진 저장 중... ' + sec + '초', '');
+     };
+     tick();
+     window._rxPhotoTimer = setInterval(tick, 1000);
+     try {
+       const photos = await rxPhotoPayload_();
+       if (!photos.length) { rxPhotoSetStatus_('저장할 새 사진이 없습니다 (이미 저장된 사진입니다).', 'warn'); return; }
+       const res = await runServer('savePrescriptionProofs', [{
+         기준월: STATE.rxMonth, 처방일: STATE.rxDate, 거래처코드: STATE.rxClient,
+         판독엔진: STATE.rxPhotoEngine || '', photos: photos
+       }], { silent: true });
+       rxPhotoMarkSaved_(res && res.photos);
+       rxPhotoSetStatus_(esc((res && res.message) || '사진을 저장했습니다.') +
+         (res && res.folderUrl ? ' · <a href="' + esc(res.folderUrl) + '" target="_blank" rel="noopener">📂 드라이브 폴더 열기</a>' : ''), 'ok');
+       renderRxPhotoList();
+     } catch (e) {
+       rxPhotoSetStatus_('❌ ' + esc(friendlyError_(e)), 'err');
+     } finally {
+       clearInterval(window._rxPhotoTimer);
+       STATE.rxPhotoBusy = false;
+       rxPhotoRestoreUi_();
+     }
+   }
+
+   // =========================================================================
+   // 6-D-3. v1.44 — 📸 처방 증빙 사진함 (이엘파마 제출용 · MASTER 다운로드)
+   //   · MASTER 는 전체를 기준월·거래처·담당자로 찾아 개별/선택 ZIP/월 전체로 받습니다.
+   //   · STAFF 는 자기가 올린 사진만 보이고 다운로드 버튼은 없습니다.
+   // =========================================================================
+   const PROOF_STATE = { data: null, loading: false, month: '', client: '', uploader: '', q: '', sel: {}, zip: null };
+
+   async function loadProofModule() {
+     if (!PROOF_STATE.month) PROOF_STATE.month = STATE.currentMonth || (STATE.today || '').slice(0, 7);
+     renderActiveMenu();
+     loadProofData();
+   }
+
+   async function loadProofData() {
+     PROOF_STATE.loading = true;
+     renderProofBody();
+     try {
+       const res = await runServer('getPrescriptionProofs', [{
+         기준월: PROOF_STATE.month, 거래처코드: PROOF_STATE.client,
+         업로더: PROOF_STATE.uploader, q: PROOF_STATE.q
+       }], { silent: true });
+       PROOF_STATE.data = res || null;
+       PROOF_STATE.sel = {};
+     } catch (e) {
+       PROOF_STATE.data = { error: friendlyError_(e), rows: [], summary: {} };
+     } finally {
+       PROOF_STATE.loading = false;
+       renderProofBody();
+     }
+   }
+
+   function proofStatusBadge_(d) {
+     if (PROOF_STATE.loading) return '<span class="badge badge-amber">⏳ 불러오는 중...</span>';
+     if (d && d.error) return '<span class="badge badge-danger">⚠️ ' + esc(d.error) + '</span>';
+     return '<span class="badge badge-blue">' + (STATE.isMaster ? 'MASTER · 전체 보기 · 다운로드' : 'STAFF · 내가 올린 사진') + '</span>';
+   }
+
+   function renderProofPage(container) {
+     container.innerHTML =
+       '<div class="page-header">' +
+         '<h2 class="page-title">📸 처방 증빙 사진함 <small style="font-size:12px;color:var(--muted);font-weight:500;">이엘파마 정산 제출용 · 회원이 올린 처방 사진</small></h2>' +
+         '<span id="proof-badge">' + proofStatusBadge_(null) + '</span>' +
+       '</div>' +
+       '<div class="card">' +
+         '<div class="card-title"><span>🔎 사진 찾기</span>' +
+           (STATE.isMaster ? '<button class="btn btn-outline btn-sm" id="proof-folder-btn" onclick="proofOpenFolder()">📂 드라이브 폴더 열기</button>' : '') +
+         '</div>' +
+         '<div class="proof-toolbar">' +
+           '<input type="month" id="proof-month" value="' + esc(PROOF_STATE.month) + '" onchange="proofSetMonth(this.value)" style="max-width:150px;" />' +
+           '<select id="proof-client" onchange="proofSetClient(this.value)" style="max-width:210px;">' +
+             '<option value="">병원(거래처) — 전체</option>' +
+             (STATE.clients || []).filter(function (c) { return c.사용여부 !== 'N'; }).map(function (c) {
+               return '<option value="' + esc(c.거래처코드) + '"' + (PROOF_STATE.client === c.거래처코드 ? ' selected' : '') + '>' +
+                 esc(c.거래처명) + ' (' + esc(c.거래처코드) + ')</option>';
+             }).join('') +
+           '</select>' +
+           (STATE.isMaster ? '<select id="proof-uploader" onchange="proofSetUploader(this.value)" style="max-width:170px;"></select>' : '') +
+           '<input type="text" id="proof-q" placeholder="파일명·거래처 검색" autocomplete="off" oninput="proofOnSearch(this.value)" style="max-width:200px;" />' +
+           '<button class="btn btn-outline btn-sm" onclick="loadProofData()">🔄 새로고침</button>' +
+         '</div>' +
+         '<div id="proof-sum" class="proof-sum" style="margin-top:8px;"></div>' +
+         '<div id="proof-selbar" class="proof-toolbar" style="margin-top:8px;"></div>' +
+       '</div>' +
+       '<div class="card" id="proof-list-card">' +
+         '<div class="card-title"><span id="proof-list-title">📷 사진 목록</span><small id="proof-list-count" style="font-weight:500;font-size:12px;color:var(--muted);"></small></div>' +
+         '<div id="proof-list"></div>' +
+       '</div>';
+     renderProofBody();
+   }
+
+   function proofUploaderOptionsHtml_(d) {
+     const list = (d && d.uploaders) || [];
+     return '<option value="">담당자 — 전체</option>' + list.map(function (u) {
+       return '<option value="' + esc(u.아이디) + '"' + (PROOF_STATE.uploader === u.아이디 ? ' selected' : '') + '>' +
+         esc(u.이름 || u.아이디) + ' (' + u.건수 + ')</option>';
+     }).join('');
+   }
+
+   function renderProofBody() {
+     const d = PROOF_STATE.data || {};
+     const badge = document.getElementById('proof-badge');
+     if (badge) badge.innerHTML = proofStatusBadge_(PROOF_STATE.data);
+     const up = document.getElementById('proof-uploader');
+     if (up) up.innerHTML = proofUploaderOptionsHtml_(d);
+
+     const sum = document.getElementById('proof-sum');
+     if (sum) {
+       const s = d.summary || {};
+       sum.innerHTML = PROOF_STATE.loading
+         ? '사진을 불러오는 중입니다...'
+         : ('<span>사진 <b>' + fmtNum(s.장수 || 0) + '</b>장</span>' +
+            '<span>거래처 <b>' + fmtNum(s.거래처수 || 0) + '</b>곳</span>' +
+            '<span>올린 사람 <b>' + fmtNum(s.업로더수 || 0) + '</b>명</span>' +
+            '<span>용량 <b>' + fmtNum(s.용량MB || 0) + '</b>MB</span>' +
+            (s.최근등록 ? '<span>최근 ' + esc(s.최근등록) + '</span>' : ''));
+     }
+
+     const selbar = document.getElementById('proof-selbar');
+     const n = Object.keys(PROOF_STATE.sel).filter(function (k) { return PROOF_STATE.sel[k]; }).length;
+     if (selbar) {
+       if (!STATE.isMaster) {
+         selbar.innerHTML = '<span style="font-size:12px;color:var(--muted);">본인이 올린 사진만 보입니다 — 다운로드는 관리자(MASTER)가 합니다.</span>';
+       } else {
+         selbar.innerHTML =
+           '<button class="btn btn-outline btn-sm" onclick="proofSelectAll(true)">전체 선택</button>' +
+           '<button class="btn btn-outline btn-sm" onclick="proofSelectAll(false)">선택 해제</button>' +
+           '<button class="btn btn-primary btn-sm" id="proof-zip-btn" onclick="proofDownloadSelected()">⬇ 선택 ' + n + '장 ZIP 다운로드</button>' +
+           '<button class="btn btn-outline btn-sm" onclick="proofDownloadMonth()">⬇ 이 달 전체 ZIP</button>' +
+           (PROOF_STATE.zip ? '<a class="btn btn-accent btn-sm" href="' + esc(PROOF_STATE.zip.downloadUrl) + '" target="_blank" rel="noopener">📥 ' + esc(PROOF_STATE.zip.fileName) + ' (' + fmtNum(PROOF_STATE.zip.sizeMB) + 'MB) 내려받기</a>' : '');
+       }
+     }
+
+     const list = document.getElementById('proof-list');
+     const count = document.getElementById('proof-list-count');
+     if (!list) return;
+     if (PROOF_STATE.loading) { list.innerHTML = '<div class="rx-empty">사진 목록을 불러오는 중입니다...</div>'; return; }
+     if (d.error) { list.innerHTML = '<div class="rx-empty">❌ ' + esc(d.error) + '<br>잠시 후 [🔄 새로고침]을 눌러 주세요.</div>'; return; }
+     const rows = d.rows || [];
+     if (count) count.textContent = rows.length ? (rows.length + '장' + (d.total > rows.length ? ' (전체 ' + d.total + '장 중 최근 ' + rows.length + '장)' : '')) : '';
+     if (!rows.length) {
+       list.innerHTML = '<div class="rx-empty">' + (PROOF_STATE.month ? esc(PROOF_STATE.month) + ' 에' : '아직') +
+         ' 올라온 처방 사진이 없습니다.<br><b>💊 처방전 입력</b> 화면에서 사진을 찍어 처방을 저장하면 여기에 자동으로 쌓입니다.</div>';
+       return;
+     }
+     list.innerHTML = '<div class="proof-grid">' + rows.map(function (r) {
+       const id = r.증빙ID || r.파일ID;
+       const on = Boolean(PROOF_STATE.sel[id]);
+       const thumb = r.파일ID ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.파일ID) + '&sz=w400') : '';
+       return '<div class="proof-card-wrap"><div class="proof-card' + (on ? ' sel' : '') + '">' +
+           (STATE.isMaster ? '<label class="proof-check"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="proofToggle(\'' + esc(id) + '\', this.checked)" /> 선택</label>' : '') +
+           (thumb ? '<img class="proof-thumb" src="' + esc(thumb) + '" alt="' + esc(r.파일명) + '" loading="lazy" onerror="this.style.display=\'none\'" />' : '<div class="proof-thumb"></div>') +
+           '<div class="proof-meta">' +
+             '<b>' + esc(r.거래처명 || '-') + '</b> <small>(' + esc(r.거래처코드 || '') + ')</small><br>' +
+             '<small>' + esc(r.기준월 || '') + ' · ' + esc(r.업로더명 || r.업로더ID || '') + ' · ' + fmtNum(r.파일크기KB || 0) + 'KB</small><br>' +
+             '<small>' + esc(r.등록일시 || '') + '</small>' +
+           '</div>' +
+           '<div class="proof-actions">' +
+             (r.보기URL ? '<a class="btn btn-outline btn-sm" href="' + esc(r.보기URL) + '" target="_blank" rel="noopener">👁 보기</a>' : '') +
+             (STATE.isMaster && r.다운로드URL ? '<a class="btn btn-outline btn-sm" href="' + esc(r.다운로드URL) + '" target="_blank" rel="noopener">⬇ 저장</a>' : '') +
+             (STATE.isMaster ? '<button class="btn btn-danger-soft btn-sm" onclick="proofDelete(\'' + esc(id) + '\')">🗑 삭제</button>' : '') +
+           '</div>' +
+         '</div></div>';
+     }).join('') + '</div>';
+   }
+
+   function proofSetMonth(v) { PROOF_STATE.month = String(v || ''); PROOF_STATE.zip = null; loadProofData(); }
+   function proofSetClient(v) { PROOF_STATE.client = String(v || ''); PROOF_STATE.zip = null; loadProofData(); }
+   function proofSetUploader(v) { PROOF_STATE.uploader = String(v || ''); PROOF_STATE.zip = null; loadProofData(); }
+   let _proofSearchTimer = null;
+   function proofOnSearch(v) {
+     PROOF_STATE.q = String(v || '').trim();
+     clearTimeout(_proofSearchTimer);
+     _proofSearchTimer = setTimeout(function () { loadProofData(); }, 350);
+   }
+
+   function proofToggle(id, on) {
+     PROOF_STATE.sel[String(id)] = Boolean(on);
+     renderProofBody();
+   }
+
+   function proofSelectAll(on) {
+     const rows = (PROOF_STATE.data && PROOF_STATE.data.rows) || [];
+     PROOF_STATE.sel = {};
+     rows.forEach(function (r) { PROOF_STATE.sel[r.증빙ID || r.파일ID] = Boolean(on); });
+     renderProofBody();
+   }
+
+   function proofSelectedIds_() {
+     return Object.keys(PROOF_STATE.sel || {}).filter(function (k) { return PROOF_STATE.sel[k]; });
+   }
+
+   async function proofDownloadSelected() {
+     const ids = proofSelectedIds_();
+     if (!ids.length) { showToast('먼저 내려받을 사진을 선택해 주세요.'); return; }
+     await proofRequestZip_({ ids: ids });
+   }
+
+   async function proofDownloadMonth() {
+     const n = (PROOF_STATE.data && PROOF_STATE.data.total) || 0;
+     if (!n) { showToast('이 달에 올라온 사진이 없습니다.'); return; }
+     if (!confirm((PROOF_STATE.month || '전체') + ' 사진 ' + n + '장을 ZIP 하나로 묶어 드라이브에 저장할까요?\n(40장·45MB 를 넘으면 기간을 나눠 받아야 합니다)')) return;
+     await proofRequestZip_({ 기준월: PROOF_STATE.month, 거래처코드: PROOF_STATE.client });
+   }
+
+   async function proofRequestZip_(payload) {
+     const btn = document.getElementById('proof-zip-btn');
+     if (btn) { btn.disabled = true; btn.textContent = '⏳ 묶는 중...'; }
+     try {
+       const res = await runServer('getPrescriptionProofZip', [payload], { silent: true });
+       PROOF_STATE.zip = res || null;
+       renderProofBody();
+       showToast((res && res.message) || 'ZIP 을 만들었습니다.');
+       if (res && res.downloadUrl) window.open(res.downloadUrl, '_blank');
+     } catch (e) {
+       showToast('ZIP 다운로드 실패: ' + friendlyError_(e));
+     } finally {
+       const b2 = document.getElementById('proof-zip-btn');
+       if (b2) { b2.disabled = false; b2.textContent = '⬇ 선택 ' + proofSelectedIds_().length + '장 ZIP 다운로드'; }
+     }
+   }
+
+   function proofOpenFolder() {
+     const url = PROOF_STATE.data && PROOF_STATE.data.folderUrl;
+     if (!url) { showToast('드라이브 폴더 주소를 받지 못했습니다. [🔄 새로고침] 후 다시 눌러 주세요.'); return; }
+     window.open(url, '_blank');
+   }
+
+   async function proofDelete(id) {
+     if (!id) return;
+     if (!confirm('이 처방 사진을 삭제할까요?\n드라이브 파일은 휴지통으로 가고 목록에서도 빠집니다.')) return;
+     try {
+       await runServer('deletePrescriptionProof', [id]);
+       showToast('사진을 삭제했습니다.');
+       await loadProofData();
+     } catch (e) { /* runServer 토스트 */ }
    }
 
    let _rxSearchTimer = null;

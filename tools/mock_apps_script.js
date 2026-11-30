@@ -354,8 +354,14 @@ function __hiraResponse_(url) {
   var yadmNm = __hiraParam_(u, 'yadmNm');
 
   if (u.indexOf('getHospBasisList') !== -1) {
+    // v1.40 — 실제 API 처럼 dgsbjtCd(진료과목코드)로 걸러 줍니다 (페이지는 무시)
+    var dgsbjtCd = __hiraParam_(u, 'dgsbjtCd');
     var all = (__HIRA.hospitals || []);
-    var hit = all.filter(function (h) { return !yadmNm || String(h.yadmNm).indexOf(yadmNm) !== -1; });
+    var hit = all.filter(function (h) {
+      if (yadmNm && String(h.yadmNm).indexOf(yadmNm) === -1) return false;
+      if (dgsbjtCd && String(h.dgsbjtCd || '') !== dgsbjtCd) return false;
+      return true;
+    });
     return { code: 200, body: wantJson ? __hiraJson_(hit, hit.length) : __hiraXml_(hit, hit.length) };
   }
   if (u.indexOf('getDgsbjtInfo2.8') !== -1) {
@@ -485,6 +491,141 @@ var LockService = {
     return { tryLock: function () { return true; }, releaseLock: function () {}, waitLock: function () {} };
   },
   getDocumentLock: function () { return this.getScriptLock(); }
+};
+
+
+/* --------------------------------------------------------------------------
+   v1.44 — 드라이브 모의 구현 (처방 증빙 사진 저장 테스트용)
+   · 폴더·파일을 메모리에 두고, 이름으로 찾기/만들기·createFile·getFileById·setTrashed 를 흉내냅니다.
+   · 테스트는 __DRIVE.files / __DRIVE.folders 를 직접 들여다볼 수 있습니다.
+   -------------------------------------------------------------------------- */
+var __DRIVE = { seq: 0, files: [], folders: [] };
+
+function __driveIter_(arr) {
+  var i = 0;
+  return { hasNext: function () { return i < arr.length; }, next: function () { return arr[i++]; } };
+}
+
+function __makeBlob_(data, mime, name) {
+  var bytes = [];
+  if (Object.prototype.toString.call(data) === '[object Array]') bytes = data.slice();
+  else if (typeof data === 'string') {
+    for (var i = 0; i < data.length; i++) bytes.push(data.charCodeAt(i) & 0xff);
+  }
+  return {
+    _bytes: bytes,
+    mimeType: mime || '',
+    name: name || '',
+    getBytes: function () { return this._bytes.slice(); },
+    getDataAsString: function () {
+      var s = '';
+      for (var i = 0; i < this._bytes.length; i++) s += String.fromCharCode(this._bytes[i]);
+      return s;
+    },
+    setName: function (n) { this.name = String(n); return this; },
+    getName: function () { return this.name; },
+    getMimeType: function () { return this.mimeType; }
+  };
+}
+Utilities.newBlob = function (a, b, c) { return __makeBlob_(a, b, c); };
+
+/** base64 → 바이트 배열 (테스트용 실제 디코더) */
+Utilities.base64Decode = function (s) {
+  var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  var str = String(s == null ? '' : s).replace(/[^A-Za-z0-9+/=]/g, '');
+  var out = [], buf = 0, bits = 0;
+  for (var i = 0; i < str.length; i++) {
+    var ch = str.charAt(i);
+    if (ch === '=') break;
+    var v = chars.indexOf(ch);
+    if (v < 0) continue;
+    buf = (buf << 6) | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((buf >> bits) & 0xff);
+    }
+  }
+  return out;
+};
+
+/** 여러 Blob 을 ZIP 하나로 (바이트만 이어 붙인 가짜 zip) */
+Utilities.zip = function (blobs, name) {
+  var all = [];
+  (blobs || []).forEach(function (b) {
+    var bytes = (b && b.getBytes) ? b.getBytes() : [];
+    for (var i = 0; i < bytes.length; i++) all.push(bytes[i]);
+  });
+  return __makeBlob_(all, 'application/zip', name || 'archive.zip');
+};
+
+function __driveFileObj_(f) {
+  return {
+    _f: f,
+    getId: function () { return f.id; },
+    getName: function () { return f.name; },
+    getUrl: function () { return 'https://drive.google.com/file/d/' + f.id + '/view'; },
+    getBlob: function () { return f.blob; },
+    getSize: function () { return (f.blob && f.blob.getBytes) ? f.blob.getBytes().length : 0; },
+    setTrashed: function (v) { f.trashed = v === undefined ? true : !!v; },
+    isTrashed: function () { return !!f.trashed; },
+    getParents: function () { return __driveIter_([]); }
+  };
+}
+
+function __driveFolderObj_(d) {
+  return {
+    _d: d,
+    getId: function () { return d.id; },
+    getName: function () { return d.name; },
+    getUrl: function () { return 'https://drive.google.com/drive/folders/' + d.id; },
+    getFoldersByName: function (n) {
+      return __driveIter_(__DRIVE.folders.filter(function (x) { return x.parentId === d.id && x.name === String(n); }).map(__driveFolderObj_));
+    },
+    createFolder: function (n) { return __driveNewFolder_(String(n), d.id); },
+    createFile: function (blob) { return __driveNewFile_(blob, d.id); }
+  };
+}
+
+function __driveNewFolder_(name, parentId) {
+  __DRIVE.seq++;
+  var d = { id: 'folder-' + __DRIVE.seq, name: String(name), parentId: parentId || '' };
+  __DRIVE.folders.push(d);
+  return __driveFolderObj_(d);
+}
+
+function __driveNewFile_(blob, folderId) {
+  __DRIVE.seq++;
+  var f = {
+    id: 'file-' + __DRIVE.seq,
+    name: (blob && blob.getName) ? blob.getName() : (blob && blob.name) || 'file',
+    folderId: folderId || '',
+    blob: blob,
+    trashed: false
+  };
+  __DRIVE.files.push(f);
+  return __driveFileObj_(f);
+}
+
+var DriveApp = {
+  getFoldersByName: function (n) {
+    return __driveIter_(__DRIVE.folders.filter(function (x) { return !x.parentId && x.name === String(n); }).map(__driveFolderObj_));
+  },
+  createFolder: function (n) { return __driveNewFolder_(String(n), ''); },
+  getFileById: function (id) {
+    var f = null;
+    for (var i = 0; i < __DRIVE.files.length; i++) {
+      if (__DRIVE.files[i].id === id || __DRIVE.files[i].name === id) { f = __DRIVE.files[i]; break; }
+    }
+    if (!f) throw new Error('드라이브 파일을 찾을 수 없습니다: ' + id);
+    return __driveFileObj_(f);
+  },
+  getFolderById: function (id) {
+    for (var i = 0; i < __DRIVE.folders.length; i++) {
+      if (__DRIVE.folders[i].id === id) return __driveFolderObj_(__DRIVE.folders[i]);
+    }
+    throw new Error('드라이브 폴더를 찾을 수 없습니다: ' + id);
+  }
 };
 
 var Logger = { log: function () {} };
