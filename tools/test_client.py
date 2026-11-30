@@ -132,16 +132,17 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.46'" in js, 'APP_VERSION 이 v1.46 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.46</title>' in html, '브라우저 탭 제목의 버전이 v1.46 가 아닙니다')
-    check('ver-chip">v1.46' in html and 'ver-chip dark">v1.46' in html, '로그인 화면·상단 바의 버전 칩이 v1.46 가 아닙니다')
+    check("const APP_VERSION = 'v1.47'" in js, 'APP_VERSION 이 v1.47 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.47</title>' in html, '브라우저 탭 제목의 버전이 v1.47 가 아닙니다')
+    check('ver-chip">v1.47' in html and 'ver-chip dark">v1.47' in html, '로그인 화면·상단 바의 버전 칩이 v1.47 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
     check('guideTabBar_' not in js and 'switchGuideTab' not in js and 'guideTab:' not in js,
           '처방 셋팅에 경구제/주사제 2탭 전환이 남아 있습니다')
-    check('orderTabBar_' in js and 'switchOrderTab' in js and "orderTab: 'entry'" in js,
-          '주사제 주문 메뉴의 두 탭(주문(매출) 등록 / 주사제 셋팅)이 없습니다')
+    # v1.47 — 주사제 셋팅은 '주사 셋팅' 중분류로 분리, 예전 두 탭 호출은 switchOrderTab 이 이어 줌
+    check("id: 'injectset'" in js and "id: 'price'" in js and 'switchOrderTab' in js and "orderTab: 'entry'" in js,
+          '주사 셋팅·단가견적 중분류나 switchOrderTab 호환이 없습니다')
     check('💳 주문(매출) 등록' in js, '주문(매출) 등록 탭 이름이 없습니다')
     check('주사제 셋팅 (프로토콜·배합금기)' in js, '주사제 셋팅 탭 이름이 없습니다')
     check('renderInjectPanelHtml_' in js and 'renderInjectBody' in js, '주사제 셋팅 화면이 없습니다')
@@ -321,7 +322,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v39'" in _sw, '서비스워커 캐시가 v39 가 아닙니다')
+    check("'soomedipharm-crm-v40'" in _sw, '서비스워커 캐시가 v40 이 아닙니다')
+    check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
@@ -383,9 +385,12 @@ def main():
     check('renderHiraPage' in js and '비거래처 심평원(HIRA) 사전조회' in js, '비거래처 사전조회 화면이 없습니다')
     # 메뉴 순서 (v1.35): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 약 검색 → 고시·삭감 자료실
     #   → 처방 셋팅 → 처방전 입력 → 주사제 주문 → 수금 등록 → 주문 → 원장 → (v1.44) 처방 증빙 사진함 → 설정
-    order_ids = re.findall(r"\n       id: '([a-z]+)',", js)
+    _menu_only = js[js.index('const APP_MENUS = ['):]
+    _menu_only = _menu_only[:_menu_only.index('\n   ];')]
+    order_ids = re.findall(r"\n       id: '([a-z]+)',", _menu_only)
     expect_order = ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
-                    'prescription', 'order', 'collection', 'turnover', 'ledger', 'proofs', 'docs']
+                    'prescription', 'injectset', 'price', 'order', 'collection', 'turnover',
+                    'ledger', 'proofs', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
     check('loadHiraModule' in js and 'hiraBase' in js, '사전조회 초기 로딩이 없습니다')
@@ -472,6 +477,11 @@ def main():
             function updateUserUi() { __ui++; }
             var APP_MENUS = [ { id: 'board', label: '공지사항' }, { id: 'clients', label: '거래처' },
                               { id: 'drug', label: '약 검색' }, { id: 'docs', label: '설정', masterOnly: true } ];
+            /* v1.47 — 메뉴 묶음 도우미 (화면 전환만 확인하므로 최소 구현) */
+            function menuById_(id) { return APP_MENUS.filter(function (m) { return m.id === id; })[0] || null; }
+            function resolveMenuId_(id) { return String(id); }
+            function rememberGroupLeaf_() {}
+            var STATE_GROUP_LEAF = {};
             var STATE = { authToken: '', user: null, isMaster: false, guestMode: false,
               activeMenu: 'board', openModals: [], exitArmedAt: 0, clients: [], products: [],
               turnoverData: null, ledgerData: null, detailData: null, pastOrders: null,
@@ -632,7 +642,7 @@ def main():
 
     # 4-d) 사이드바 '거래처 상세정보' 메뉴 (v1.7)
     check("id: 'clientinfo'" in js and 'renderClientInfoPage' in js, '거래처 상세정보 메뉴가 없습니다')
-    check("label: '거래처 상세정보'" in js, '메뉴 이름이 거래처 상세정보가 아닙니다')
+    check("label: '거래처 상세'" in js, '메뉴 이름이 거래처 상세가 아닙니다')
     check('setClientInfoTab' in js and 'clientInfoTab' in js, '내 거래처/심평원 탭 전환이 없습니다')
     check('renderClientInfoList' in js and 'clientInfoHira' in js, '내 거래처 목록·심평원 바로가기가 없습니다')
     check('loadHiraBase_' in js, '심평원 진료과 목록 로딩이 없습니다')
@@ -1059,9 +1069,9 @@ def main():
 
     # 10) v1.10 — 매출(주사제 주문) / 수금 등록 화면 완전 분리
     check("id: 'order'" in js and 'renderOrderPage' in js and 'loadOrderModule' in js,
-          '💉 주사제 주문 단독 메뉴가 없습니다')
-    check("label: '주사제 주문'" in js, '메뉴 이름이 주사제 주문이 아닙니다')
-    check("shortLabel: '주사주문'" in js, '모바일 메뉴 짧은 이름(주사주문)이 없습니다')
+          '🛒 주사 주문 단독 메뉴가 없습니다')
+    check("label: '주사 주문'" in js, '메뉴 이름이 주사 주문이 아닙니다')
+    check("shortLabel: '주문'" in js, '메뉴 짧은 이름(주문)이 없습니다')
     check("id: 'collection'" in js and 'renderCollectionPage' in js and 'loadCollectionModule' in js,
           '💰 수금 등록 단독 메뉴가 없습니다')
     check("label: '수금 등록'" in js, '메뉴 이름이 수금 등록이 아닙니다')
@@ -1152,9 +1162,9 @@ def main():
     tv = re.search(r'function renderTurnoverPage\(container\)\s*\{(.*?)\n   \}', js, re.S)
     check(bool(tv), 'renderTurnoverPage 를 찾지 못했습니다')
     if tv:
-        check('매출 / 수금 등록' not in tv.group(1), '주문 · 회전일 관리에 매출/수금 탭이 남아 있습니다')
-        check('회전일 대시보드' in tv.group(1) and '제품마스터' in tv.group(1),
-              '주문 · 회전일 관리에 회전일 대시보드·제품마스터 탭이 남아 있지 않습니다')
+        check('매출 / 수금 등록' not in tv.group(1), '회전일 관리에 매출/수금 탭이 남아 있습니다')
+        check('renderTurnoverDashboard' in tv.group(1) and '제품마스터' not in tv.group(1),
+              '회전일 관리가 회전일 대시보드만 그리지 않습니다 (제품마스터는 단가·견적 탭)')
     for name in ['orderFromDetail', 'injectSendToOrder']:
         body_fn = re.search(r'function %s\([^)]*\)\s*\{(.*?)\n   \}' % name, js, re.S)
         check(bool(body_fn) and "switchMenu('order')" in body_fn.group(1),
@@ -1162,17 +1172,19 @@ def main():
     check('recentTxTableHtml_' in js and 'recent-tx-box' in js, '최근 등록 내역 박스가 없습니다')
     check('function renderRecentTxBox_' in js and 'function recentTxTableHtml_' in js, '최근 내역 렌더 함수가 없습니다')
 
-    # 10-e) 모바일 하단 바 — 항목 11개라 가로 스크롤 · 글씨 짜부라짐 방지
+    # 10-e) v1.47 모바일 하단 바 — 대분류 5칸(MASTER)/4칸(STAFF) 고정 · 가로 스크롤 없음
     page = open(INDEX, encoding='utf-8').read()   # html 은 위쪽 실행 검사에서 덮어써졌을 수 있음
     nav_i = page.find('.mobile-nav {')
     mnav_block = page[nav_i:nav_i + 900] if nav_i >= 0 else ''
-    check(nav_i >= 0 and 'overflow-x: auto' in mnav_block, '모바일 하단 바(.mobile-nav)에 가로 스크롤이 없습니다')
+    check(nav_i >= 0 and 'overflow-x: auto' not in mnav_block and 'overflow: hidden' in mnav_block,
+          '모바일 하단 바에 가로 스크롤(overflow-x:auto)이 남아 있습니다 — 고정 5칸이어야 합니다')
     btn_i = page.find('.mnav-btn {')
     mb_block = page[btn_i:btn_i + 400] if btn_i >= 0 else ''
-    check(btn_i >= 0 and ('flex: 1 0 auto' in mb_block or 'flex-shrink: 0' in mb_block) and 'min-width' in mb_block,
-          '모바일 메뉴 항목이 찌그러지지 않게 flex-shrink/최소폭 설정이 없습니다')
-    check('scrollIntoView' in js and "querySelector('.mnav-btn.active')" in js,
-          '하단 바에서 지금 메뉴가 보이게 맞추는 처리가 없습니다')
+    check(btn_i >= 0 and 'flex: 1 1 0' in mb_block and 'min-width: 0' in mb_block,
+          '모바일 하단 바 칸이 균등 분할(flex:1 1 0 · min-width:0)로 되어 있지 않습니다')
+    check('openGroup(' in js and 'function openGroup' in js, '하단 바 대분류 이동 함수가 없습니다')
+    check('scrollIntoView' not in (extract_fn(js, 'buildNavMenus') or ''),
+          '가로 스크롤이 없는데 예전 스크롤 맞춤 코드가 남아 있습니다')
 
     # 10-f) 두 화면을 실제로 그려 보기 — 템플릿·필터·버튼 연결 확인
     try:
@@ -1232,15 +1244,27 @@ def main():
     except ImportError:
         print('(quickjs 없음 — 화면 렌더 실행 검사 생략: pip install quickjs)')
 
-    # 10-g) v1.11 — 💉 주사제 셋팅을 💉 주사제 주문 메뉴 안 탭으로 이동, 🧭 처방 셋팅은 경구제 전용
+    # 10-g) v1.47 — 💉 주사 셋팅은 '주사 셋팅' 중분류, 🛒 주사 주문은 매출 전용, 🧭 경구 셋팅은 경구제 전용
     rp = re.search(r'function renderOrderPage\(container\)\s*\{(.*?)\n   \}', js, re.S)
     check(bool(rp), 'renderOrderPage 를 찾지 못했습니다')
     if rp:
         rp_body = rp.group(1)
-        check('orderTabBar_()' in rp_body, '주사제 주문 화면에 탭 바가 없습니다')
-        check("STATE.orderTab === 'inject' ? 'inject' : 'entry'" in rp_body, '주사제 주문 탭 상태 처리가 없습니다')
-        check('renderInjectPanelHtml_()' in rp_body, '주사제 주문 주사제 셋팅 탭이 주사제 셋팅 화면을 그리지 않습니다')
-        check('renderOrderEntry(body)' in rp_body, '주사제 주문 매출 등록 탭이 폼을 그리지 않습니다')
+        check('orderTabBar_' not in rp_body, '주사 주문 화면에 예전 두 탭 바가 남아 있습니다')
+        check('renderInjectPanelHtml_' not in rp_body, '주사 주문 화면에 주사 셋팅이 남아 있습니다(별도 중분류로 분리)')
+        check('renderOrderEntry(body)' in rp_body, '주사 주문 화면이 매출 등록 폼을 그리지 않습니다')
+        check('switchMenuTab' in rp_body and 'injectset' in rp_body,
+              '주사 주문 화면에서 주사 셋팅으로 가는 버튼이 없습니다')
+    iset = re.search(r'function renderInjectSetPage\(container\)\s*\{(.*?)\n   \}', js, re.S)
+    check(bool(iset), 'renderInjectSetPage(주사 셋팅 중분류)를 찾지 못했습니다')
+    if iset:
+        check('renderInjectPanelHtml_()' in iset.group(1) and 'renderInjectBody()' in iset.group(1),
+              '주사 셋팅 화면이 프로토콜·배합금기 화면을 그리지 않습니다')
+    liset = re.search(r'function loadInjectSetModule\(\)\s*\{(.*?)\n   \}', js, re.S)
+    check(bool(liset) and 'loadInjectGuide' in liset.group(1) and 'loadInjectProtocols' in liset.group(1),
+          '주사 셋팅 진입에서 주사 자료를 불러오지 않습니다')
+    price = re.search(r'function renderPricePage\(container\)\s*\{(.*?)\n   \}', js, re.S)
+    check(bool(price) and 'renderProductsTab' in price.group(1) and 'renderTpTab' in price.group(1),
+          '단가·견적 화면이 제품마스터·타사단가표를 그리지 않습니다')
     gp = re.search(r'function renderGuidePage\(container\)\s*\{(.*?)\n   \}', js, re.S)
     check(bool(gp), 'renderGuidePage 를 찾지 못했습니다')
     if gp:
@@ -1258,7 +1282,10 @@ def main():
         check('loadCoverageNotes' in nm0.group(1), '고시 · 삭감 자료실 진입에서 급여·삭감 가이드를 불러오지 않습니다')
     om = re.search(r'async function loadOrderModule\(\)\s*\{(.*?)\n   \}', js, re.S)
     if om:
-        check('injData' in om.group(1) and 'injProto' in om.group(1), '주사제 주문 진입에서 주사제 셋팅 자료를 불러오지 않습니다')
+        check('injData' not in om.group(1) and 'injProto' not in om.group(1),
+              '주사 주문 진입에서 주사 셋팅 자료까지 불러옵니다 — 셋팅은 별도 중분류(loadInjectSetModule)여야 합니다')
+        _im = extract_fn(js, 'loadInjectSetModule') or ''
+        check('injData' in _im and 'injProto' in _im, '주사 셋팅 중분류 진입이 주사 자료를 불러오지 않습니다')
 
     # 두 탭을 실제로 그려 보기 (quickjs)
     try:
@@ -1289,14 +1316,14 @@ def main():
           function noticeRestoreUi_() {}
           function noticeAlertPanelHtml_() { return ''; }   // v1.34 — 삭감·고시 연결 경고 자리
         ''')
-        names = ['orderTabBar_', 'orderInjectStripHtml_', 'injCautionsHtml_', 'renderInjectPanelHtml_',
+        names = ['orderInjectStripHtml_', 'injCautionsHtml_', 'renderInjectPanelHtml_',
                  'renderInjectBody', 'renderInjectRecommend', 'renderInjectProtocols', 'renderInjectCards',
-                 'renderOrderPage', 'renderGuidePage', 'renderGuideOralHtml_', 'guideHospitalBarHtml_',
+                 'renderOrderPage', 'renderInjectSetPage', 'renderGuidePage', 'renderGuideOralHtml_', 'guideHospitalBarHtml_',
                  'guideIngSearchCardHtml_', 'renderGuideIngResult', 'guideIngResultHtml_',
                  'guideIngGroupHtml_', 'guideIngGroupKey_']
         blocks = [extract_fn(js, n) for n in names]
         missing = [n for n, b in zip(names, blocks) if b is None]
-        check(not missing, '탭 렌더 함수를 추출하지 못했습니다: %s' % missing)
+        check(not missing, '화면 렌더 함수를 추출하지 못했습니다: %s' % missing)
         if not missing:
             for b in blocks:
                 ctx.eval(b)
@@ -1306,20 +1333,17 @@ def main():
 
             ctx.eval('var __c = { innerHTML: "" }; renderOrderPage(__c);')
             entry_html = qh2(ctx.eval('__c.innerHTML'))
-            check('💳 주문(매출) 등록' in entry_html and '💉 주사제 셋팅 (프로토콜·배합금기)' in entry_html,
-                  '주사제 주문 화면에 두 탭 버튼이 없습니다')
-            check('id="turnover-body"' in entry_html, '주문(매출) 등록 탭이 폼 자리를 그리지 않습니다')
-            check('inj-protocol' not in entry_html, '주문(매출) 등록 탭에 주사제 셋팅이 섞여 있습니다')
-            check('subtab active" onclick="switchOrderTab(\'entry\')' in entry_html,
-                  '주문(매출) 등록 탭이 기본 선택이 아닙니다')
+            check('🛒 주사 주문' in entry_html and '매출 전용' in entry_html, '주사 주문 화면 제목·배지가 없습니다')
+            check('id="turnover-body"' in entry_html, '주사 주문 화면이 매출 등록 폼 자리를 그리지 않습니다')
+            check('inj-protocol' not in entry_html, '주사 주문 화면에 주사 셋팅이 섞여 있습니다')
+            check('switchMenuTab' in entry_html and 'injectset' in entry_html,
+                  '주사 주문 화면에 [💉 주사 셋팅] 바로가기가 없습니다')
 
-            ctx.eval("STATE.orderTab = 'inject'; renderOrderPage(__c);")
-            inj_html = qh2(ctx.eval('__c.innerHTML'))
+            ctx.eval("var __i = { innerHTML: '' }; renderInjectSetPage(__i);")
+            inj_html = qh2(ctx.eval('__i.innerHTML'))
             for need in ['inj-cautions', 'inj-protocol', 'inj-recommend', 'inj-body', 'inj-cards']:
-                check(need in inj_html, '주사제 셋팅 탭에 %s 가 없습니다' % need)
-            check('id="turnover-body"' not in inj_html, '주사제 셋팅 탭에 매출 등록 폼이 남아 있습니다')
-            check('subtab active" onclick="switchOrderTab(\'inject\')' in inj_html,
-                  '주사제 셋팅 탭이 선택 상태로 그려지지 않습니다')
+                check(need in inj_html, '주사 셋팅 화면에 %s 가 없습니다' % need)
+            check('id="turnover-body"' not in inj_html, '주사 셋팅 화면에 매출 등록 폼이 남아 있습니다')
 
             ctx.eval("STATE.orderTab = 'entry'; var __g = { innerHTML: '' }; renderGuidePage(__g);")
             guide_html = qh2(ctx.eval('__g.innerHTML'))
@@ -1789,7 +1813,7 @@ def main():
     # 13) v1.16~v1.17 — 📢 공지사항 · 게시판 (한 화면 위아래: 위 공지 / 아래 소통 게시판, v1.17 게시물 목록 위 / 글쓰기 입력란 아래)
     check("id: 'board'" in js and 'renderBoardPage' in js and 'loadBoardModule' in js,
           '📢 공지사항 · 게시판 메뉴가 없습니다')
-    check("label: '공지사항 · 게시판'" in js and "shortLabel: '공지'" in js,
+    check("label: '공지 · 게시판'" in js and "shortLabel: '공지'" in js,
           '메뉴 이름이 공지사항 · 게시판이 아닙니다')
     check("activeMenu: 'board'" in js, '로그인 후 첫 진입 화면이 공지사항이 아닙니다')
     check("STATE.activeMenu = 'board';" in js, '로그아웃 후 기본 메뉴가 공지사항이 아닙니다')
@@ -2433,9 +2457,9 @@ def main():
     check('STATE.guestMode' in run_block[:400] and 'Promise.reject' in run_block[:500],
           'runServer 에 비회원 모드 서버 호출 차단이 없습니다')
     switch_block = extract_fn(js, 'switchMenuCore_') or ''
-    check('STATE.guestMode' in switch_block[:400] and switch_block.find('STATE.guestMode') < switch_block.find('APP_MENUS'),
+    check('STATE.guestMode' in switch_block[:400] and switch_block.find('STATE.guestMode') < switch_block.find('menuById_'),
           'switchMenu 에 비회원 모드 분기가 없습니다')
-    check('renderGuestMenuPage(menuId)' in switch_block,
+    check('renderGuestMenuPage(guestMenu.id)' in switch_block,
           'switchMenu 가 비회원 모드에서 메뉴 미리보기를 열지 않습니다')
     check("!canUseMenu(guestMenu)" in switch_block,
           'switchMenu 가 비회원 모드에서 MASTER 전용 메뉴를 막지 않습니다')
@@ -2490,6 +2514,8 @@ def main():
                     continue
                 if 'onclick="exitGuestPreview()"' in attrs:
                     continue
+                if 'gt-pill' in attrs or 'gt-sub' in attrs:      # v1.47 대분류·중분류 이동 버튼
+                    continue
                 bad.append('<button' + attrs + '>')
             return bad
 
@@ -2507,19 +2533,26 @@ def main():
                    'syncHistoryToMenu_', 'removeStoredSession', 'renderActiveMenu', 'runServer',
                    'guestPreviewBannerHtml_', 'guestPreviewLocked', 'guestPreviewPageHtml_',
                    'guestPreviewBody_', 'renderGuestMenuPage', 'gpInput_', 'gpSelect_',
-                   'gpArea_', 'gpBtn_', 'gpTable_', 'gpKpi_', 'gpForm_', 'gpCard_']
+                   'gpArea_', 'gpBtn_', 'gpTable_', 'gpKpi_', 'gpForm_', 'gpCard_',
+                   'menuById_', 'groupById_', 'canUseGroup_', 'tabLeaves_', 'tabMenus_',
+                   'groupTabs_', 'groupsFor_', 'groupOfMenu_', 'tabOfMenu_', 'activeGroup_',
+                   'rememberGroupLeaf_', 'groupHomeLeaf_', 'openGroup', 'switchMenuTab',
+                   'resolveMenuId_', 'groupTabsHtml_', 'mountGroupTabs_']
         blocks15 = [extract_fn(js, n) for n in names15]
         missing15 = [n for n, b in zip(names15, blocks15) if b is None]
         check(not missing15, '비회원 맛보기 함수를 추출하지 못했습니다: %s' % missing15)
 
         # 메뉴 미리보기에서 확인할 메뉴 (MASTER 전용 docs 는 제외)
-        guest_menu_ids = ['board', 'clients', 'clientinfo', 'perf', 'guide', 'prescription',
-                          'order', 'collection', 'drug', 'turnover', 'ledger']
+        guest_menu_ids = ['board', 'clients', 'clientinfo', 'perf', 'settle', 'guide', 'prescription',
+                          'order', 'collection', 'drug', 'notice', 'injectset', 'price',
+                          'turnover', 'ledger', 'proofs']
         guest_menu_labels = {
-            'board': '공지사항 · 게시판', 'clients': '거래처 등록/관리', 'clientinfo': '거래처 상세정보',
-            'perf': '월별 실적', 'guide': '처방 셋팅', 'prescription': '처방전 입력',
-            'order': '주사제 주문', 'collection': '수금 등록', 'drug': '약 검색 · 금기',
-            'turnover': '주문 · 회전일 관리', 'ledger': '거래원장 · 명세서'}
+            'board': '공지 · 게시판', 'clients': '거래처 관리', 'clientinfo': '거래처 상세',
+            'perf': '월별 실적', 'settle': '정산서 · 대조', 'guide': '경구 셋팅',
+            'prescription': '처방 입력', 'order': '주사 주문', 'collection': '수금 등록',
+            'drug': '약 검색 · 금기', 'notice': '고시 · 삭감 자료실', 'injectset': '주사 셋팅',
+            'price': '단가 · 견적', 'turnover': '회전일', 'ledger': '거래원장',
+            'proofs': '증빙 사진함'}
 
         if not missing15 and guest_rows:
             c = quickjs.Context()
@@ -2557,18 +2590,46 @@ def main():
               setItem: function (k, v) { __ls[k] = String(v); },
               removeItem: function (k) { delete __ls[k]; } };
             let _suppressHistoryPush = false;
+            var APP_GROUPS = [
+              { id: 'home', label: '홈 · 거래처', shortLabel: '홈', icon: '🏠',
+                tabs: [ { id: 'board', label: '공지·게시판', icon: '📢' },
+                        { id: 'clients', label: '거래처 관리', icon: '🏥' },
+                        { id: 'clientinfo', label: '거래처 상세', icon: '👤' } ] },
+              { id: 'oral', label: '경구 · 처방', shortLabel: '경구', icon: '💊',
+                tabs: [ { id: 'guide', label: '경구 셋팅', icon: '🧭' },
+                        { id: 'drug', label: '약 검색·고시', icon: '🔎', subs: ['drug', 'notice'] },
+                        { id: 'prescription', label: '처방 입력', icon: '💊' },
+                        { id: 'proofs', label: '증빙 사진함', icon: '📸' } ] },
+              { id: 'inject', label: '주사 · 직납', shortLabel: '주사', icon: '💉',
+                tabs: [ { id: 'injectset', label: '주사 셋팅', icon: '💉' },
+                        { id: 'price', label: '단가·견적', icon: '📊' },
+                        { id: 'order', label: '주사 주문', icon: '🛒' },
+                        { id: 'collection', label: '수금 등록', icon: '💰' },
+                        { id: 'turnover', label: '회전일', icon: '📅' } ] },
+              { id: 'result', label: '실적 · 정산', shortLabel: '실적', icon: '📊',
+                tabs: [ { id: 'perf', label: '월별 실적', icon: '📈' },
+                        { id: 'settle', label: '정산서·대조', icon: '🧾' },
+                        { id: 'ledger', label: '거래원장', icon: '📑' } ] },
+              { id: 'setting', label: '설정', shortLabel: '설정', icon: '⚙️', masterOnly: true,
+                tabs: [ { id: 'docs', label: '발송이력·설정', icon: '✉️' } ] }
+            ];
             var APP_MENUS = [
-              { id: 'board', label: '공지사항 · 게시판', shortLabel: '공지', icon: '📢' },
-              { id: 'clients', label: '거래처 등록/관리', shortLabel: '거래처', icon: '🏥' },
-              { id: 'clientinfo', label: '거래처 상세정보', shortLabel: '상세', icon: '🏥' },
+              { id: 'board', label: '공지 · 게시판', shortLabel: '공지', icon: '📢' },
+              { id: 'clients', label: '거래처 관리', shortLabel: '거래처', icon: '🏥' },
+              { id: 'clientinfo', label: '거래처 상세', shortLabel: '상세', icon: '👤' },
               { id: 'perf', label: '월별 실적', shortLabel: '실적', icon: '📈' },
-              { id: 'guide', label: '처방 셋팅', shortLabel: '셋팅', icon: '🧭' },
-              { id: 'prescription', label: '처방전 입력', shortLabel: '처방전', icon: '💊' },
-              { id: 'order', label: '주사제 주문', shortLabel: '주사주문', icon: '💉' },
-              { id: 'collection', label: '수금 등록', shortLabel: '수금', icon: '💰' },
+              { id: 'settle', label: '정산서 · 대조', shortLabel: '정산', icon: '🧾' },
+              { id: 'guide', label: '경구 셋팅', shortLabel: '셋팅', icon: '🧭' },
               { id: 'drug', label: '약 검색 · 금기', shortLabel: '약검색', icon: '🔎' },
-              { id: 'turnover', label: '주문 · 회전일 관리', shortLabel: '주문', icon: '📊' },
-              { id: 'ledger', label: '거래원장 · 명세서', shortLabel: '원장', icon: '📑' },
+              { id: 'notice', label: '고시 · 삭감 자료실', shortLabel: '고시', icon: '📑' },
+              { id: 'prescription', label: '처방 입력', shortLabel: '처방', icon: '💊' },
+              { id: 'injectset', label: '주사 셋팅', shortLabel: '주사셋팅', icon: '💉' },
+              { id: 'price', label: '단가 · 견적', shortLabel: '단가', icon: '📊' },
+              { id: 'order', label: '주사 주문', shortLabel: '주문', icon: '🛒' },
+              { id: 'collection', label: '수금 등록', shortLabel: '수금', icon: '💰' },
+              { id: 'turnover', label: '회전일', shortLabel: '회전일', icon: '📅' },
+              { id: 'ledger', label: '거래원장', shortLabel: '원장', icon: '📑' },
+              { id: 'proofs', label: '증빙 사진함', shortLabel: '증빙', icon: '📸' },
               { id: 'docs', label: '발송이력 · 설정', shortLabel: '설정', icon: '✉️', masterOnly: true }
             ];
             """)
@@ -2605,15 +2666,17 @@ def main():
             side = q15(c.eval("__els['sidebar-nav'].innerHTML"))
             mob = q15(c.eval("__els['mobile-nav'].innerHTML"))
             check('내과 다처방 순위' in side and '메뉴 미리보기' in side, '사이드바 미리보기 안내가 없습니다')
-            check(side.count('guest-locked') == 1 and mob.count('guest-locked') == 1,
-                  'MASTER 전용 메뉴만 잠금 표시여야 합니다 (잠금 %d/%d)'
-                  % (side.count('guest-locked'), mob.count('guest-locked')))
             for mid in guest_menu_ids:
                 check("switchMenu('%s')" % mid in side, '사이드바에 %s 미리보기 메뉴가 없습니다' % mid)
-                check("switchMenu('%s')" % mid in mob, '모바일 메뉴에 %s 미리보기 메뉴가 없습니다' % mid)
-            check("switchMenu('docs')" not in side and "switchMenu('docs')" not in mob,
-                  'MASTER 전용 메뉴가 미리보기로 열립니다')
-            check('🔒 발송이력 · 설정' in side, 'MASTER 전용 메뉴 잠금 표시가 없습니다')
+            for gid in ['home', 'oral', 'inject', 'result']:
+                check('data-group="%s"' % gid in mob, '폰 하단 바에 %s 대분류가 없습니다' % gid)
+            check(len(re.findall(r'class="mnav-btn', mob)) == 5,
+                  '비회원 폰 하단 바는 👀 순위 + 4대분류 = 5칸이어야 합니다: %d'
+                  % len(re.findall(r'class="mnav-btn', mob)))
+            check("switchMenu('docs')" not in side and 'data-group="setting"' not in mob,
+                  'MASTER 전용(설정)이 미리보기 메뉴에 나옵니다')
+            check('guest-locked' not in side and 'guest-locked' not in mob,
+                  'MASTER 전용(설정)은 비회원 메뉴에 아예 나오지 않아야 합니다')
             check("switchMenu('guest')" in side, '사이드바 맛보기 메뉴 연결이 없습니다')
 
             # (C) 모든 메뉴를 눌러 미리보기 화면으로 이동 — 전환 후에도 서버 0건 · 자료·수수료율 없음 · 기능 잠금
@@ -2631,8 +2694,11 @@ def main():
                 open_ctl = gp_open_controls(p)
                 check(not open_ctl, '%s 미리보기에 잠기지 않은 입력·버튼이 있습니다: %s' % (mid, open_ctl[:2]))
                 handlers = set(re.findall(r'onclick="([^"]+)"', p))
-                check(handlers <= {'exitGuestPreview()', 'guestPreviewLocked()'},
-                      '%s 미리보기에 실제 기능 연결이 남아 있습니다: %s' % (mid, handlers))
+                _allow = {'exitGuestPreview()', 'guestPreviewLocked()'}
+                _bad_handlers = [h for h in handlers if h not in _allow and
+                                 not re.match(r"switch(?:Menu|MenuTab)\('[a-z]+'\)$", h)]
+                check(not _bad_handlers,
+                      '%s 미리보기에 실제 기능 연결이 남아 있습니다: %s' % (mid, _bad_handlers))
                 ptext = re.sub(r'<[^>]+>', ' ', p)   # 태그·style 은 빼고 화면에 보이는 글자만 검사
                 check(not re.search(r'\d+(?:\.\d+)?\s*%', ptext),
                       '%s 미리보기에 수수료율(%%) 표시가 있습니다' % mid)
@@ -2676,7 +2742,7 @@ def main():
             check(int(c.eval('__loginShown')) == 1, '복귀 시 로그인 화면이 뜨지 않았습니다')
             check(int(c.eval('__els["main-content"].innerHTML.length')) == 0, '복귀 후 맛보기 화면이 남아 있습니다')
             side2 = q15(c.eval("__els['sidebar-nav'].innerHTML"))
-            check('guest-locked' not in side2 and 'guest-preview-nav' not in side2 and '공지사항 · 게시판' in side2,
+            check('guest-locked' not in side2 and 'guest-preview-nav' not in side2 and '공지 · 게시판' in side2,
                   '복귀 후 정상 메뉴로 돌아오지 않았습니다')
             check(q15(c.eval("__els['guest-login-btn'].style.display")) == 'none',
                   '복귀 후 모바일 로그인 버튼이 남아 있습니다')
@@ -3260,7 +3326,7 @@ def main():
         _menu35 = _menu35[:_menu35.index('\n   ];')]
         _ids35 = re.findall(r"\n       id: '([a-z]+)',", _menu35)
         check(_ids35[:10] == ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
-                             'prescription', 'order'],
+                             'prescription', 'injectset'],
               '메뉴 순서(약 검색 → 고시·삭감 자료실 → 처방 셋팅)가 다릅니다: %s' % _ids35)
         _entry35 = re.search(r"\{\s*\n\s*id: 'notice',(.*?)\n     \}", _menu35, re.S)
         check(bool(_entry35), 'APP_MENUS 에 고시 · 삭감 자료실 메뉴가 없습니다')
@@ -3271,10 +3337,11 @@ def main():
             check('masterOnly' not in _entry35.group(1), '고시·삭감 자료실이 MASTER 전용으로 잠겨 있습니다')
         check('function renderNoticePage' in js and 'function loadNoticeModule' in js,
               '고시 · 삭감 자료실 화면 함수가 없습니다')
-        check('APP_MENUS.filter(canUseMenu)' in (extract_fn(js, 'buildNavMenus') or ''),
-              '사이드바 메뉴가 APP_MENUS 순서를 따르지 않습니다')
-        check('APP_MENUS.map' in (extract_fn(js, 'guestNavHtml_') or ''),
-              '비회원 미리보기 메뉴가 APP_MENUS 순서를 따르지 않습니다')
+        check('groupsFor_()' in (extract_fn(js, 'buildNavMenus') or '') and
+              'groupTabs_' in (extract_fn(js, 'buildNavMenus') or ''),
+              '사이드바 메뉴가 대분류·중분류 묶음을 따르지 않습니다')
+        check('groupsFor_()' in (extract_fn(js, 'guestNavHtml_') or ''),
+              '비회원 미리보기 메뉴가 대분류·중분류 묶음을 따르지 않습니다')
 
         # ---------- ② 처방 셋팅에서는 두 카드 + 급여·삭감 가이드가 빠졌는지 (v1.36) ----------
         _oral35 = extract_fn(js, 'renderGuideOralHtml_') or ''
@@ -3954,7 +4021,7 @@ def main():
     _proofentry = re.search(r"\{\s*\n\s*id: 'proofs',(.*?)\n     \}", _menu44, re.S)
     check(bool(_proofentry), 'APP_MENUS 에 처방 증빙 사진함 메뉴가 없습니다')
     if _proofentry:
-        for _needle in ["label: '처방 증빙 사진함'", "shortLabel: '증빙'", "icon: '📸'",
+        for _needle in ["label: '증빙 사진함'", "shortLabel: '증빙'", "icon: '📸'",
                         'render: renderProofPage', 'onEnter: loadProofModule']:
             check(_needle in _proofentry.group(1), '증빙 사진함 메뉴에 %s 가 없습니다' % _needle)
         check('masterOnly' not in _proofentry.group(1), '증빙 사진함이 MASTER 전용으로 잠겨 있습니다(STAFF 본인 사진 확인 필요)')
@@ -4249,7 +4316,7 @@ def main():
     _settle_entry = re.search(r"\{\s*\n\s*id: 'settle',(.*?)\n     \}", _menu45, re.S)
     check(bool(_settle_entry), 'APP_MENUS 에 이번 달 정산서 메뉴가 없습니다')
     if _settle_entry:
-        for _needle in ["label: '이번 달 정산서'", "shortLabel: '정산'", "icon: '🧾'",
+        for _needle in ["label: '정산서 · 대조'", "shortLabel: '정산'", "icon: '🧾'",
                         'render: renderSettlePage', 'onEnter: loadSettleModule']:
             check(_needle in _settle_entry.group(1), '정산서 메뉴에 %s 가 없습니다' % _needle)
     for _n in ['loadSettleModule', 'settleChangeMonth', 'settleChangeManager', 'settleToggleClient',
@@ -4408,7 +4475,7 @@ def main():
 
     # ================================================================ v1.46
     #  🧾 정산서 자동 대조(MASTER 전용) · 💬 원장님 카톡 스위칭 카드
-    check('v1.46 — 🧾 정산서 자동 대조' in js, 'APP_VERSION 주석(v1.46)이 없습니다')
+    check('v1.47 — 🏠💊💉📊⚙️ 대분류 5' in js, 'APP_VERSION 주석(v1.47)이 없습니다')
     for _n in ['settleSetTab', 'settleTabsHtml_', 'renderReconPage', 'reconReadFile_', 'reconReadXlsx_',
                'rcZipOpen_', 'rcInflateRaw_', 'rcUtf8_', 'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_',
                'reconParseCsv_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
@@ -4677,6 +4744,124 @@ def main():
         check(_v46(c46.eval("kcArgSafe_(\"a'b\\\"c\")")) == 'abc', '인라인 핸들러 인자 정리가 틀렸습니다')
     except ImportError:
         print('(quickjs 없음 — v1.46 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.47
+    #  🏠 대분류 5 + 중분류 알약 탭 · 폰 하단 바 5칸(MASTER)/4칸(STAFF) 고정
+    try:
+        import quickjs as _q47
+        _groups47 = js[js.index('const APP_GROUPS = ['):]
+        _groups47 = _groups47[:_groups47.index('\n   ];')]
+        _gids47 = re.findall(r"\n       id: '([a-z]+)', label: '([^']*)'", _groups47)
+        check([g for g, _ in _gids47] == ['home', 'oral', 'inject', 'result', 'setting'],
+              '대분류 5개(홈·경구·주사·실적·설정) 구성이 다릅니다: %s' % _gids47)
+        check('masterOnly: true' in _groups47.split("id: 'setting'")[1][:200],
+              '설정 대분류가 MASTER 전용이 아닙니다')
+        for _need in ["label: '홈 · 거래처'", "label: '경구 · 처방'", "label: '주사 · 직납'",
+                      "label: '실적 · 정산'", "label: '설정'"]:
+            check(_need in _groups47, '대분류 이름 %s 가 없습니다' % _need)
+        for _need in ["{ id: 'board', label: '공지·게시판'", "{ id: 'clients', label: '거래처 관리'",
+                      "{ id: 'clientinfo', label: '거래처 상세'", "{ id: 'guide', label: '경구 셋팅'",
+                      "{ id: 'drug', label: '약 검색·고시', icon: '🔎', subs: ['drug', 'notice'] }",
+                      "{ id: 'prescription', label: '처방 입력'", "{ id: 'proofs', label: '증빙 사진함'",
+                      "{ id: 'injectset', label: '주사 셋팅'", "{ id: 'price', label: '단가·견적'",
+                      "{ id: 'order', label: '주사 주문'", "{ id: 'collection', label: '수금 등록'",
+                      "{ id: 'turnover', label: '회전일'", "{ id: 'perf', label: '월별 실적'",
+                      "{ id: 'settle', label: '정산서·대조'", "{ id: 'ledger', label: '거래원장'",
+                      "{ id: 'docs', label: '발송이력·설정'"]:
+            check(_need in _groups47, '중분류 탭 %s 가 없습니다' % _need)
+        # 모든 화면이 대분류 탭 안에 정확히 한 번씩 들어 있어야 합니다
+        _tabs47 = set(re.findall(r"\{ id: '([a-z]+)', label: '[^']*', icon: '[^']*'(?:, subs: \[[^\]]*\])? \}", _groups47))
+        _leaves47 = re.findall(r"\n       id: '([a-z]+)',", js[js.index('const APP_MENUS = ['):js.index('const APP_MENUS = [') + 9000])
+        _subs47 = set()
+        for _m47 in re.finditer(r"subs: \[([^\]]*)\]", _groups47):
+            _subs47 |= set(re.findall(r"'([a-z]+)'", _m47.group(1)))
+        check(set(_leaves47) <= (set(_tabs47) | _subs47),
+              '대분류 탭 어디에도 없는 화면이 있습니다: %s'
+              % sorted(set(_leaves47) - (set(_tabs47) | _subs47)))
+        check(len(_leaves47) == 17 and len(set(_tabs47)) == 16,
+              '화면 17개 · 알약 탭 16개(약 검색·고시에 2개) 구성이 다릅니다: 화면 %d · 탭 %d'
+              % (len(_leaves47), len(set(_tabs47))))
+        for _fn in ['menuById_', 'groupById_', 'canUseGroup_', 'tabLeaves_', 'tabMenus_', 'groupTabs_',
+                    'groupsFor_', 'groupOfMenu_', 'tabOfMenu_', 'activeGroup_', 'rememberGroupLeaf_',
+                    'groupHomeLeaf_', 'openGroup', 'switchMenuTab', 'resolveMenuId_',
+                    'groupTabsHtml_', 'mountGroupTabs_', 'renderInjectSetPage', 'renderPricePage']:
+            check('function %s' % _fn in js, 'v1.47 %s 함수가 없습니다' % _fn)
+        _bm47 = extract_fn(js, 'buildNavMenus') or ''
+        check('groupsFor_()' in _bm47 and 'mnav-btn' in _bm47 and 'nav-group-head' in _bm47,
+              '하단 바·사이드바가 대분류 묶음으로 그려지지 않습니다')
+        check('scrollIntoView' not in _bm47, '가로 스크롤이 없는데 스크롤 맞춤 코드가 남아 있습니다')
+        _act47 = extract_fn(js, 'renderActiveMenu') or ''
+        check('mountGroupTabs_' in _act47, '화면을 그릴 때 중분류 탭을 붙이지 않습니다')
+        _open47 = extract_fn(js, 'openNoticeArchiveFor') or ''
+        check("switchMenu('notice')" in _open47, '자료실에서 보기가 고시·삭감 자료실로 가지 않습니다')
+
+        # 실행 — 예전 호출 호환 · 중분류 탭 구성 · STAFF 에게 설정 숨김
+        _gi47 = js.index('const APP_GROUPS = [')
+        _groups_src47 = 'var APP_GROUPS = [' + js[_gi47:].split('const APP_GROUPS = [', 1)[1].split('\n   ];', 1)[0] + '\n   ];'
+        _mi47 = js.index('const APP_MENUS = [')
+        _menus_src47 = 'var APP_MENUS = [' + js[_mi47:].split('const APP_MENUS = [', 1)[1].split('\n   ];', 1)[0] + '\n   ];'
+        # 화면 렌더 함수는 이 검사에서 쓰지 않으므로 이름 대신 null 로 둡니다
+        _menus_src47 = re.sub(r'(render|onEnter):\s*function\s*\(\)\s*\{[^}]*\}', r'\1: null', _menus_src47)
+        _menus_src47 = re.sub(r'(render|onEnter):\s*[A-Za-z_$][\w$]*', r'\1: null', _menus_src47)
+        c47 = _q47.Context()
+        c47.eval('''
+          var STATE = { isMaster: true, guestMode: false, activeMenu: 'board', orderTab: 'entry',
+                        turnoverSubtab: 'dashboard', groupLeaf: {}, turnoverOnlyWarn: false,
+                        clients: [], products: [] };
+          var __toasts = [];
+          function showToast(m) { __toasts.push(String(m)); }
+          function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+          function switchMenu(id) { STATE.activeMenu = id; }
+          var GUEST_MASTER_MSG = '🔒 MASTER 전용 메뉴입니다 — 마스터 계정에서만 열 수 있습니다';
+        ''')
+        c47.eval(_groups_src47)
+        c47.eval(_menus_src47)
+        for _n in ['menuById_', 'groupById_', 'canUseMenu', 'canUseGroup_', 'tabLeaves_', 'tabMenus_',
+                   'groupTabs_', 'groupsFor_', 'groupOfMenu_', 'tabOfMenu_', 'activeGroup_',
+                   'rememberGroupLeaf_', 'groupHomeLeaf_', 'openGroup', 'switchMenuTab', 'resolveMenuId_',
+                   'groupTabsHtml_']:
+            c47.eval(extract_fn(js, _n))
+        check(json.loads(c47.eval("JSON.stringify(groupsFor_().map(function (g) { return g.id; }))")) ==
+              ['home', 'oral', 'inject', 'result', 'setting'],
+              'MASTER 대분류 목록이 다릅니다')
+        c47.eval("STATE.isMaster = false;")
+        check(json.loads(c47.eval("JSON.stringify(groupsFor_().map(function (g) { return g.id; }))")) ==
+              ['home', 'oral', 'inject', 'result'],
+              'STAFF 에게 설정 대분류가 보입니다')
+        c47.eval("openGroup('setting');")
+        check(c47.eval("STATE.activeMenu") == 'board', 'STAFF 가 설정 대분류를 열 수 있습니다')
+        check('MASTER' in c47.eval("__toasts[__toasts.length - 1]"), '설정 잠금 안내가 없습니다')
+        c47.eval("STATE.isMaster = true; STATE.groupLeaf = {}; openGroup('inject');")
+        check(c47.eval("STATE.activeMenu") == 'injectset', '주사 대분류 첫 화면이 주사 셋팅이 아닙니다')
+        c47.eval("STATE.activeMenu = 'collection'; rememberGroupLeaf_('collection'); openGroup('inject');")
+        check(c47.eval("STATE.activeMenu") == 'collection', '대분류를 다시 열면 마지막 화면으로 가야 합니다')
+        c47.eval("STATE.orderTab = 'inject'; STATE.activeMenu = 'guide';")
+        check(c47.eval("resolveMenuId_('order')") == 'injectset',
+              "orderTab='inject' 인 switchMenu('order') 가 주사 셋팅으로 가지 않습니다")
+        c47.eval("STATE.orderTab = 'entry';")
+        check(c47.eval("resolveMenuId_('order')") == 'order', "switchMenu('order') 가 주사 주문으로 가지 않습니다")
+        # 알약 탭 → 그 탭의 첫 화면이 APP_MENUS 에 실제로 있어야 합니다
+        _leaf_ids47 = set(re.findall(r"\n       id: '([a-z]+)',", js[js.index('const APP_MENUS = ['):][:9000]))
+        check(set(_leaf_ids47) <= (set(_tabs47) | _subs47) and len(_leaf_ids47) == 17,
+              '알약 탭과 화면 목록이 맞지 않습니다 (탭 %d · 화면 %d)'
+              % (len(_tabs47), len(_leaf_ids47)))
+        check(c47.eval("groupOfMenu_('notice').id") == 'oral' and c47.eval("tabOfMenu_('notice').id") == 'drug',
+              '고시·삭감 자료실이 약 검색·고시 탭 안에 있지 않습니다')
+        check(c47.eval("tabLeaves_(tabOfMenu_('drug')).join(',')") == 'drug,notice',
+              '약 검색·고시 탭의 서브 토글이 약 검색 + 고시 두 개가 아닙니다')
+        # 알약 탭 HTML — 활성 표시 · 서브 토글
+        c47.eval("var __t = {}; function document_getElementById(){ return null; }")
+        _pill47 = c47.eval("(function(){ STATE.activeMenu = 'notice'; return groupTabsHtml_(); })()")
+        _pill47 = _pill47.decode() if isinstance(_pill47, bytes) else _pill47
+        check('gt-pill' in _pill47 and 'gt-sub' in _pill47, '알약 탭·서브 토글이 그려지지 않습니다')
+        check('약 검색·고시' in _pill47, '약 검색·고시 알약이 없습니다')
+        check(_pill47.count('gt-sub active') == 1 and '고시 · 삭감 자료실' in _pill47,
+              '지금 화면의 서브 토글이 선택 표시되지 않습니다')
+        check("switchMenuTab('injectset')" in (extract_fn(js, 'groupTabsHtml_') or '') or
+              "switchMenuTab('" in _pill47, '알약 탭이 화면 전환을 부르지 않습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.47 메뉴 검사 생략: pip install quickjs)')
 
     print('=' * 62)
     if fails:
