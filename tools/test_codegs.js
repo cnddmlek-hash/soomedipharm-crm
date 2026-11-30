@@ -1872,6 +1872,315 @@ t('신규 개원 레이더: 이미 등록된 거래처는 등록여부 표시', 
   ok(hit.거래처코드, '거래처코드가 없음');
 });
 
+// v1.40 — 진료과를 심평원 dgsbjtCd(진료과목코드)로 조회
+t('신규 개원 레이더: 진료과 → 심평원 진료과목코드(dgsbjtCd)', function () {
+  eq(hiraDeptCode_('내과'), '01');
+  eq(hiraDeptCode_('신경과'), '02');
+  eq(hiraDeptCode_('마취통증의학과'), '09');
+  eq(hiraDeptCode_('이비인후과'), '13');
+  eq(hiraDeptCode_('재활의학과'), '21');
+  eq(hiraDeptCode_('가정의학과'), '23');
+  eq(hiraDeptCode_('소화기내과'), '01', '세부 진료과 이름은 별칭으로 되짚어야 함');
+  eq(hiraDeptCode_('없는과'), '', '모르는 진료과는 빈 코드');
+});
+t('신규 개원 레이더: 진료과 칩 14개 모두 코드가 있음', function () {
+  NEW_CLINIC_DEPT_CHIPS_.forEach(function (d) {
+    ok(hiraDeptCode_(d), d + ' 코드가 없음');
+  });
+});
+t('신규 개원 레이더: 요양기관명에서 진료과 추론', function () {
+  eq(newClinicDeptFromName_('해운대맑은이비인후과의원'), '이비인후과');
+  eq(newClinicDeptFromName_('부산정형새로정형외과의원'), '정형외과', "'외과'로 잘못 잡히면 안 됨");
+  eq(newClinicDeptFromName_('부산새봄가정의학과의원'), '가정의학과');
+  eq(newClinicDeptFromName_('부산새치과의원'), '치과');
+  eq(newClinicDeptFromName_('서울의료원'), '');
+});
+t('신규 개원 레이더: 진료과를 고르면 dgsbjtCd 로 요청하고 진료과 열을 채움', function () {
+  __CACHE = {};
+  __HIRA_CALLS.length = 0;
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', depts: ['이비인후과'], pages: 40 }, TOKEN);
+  var asked = __HIRA_CALLS.filter(function (u) { return u.indexOf('dgsbjtCd=') !== -1; });
+  ok(asked.length > 0, 'dgsbjtCd 요청이 없음: ' + __HIRA_CALLS.join(' | '));
+  eq(__hiraParam_(asked[0], 'dgsbjtCd'), '13', '이비인후과 코드');
+  eq(r.items.length, 1, '이비인후과 1곳만: ' + r.items.map(function (x) { return x.요양기관명; }).join(','));
+  eq(r.items[0].요양기관명, '해운대맑은이비인후과의원');
+  eq(r.items[0].진료과목, '이비인후과', '진료과 열');
+  eq(r.done, true, 'done');
+});
+t('신규 개원 레이더: 응답 진료과목이 비어도 고른 진료과로 채움', function () {
+  __CACHE = {};
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', depts: ['가정의학과'], pages: 40 }, TOKEN);
+  eq(r.items.length, 1, '가정의학과 1곳: ' + r.items.map(function (x) { return x.요양기관명; }).join(','));
+  eq(r.items[0].요양기관명, '부산새봄가정의학과의원');
+  eq(r.items[0].진료과목, '가정의학과', '진료과목(dgsbjtCdNm)이 비어 오면 고른 진료과로 채워야 함');
+});
+t('신규 개원 레이더: 여러 진료과를 고르면 각각 조회해 최신순으로 합침', function () {
+  __CACHE = {};
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', depts: ['이비인후과', '피부과'], pages: 40 }, TOKEN);
+  var names = r.items.map(function (x) { return x.요양기관명; });
+  eq(names.join('|'), '부산온새미피부과의원|해운대맑은이비인후과의원', '두 과를 합쳐 개설일 내림차순');
+  ok(r.items.every(function (x) { return x.진료과목 === '이비인후과' || x.진료과목 === '피부과'; }), '고르지 않은 과가 섞임');
+  eq(r.done, true, 'done');
+});
+t('신규 개원 레이더: 진료과 조회도 nextPage 커서로 이어 받음', function () {
+  __CACHE = {};
+  var first = getNewClinicsBusanGyeongnam({ region: 'all', fromDate: '2026-09-15', depts: ['이비인후과'], pages: 1 }, TOKEN);
+  eq(first.done, false, '부산만 훑었으므로 done 이 아니어야 함');
+  eq(first.nextPage, 1001, '다음 작업(경남 이비인후과) 1페이지 커서');
+  ok(first.items.map(function (x) { return x.요양기관명; }).indexOf('창원새론이비인후과의원') === -1, '경남이 먼저 들어옴');
+  var second = getNewClinicsBusanGyeongnam({ region: 'all', fromDate: '2026-09-15', depts: ['이비인후과'], pages: 1, pageFrom: first.nextPage }, TOKEN);
+  var names = second.items.map(function (x) { return x.요양기관명; });
+  ok(names.indexOf('창원새론이비인후과의원') !== -1, '이어 받은 조회에 경남 이비인후과가 없음: ' + names.join(','));
+  eq(second.done, true, 'done');
+});
+t('신규 개원 레이더: 진료과를 고르지 않으면 dgsbjtCd 없이 전체 조회', function () {
+  __CACHE = {};
+  __HIRA_CALLS.length = 0;
+  var r = getNewClinicsBusanGyeongnam({ region: '부산', fromDate: '2026-09-15', pages: 40 }, TOKEN);
+  ok(!__HIRA_CALLS.some(function (u) { return u.indexOf('dgsbjtCd=') !== -1; }), 'dgsbjtCd 없이 조회해야 함');
+  var hit = r.items.filter(function (x) { return x.요양기관명 === '부산새봄가정의학과의원'; })[0];
+  ok(hit, '전체 조회에 신규 의원이 없음');
+  eq(hit.진료과목, '가정의학과', '응답 진료과목이 비면 요양기관명에서 추론해 채워야 함');
+});
+
+// ============================================================================
+// v1.44 — 처방 사진 판독 · 드라이브 자동 저장 · 증빙 사진함
+// ============================================================================
+var PROOF_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+var PROOF_CLIENT = 'S001';
+
+t('v1.44 API: 사진 판독·증빙 함수가 공개 목록에 있음', function () {
+  var api = apiFunctions_();
+  ['analyzePrescriptionPhotos', 'savePrescriptionProofs', 'getPrescriptionProofs',
+   'getPrescriptionProofZip', 'deletePrescriptionProof'].forEach(function (n) {
+    ok(typeof api[n] === 'function', '공개 API 에 ' + n + ' 가 없습니다');
+  });
+  eq(APP_VERSION, 'v1.44', 'APP_VERSION');
+});
+
+t('v1.44 처방증빙 시트 헤더', function () {
+  var need = ['증빙ID', '기준월', '거래처코드', '거래처명', '업로더ID', '파일ID', '보기URL', '다운로드URL', '등록일시'];
+  need.forEach(function (h) {
+    ok(SHEET_HEADERS[SHEET_NAMES.PROOF].indexOf(h) !== -1, '처방증빙 헤더에 ' + h + ' 없음');
+  });
+});
+
+t('v1.44 이름: 함량·규격을 떼어 핵심이름', function () {
+  eq(proofNormName_('아모크라정 625mg'), '아모크라정625mg', '공백 제거');
+  eq(proofCoreName_('아모크라정625mg'), '아모크라정', '함량 제거');
+  eq(proofCoreName_('도네페진정10mg'), '도네페진정', '함량 제거2');
+  eq(proofCoreName_('베아셋정'), '베아셋정', '함량 없는 이름');
+});
+
+t('v1.44 이름 유사도', function () {
+  eq(proofNameScore_('도네페진정10mg', '도네페진정10mg'), 1, '같은 이름');
+  eq(proofNameScore_('도네페진정10mg', '도네페진정5mg'), 0.95, '함량만 다른 이름');
+  ok(proofNameScore_('도네페진정10mg', '베아셋정') < 0.6, '다른 이름은 낮아야 함');
+});
+
+t('v1.44 수량 정리', function () {
+  eq(proofQty_('30'), 30);
+  eq(proofQty_('30개'), 30);
+  eq(proofQty_('1,200'), 1200);
+  eq(proofQty_(''), 0);
+  eq(proofQty_('0'), 0);
+});
+
+t('v1.44 확장자·안전한 파일이름', function () {
+  eq(proofExt_('image/png', 'a.png'), '.png');
+  eq(proofExt_('image/jpeg', 'a.jpg'), '.jpg');
+  eq(proofExt_('image/jpeg', 'scan.heic'), '.heic');
+  ok(proofSafePart_('테스트 소아청소년과의원01', 18).indexOf(' ') === -1, '파일 이름에 공백이 남음');
+  ok(/^PF-\d{8}-\d{6}-\d{4}$/.test(proofId_()), '증빙ID 형식: ' + proofId_());
+});
+
+t('v1.44 매칭: 보험코드 일치 (앞자리 0 무시)', function () {
+  var idx = proofProductIndex_();
+  var r = matchPrescriptionItems_([{ name: '아무이름', code: '694000500', qty: 3 }], null, idx);
+  eq(r.items.length, 1, '코드로 찾아야 함');
+  eq(r.items[0].품목명, '베아셋정');
+  eq(r.items[0].매칭, '코드일치');
+  eq(r.items[0].수량, 3);
+  var r2 = matchPrescriptionItems_([{ name: '베아셋정', code: '694000500.0', qty: 2 }], null, idx);
+  eq(r2.items.length, 1, '73001620 처럼 0 이 잘려도 같은 약');
+});
+
+t('v1.44 매칭: 이름 일치 · 함량 다른 같은 성분은 후보수로 알림', function () {
+  var idx = proofProductIndex_();
+  var r = matchPrescriptionItems_([{ name: '베아셋정', qty: 10 }], null, idx);
+  eq(r.items.length, 1);
+  eq(r.items[0].품목명, '베아셋정');
+  eq(r.items[0].매칭, '이름일치');
+  var r2 = matchPrescriptionItems_([{ name: '유사한없는약정', qty: 1 }], null, idx);
+  eq(r2.items.length, 0, '모르는 이름은 자동 입력하지 않음');
+  eq(r2.unmatched.length, 1, '확인 필요 목록으로');
+});
+
+t('v1.44 매칭: 같은 품목 두 줄이면 수량 합산', function () {
+  var idx = proofProductIndex_();
+  var r = matchPrescriptionItems_([{ name: '베아셋정', qty: 3 }, { name: '베아셋정', qty: 4 }], null, idx);
+  eq(r.items.length, 1, '한 줄로');
+  eq(r.items[0].수량, 7, '수량 합산');
+});
+
+t('v1.44 매칭: STAFF 요율은 서버가 차감한 값', function () {
+  var idxMaster = proofProductIndex_(getSessionUser_(TOKEN));
+  var idxStaff = proofProductIndex_(getSessionUser_(STAFF_TOKEN));
+  var code = '694000500';
+  var a = matchPrescriptionItems_([{ name: '베아셋정', qty: 1 }], getSessionUser_(TOKEN), idxMaster).items[0];
+  var b = matchPrescriptionItems_([{ name: '베아셋정', qty: 1 }], getSessionUser_(STAFF_TOKEN), idxStaff).items[0];
+  ok(b.수수료율 < a.수수료율, 'STAFF 요율이 더 낮아야 함: ' + b.수수료율 + ' vs ' + a.수수료율);
+});
+
+t('v1.44 OCR 글자에서 품목·수량 뽑기', function () {
+  var idx = proofProductIndex_();
+  var text = [
+    '거래처명  테스트소아청소년과의원01',
+    '품목명            수량    단가      금액',
+    '베아셋정           30    1,063    31,890',
+    '아토타틴정10mg     60    1,971   118,260'
+  ].join('\n');
+  var items = prescriptionOcrItems_(text, idx);
+  ok(items.length >= 2, '품목 2개를 읽어야 함: ' + items.length);
+  var first = items.filter(function (x) { return x.code === '694000500'; })[0];
+  ok(first, '베아셋정을 찾지 못함');
+  eq(first.qty, 30, '베아셋정 수량');
+  var second = items.filter(function (x) { return x.name === '아토타틴정10mg'; })[0];
+  ok(second, '아토타틴정10mg 을 찾지 못함');
+  eq(second.qty, 60, '아토타틴 수량');
+});
+
+t('v1.44 사진 저장: 드라이브 폴더·파일 이름 규칙', function () {
+  var before = __DRIVE.files.length;
+  var res = savePrescriptions({
+    기준월: '2026-11', 처방일: '2026-11-30', 거래처코드: PROOF_CLIENT,
+    items: [{ 보험코드: '694000500', 품목명: '베아셋정', 규격: '10정', 약가: 1063, 수량: 5, 수수료율: 54 }],
+    photos: [{ fileName: '처방전.jpg', mimeType: 'image/jpeg', base64: PROOF_B64 }],
+    판독엔진: 'Gemini AI', 판독품목수: 1
+  }, TOKEN);
+  eq(res.proofs.length, 1, '사진 1장 저장');
+  eq(__DRIVE.files.length, before + 1, '드라이브에 파일 1개 추가');
+  var f = __DRIVE.files[__DRIVE.files.length - 1];
+  ok(/^2026-11_테스트소아청소년과의원01_S001_master_\d{8}_\d{6}\.jpg$/.test(f.name), '파일 이름 규칙: ' + f.name);
+  var folder = __DRIVE.folders.filter(function (x) { return x.id === f.folderId; })[0];
+  eq(folder.name, '2026-11', '기준월 폴더');
+  var base = __DRIVE.folders.filter(function (x) { return x.id === folder.parentId; })[0];
+  eq(base.name, '처방증빙사진', '처방증빙사진 폴더');
+  var root = __DRIVE.folders.filter(function (x) { return x.id === base.parentId; })[0];
+  eq(root.name, '수메디팜', '수메디팜 폴더');
+  ok(res.proofs[0].다운로드URL.indexOf('https://drive.google.com/uc?export=download&id=') === 0, '다운로드 URL');
+  eq(res.proofError, '', '사진 저장 오류 없음');
+});
+
+t('v1.44 사진 저장: 처방증빙 시트에 한 줄 기록', function () {
+  var rows = getAllRowsAsObjects_(SHEET_NAMES.PROOF);
+  ok(rows.length >= 1, '처방증빙 기록이 없습니다');
+  var last = rows[rows.length - 1];
+  eq(last.기준월, '2026-11', '기준월');
+  eq(last.거래처코드, PROOF_CLIENT, '거래처코드');
+  eq(last.업로더ID, 'master', '업로더');
+  eq(last.판독엔진, 'Gemini AI', '판독엔진');
+  ok(String(last.파일ID).indexOf('file-') === 0, '파일ID');
+});
+
+t('v1.44 사진만 저장(savePrescriptionProofs)', function () {
+  var res = savePrescriptionProofs({
+    기준월: '2026-11', 거래처코드: PROOF_CLIENT,
+    photos: [{ fileName: 'a.jpg', mimeType: 'image/jpeg', base64: PROOF_B64 },
+             { fileName: 'b.jpg', mimeType: 'image/jpeg', base64: PROOF_B64 }]
+  }, TOKEN);
+  eq(res.saved, 2, '사진 2장');
+  ok(res.folderUrl.indexOf('https://drive.google.com/drive/folders/') === 0, '폴더 URL');
+});
+
+t('v1.44 사진 저장: STAFF 는 자기 담당 거래처만', function () {
+  throwsMatch(function () {
+    savePrescriptionProofs({ 기준월: '2026-11', 거래처코드: PROOF_CLIENT,
+      photos: [{ fileName: 'x.jpg', mimeType: 'image/jpeg', base64: PROOF_B64 }] }, STAFF_TOKEN);
+  }, '거래처를 찾을 수 없거나 접근 권한이 없습니다', 'STAFF 권한 차단');
+});
+
+t('v1.44 사진 저장: 사진이 깨져도 품목은 저장(proofError 안내)', function () {
+  var res = savePrescriptions({
+    기준월: '2026-11', 처방일: '2026-11-30', 거래처코드: PROOF_CLIENT,
+    items: [{ 보험코드: '694000500', 품목명: '베아셋정', 규격: '10정', 약가: 1063, 수량: 1, 수수료율: 54 }],
+    photos: [{ fileName: 'bad.jpg', mimeType: 'image/jpeg', base64: '%%%' }]
+  }, TOKEN);
+  ok(res.created + res.updated >= 1, '품목은 저장되어야 함');
+  ok(res.proofError && res.proofError.length > 0, '사진 오류를 proofError 로 알려야 함');
+});
+
+t('v1.44 사진함: MASTER 는 전체 · 기준월/거래처 필터', function () {
+  var all = getPrescriptionProofs({}, TOKEN);
+  ok(all.total >= 3, '전체 건수: ' + all.total);
+  eq(all.canDownload, true, 'MASTER 다운로드 가능');
+  ok(all.folderUrl.indexOf('https://drive.google.com/drive/folders/') === 0, '폴더 주소');
+  var nov = getPrescriptionProofs({ 기준월: '2026-11' }, TOKEN);
+  eq(nov.total, all.total, '모두 2026-11');
+  var other = getPrescriptionProofs({ 기준월: '2025-01' }, TOKEN);
+  eq(other.total, 0, '다른 달은 0건');
+  var byClient = getPrescriptionProofs({ 거래처코드: PROOF_CLIENT }, TOKEN);
+  ok(byClient.total >= 3, '거래처 필터');
+  eq(all.rows[0].다운로드URL.indexOf('https://drive.google.com/uc?'), 0, '목록에 다운로드 URL');
+});
+
+t('v1.44 사진함: STAFF 는 본인이 올린 사진만', function () {
+  var sheet = getSheet_(SHEET_NAMES.PROOF);
+  writeRowByHeaders_(sheet, {
+    '증빙ID': 'PF-test-staff-0001', '기준월': '2026-11', '거래처코드': PROOF_CLIENT,
+    '거래처명': '테스트소아청소년과의원01', '담당자': '최담당', '업로더ID': 'choi', '업로더명': '최담당',
+    '파일명': 'staff.jpg', '파일ID': '', '보기URL': '', '다운로드URL': '',
+    '파일크기KB': 10, '판독엔진': '', '판독품목수': 0, '비고': '', '처방ID': '',
+    '등록일시': '2026-11-30 10:00:00'
+  }, null, { textCols: ['기준월'] });
+  var mine = getPrescriptionProofs({}, STAFF_TOKEN);
+  eq(mine.total, 1, 'STAFF 는 본인 1건만');
+  eq(mine.canDownload, false, 'STAFF 다운로드 불가');
+  eq(mine.folderUrl, '', 'STAFF 에게 드라이브 폴더 주소를 주지 않음');
+  var all = getPrescriptionProofs({}, TOKEN);
+  ok(all.total >= 4, 'MASTER 는 전체');
+});
+
+t('v1.44 삭제: 남의 사진은 못 지우고 마스터는 지움', function () {
+  var masterRow = getPrescriptionProofs({}, TOKEN).rows.filter(function (r) { return r.업로더ID === 'master'; })[0];
+  ok(masterRow, '마스터가 올린 사진이 없습니다');
+  throwsMatch(function () { deletePrescriptionProof(masterRow.증빙ID, STAFF_TOKEN); },
+    '본인이 올린', 'STAFF 가 남의 사진을 지우면 안 됨');
+  var res = deletePrescriptionProof('PF-test-staff-0001', TOKEN);
+  eq(res.success, true, 'MASTER 는 남의 사진도 삭제');
+  eq(getPrescriptionProofs({}, STAFF_TOKEN).total, 0, '삭제 후 STAFF 목록 0건');
+});
+
+t('v1.44 ZIP: 마스터 전용 · 장수·용량', function () {
+  throwsMatch(function () { getPrescriptionProofZip({ 기준월: '2026-11' }, STAFF_TOKEN); },
+    '마스터 권한만', 'STAFF 는 ZIP 불가');
+  var res = getPrescriptionProofZip({ 기준월: '2026-11' }, TOKEN);
+  ok(res.count >= 3, '묶은 장수: ' + res.count);
+  ok(res.downloadUrl.indexOf('https://drive.google.com/uc?export=download&id=') === 0, 'ZIP 다운로드 URL');
+  ok(/^처방증빙_2026-11_.*\.zip$/.test(res.fileName), 'ZIP 이름: ' + res.fileName);
+  var ids = getPrescriptionProofs({}, TOKEN).rows.slice(0, 2).map(function (r) { return r.증빙ID; });
+  var sel = getPrescriptionProofZip({ ids: ids }, TOKEN);
+  eq(sel.count, 2, '선택 2장');
+});
+
+t('v1.44 판독: Gemini 키가 없어도 예외 없이 안내를 돌려줌', function () {
+  var res = analyzePrescriptionPhotos({
+    기준월: '2026-11', 거래처명: '테스트소아청소년과의원01',
+    photos: [{ fileName: 'a.jpg', mimeType: 'image/jpeg', base64: PROOF_B64 }]
+  }, TOKEN);
+  ok(res && res.success === true, 'success');
+  eq(res.items.length, 0, '글자를 못 읽으면 자동 입력 줄은 0');
+  ok(res.message && res.message.length > 0, '안내 문구');
+  ok(Array.isArray(res.unmatched), '확인 필요 목록');
+});
+
+t('v1.44 판독: 빈 사진은 안내 오류', function () {
+  throwsMatch(function () { analyzePrescriptionPhotos({ photos: [] }, TOKEN); }, '사진', '빈 사진');
+  var r = analyzePrescriptionPhotos({ photos: [{ base64: '' }] }, TOKEN);
+  ok(r && r.success === true, '예외 대신 안내를 돌려줘야 함');
+  ok(/사진/.test(String(r.message)), '안내 문구에 사진 안내: ' + r.message);
+});
+
 // ------------------------------------------------------------------ 결과
 var PASSED = RESULTS.filter(function (r) { return r.ok; }).length;
 var FAILED = RESULTS.length - PASSED;
