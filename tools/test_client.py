@@ -4227,6 +4227,11 @@ def main():
     check('qt-save' in _qtprint and 'qt-loss' in _qtprint, '견적 인쇄물의 절감·증가 색 구분이 없습니다')
     check('#print-area td.qt-save' in raw and '#print-area td.qt-loss' in raw,
           '견적 인쇄물의 다크모드 대응 색 규칙이 없습니다')
+    check('#print-area .qt-print table.data { table-layout: fixed; }' in raw and
+          '#print-area .qt-print table.data th:nth-child(8) { width: 11%; }' in raw,
+          '견적 인쇄물의 칸 너비(1장에 맞춤) 규칙이 없습니다')
+    check('class="qt-print"' in (extract_fn(js, 'tpQuotePrintHtml_') or ''),
+          '견적 인쇄물이 .qt-print 로 감싸지지 않았습니다')
     check(re.search(r'@media \(max-width: 768px\) \{\s*\.qt-sum \{ grid-template-columns: repeat\(2,', raw) is not None,
           '폰에서 견적 합계 칸이 2칸으로 접히지 않습니다')
     check('guidePending' in (extract_fn(js, 'tpQuoteToGuide') or ''),
