@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.45'" in js, 'APP_VERSION 이 v1.45 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.45</title>' in html, '브라우저 탭 제목의 버전이 v1.45 가 아닙니다')
-    check('ver-chip">v1.45' in html and 'ver-chip dark">v1.45' in html, '로그인 화면·상단 바의 버전 칩이 v1.45 가 아닙니다')
+    check("const APP_VERSION = 'v1.46'" in js, 'APP_VERSION 이 v1.46 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.46</title>' in html, '브라우저 탭 제목의 버전이 v1.46 가 아닙니다')
+    check('ver-chip">v1.46' in html and 'ver-chip dark">v1.46' in html, '로그인 화면·상단 바의 버전 칩이 v1.46 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v38'" in _sw, '서비스워커 캐시가 v38 이 아닙니다')
+    check("'soomedipharm-crm-v39'" in _sw, '서비스워커 캐시가 v39 가 아닙니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
@@ -4405,6 +4405,257 @@ def main():
     except ImportError:
         print('(quickjs 없음 — v1.45 실행 검사 생략: pip install quickjs)')
 
+
+    # ================================================================ v1.46
+    #  🧾 정산서 자동 대조(MASTER 전용) · 💬 원장님 카톡 스위칭 카드
+    check('v1.46 — 🧾 정산서 자동 대조' in js, 'APP_VERSION 주석(v1.46)이 없습니다')
+    for _n in ['settleSetTab', 'settleTabsHtml_', 'renderReconPage', 'reconReadFile_', 'reconReadXlsx_',
+               'rcZipOpen_', 'rcInflateRaw_', 'rcUtf8_', 'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_',
+               'reconParseCsv_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
+               'reconGuessMonth_', 'reconClientKey_', 'reconCodeKey_', 'reconNameKey_', 'reconNameStem_',
+               'reconNum_', 'reconRate_', 'reconCrmItems_', 'reconMatch_', 'reconSummary_',
+               'reconTextReport_', 'reconCsvText_', 'reconUseFile_', 'reconRun_', 'reconCopyText',
+               'reconExportCsv', 'reconSetMap', 'reconDropFile']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js,
+              'v1.46 정산서 대조 함수가 없습니다: %s' % _n)
+    _settab = extract_fn(js, 'settleSetTab') or ''
+    check("if (tab === 'recon' && !STATE.isMaster) return;" in _settab,
+          '정산서 대조 탭을 STAFF 에게 막는 처리가 없습니다')
+    check("if (!STATE.isMaster) return '';" in (extract_fn(js, 'settleTabsHtml_') or ''),
+          'MASTER 에게만 보이는 정산서 탭이 아닙니다')
+    check("STATE.isMaster && STATE.settleTab === 'recon'" in (extract_fn(js, 'renderSettlePage') or ''),
+          '예상 정산서 화면에서 대조 탭으로 갈라지는 분기가 없습니다')
+    check("runServer('getPrescriptions'" in (extract_fn(js, 'reconRun_') or ''),
+          '정산서 대조가 시트 처방내역(getPrescriptions)을 쓰지 않습니다')
+    check("'\\uFEFF' + reconCsvText_" in (extract_fn(js, 'reconExportCsv') or ''),
+          '대조 결과 CSV 에 BOM 이 없습니다')
+    check('ondrop="reconDropFile(event)"' in raw and 'ondragover="reconDragOver(event)"' in raw,
+          '정산서 끌어다 놓기(드래그&드롭)가 없습니다')
+    check('accept=".xlsx,.xlsm,.xls,.csv,text/csv"' in raw, '엑셀·CSV 파일 고르기가 없습니다')
+    check('rc-b-miss' in raw and 'rc-b-diff' in raw and 'rc-b-only' in raw and 'rc-b-ok' in raw,
+          '대조 상태(누락·차이·정산서만·일치) 색 구분이 없습니다')
+    _rpage = extract_fn(js, 'renderReconPage') or ''
+    for _lab in ['🔴 누락', '🟠 차이', '🟣 정산서만', '🟢 일치', '이의신청용 요약 복사', '대조 결과 CSV',
+                 '열 매핑']:
+        check(_lab in _rpage, '대조 화면에 «%s» 가 없습니다' % _lab)
+    for _field in ['거래처명', '품목명', '보험코드', '처방액/매출액', '수수료율', '지급액/정산액']:
+        check('selectHtml(\'' in _rpage and _field in _rpage, '열 매핑에 «%s» 가 없습니다' % _field)
+
+    # 💬 카톡 스위칭 카드
+    for _n in ['kcOpenCard_', 'kcOpenFromTp', 'kcOpenFromDrug', 'kcOpenFromGuide', 'kcCandidatesFor_',
+               'kcPriceCmp_', 'kcCardModel_', 'kcCardText_', 'kcDrawCard_', 'kcRenderCanvas_',
+               'kcSaveImage', 'kcShareImage', 'kcCopyText', 'kcTogglePick', 'kcSearchBase_', 'kcPickBase',
+               'kcRenderModalBody_', 'kcArgSafe_']:
+        check(('function %s(' % _n) in js, 'v1.46 스위칭 카드 함수가 없습니다: %s' % _n)
+    check('id="kc-modal"' in raw and 'id="kc-body"' in raw, '카톡 스위칭 카드 모달이 없습니다')
+    check('kcOpenFromGuide()' in raw and 'kcOpenFromDrug(' in raw and 'kcOpenFromTp(' in raw,
+          '처방 셋팅·약 검색·타사단가표에 카톡 카드 버튼이 없습니다')
+    _kct = extract_fn(js, 'kcCardText_') or ''
+    _kcm = extract_fn(js, 'kcCardModel_') or ''
+    check('수수료' not in _kct and '실손' not in _kct, '카톡 글 빌더에 수수료·실손 표현이 있습니다')
+    check('수수료' not in _kcm and '실손' not in _kcm, '카드 모델에 수수료·실손 항목이 있습니다')
+    check('%' not in _kct, '카톡 글 빌더에 % 표기가 있습니다 (수수료율로 오해될 수 있음)')
+    check('devicePixelRatio' in (extract_fn(js, 'kcRenderCanvas_') or ''),
+          '카드 이미지 선명도(dpr) 처리가 없습니다')
+    check('toBlob' in (extract_fn(js, 'kcSaveImage') or '') and 'image/png' in (extract_fn(js, 'kcSaveImage') or ''),
+          '카드 PNG 저장이 없습니다')
+    check('navigator.canShare' in (extract_fn(js, 'kcShareImage') or ''), '카드 공유(navigator.share)가 없습니다')
+
+    # ---------- 실행 검사 (엑셀 해제·대조·카톡 글·카드 이미지) ----------
+    try:
+        import io as _io
+        import zipfile as _zip
+        import quickjs as _qjs46
+
+        def _v46(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        def _make_xlsx(rows):
+            """정산서 모양의 작은 .xlsx (deflate) — inflate 해제까지 검사"""
+            def _esc(s):
+                return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+            def _col(i):
+                s = ''
+                i += 1
+                while i:
+                    i, r = divmod(i - 1, 26)
+                    s = chr(65 + r) + s
+                return s
+
+            body = []
+            for ri, row in enumerate(rows, start=1):
+                cells = []
+                for ci, v in enumerate(row):
+                    ref = _col(ci) + str(ri)
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
+                        cells.append('<c r="%s"><v>%s</v></c>' % (ref, v))
+                    elif v in (None, ''):
+                        continue
+                    else:
+                        cells.append('<c r="%s" t="inlineStr"><is><t>%s</t></is></c>' % (ref, _esc(v)))
+                body.append('<row r="%d">%s</row>' % (ri, ''.join(cells)))
+            buf = _io.BytesIO()
+            with _zip.ZipFile(buf, 'w', _zip.ZIP_DEFLATED) as z:
+                z.writestr('[Content_Types].xml', '<?xml version="1.0"?><Types/>')
+                z.writestr('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns:r="r"><sheets>'
+                           '<sheet name="정산내역서" sheetId="1" r:id="rId1"/></sheets></workbook>')
+                z.writestr('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships>'
+                           '<Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/>'
+                           '</Relationships>')
+                z.writestr('xl/worksheets/sheet1.xml', '<?xml version="1.0"?><worksheet><sheetData>%s'
+                           '</sheetData></worksheet>' % ''.join(body))
+            return buf.getvalue()
+
+        c46 = _qjs46.Context()
+        check(load_ing_ctx(c46, js), 'v1.46 실행 검사용 공통 함수를 넣지 못했습니다')
+        for _n in ['fmtNum', 'rcUtf8_', 'rcXmlUnescape_', 'rcInflateRaw_', 'rcZipOpen_', 'rcColIndex_',
+                   'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_', 'reconReadXlsx_', 'reconParseCsv_',
+                   'reconCleanHeader_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
+                   'reconGuessMonth_', 'reconNum_', 'reconRate_', 'reconClientKey_', 'reconCodeKey_',
+                   'reconNameKey_', 'reconNameStem_', 'reconCrmItems_', 'reconClientResolver_',
+                   'reconCompareRow_', 'reconMatch_', 'reconSummary_', 'reconTextReport_', 'reconCsvText_',
+                   'tpPackQty_', 'tpIngKey_', 'kcBaseOf_', 'kcCandidatesFor_', 'kcPriceCmp_',
+                   'kcCardModel_', 'kcCardText_', 'kcKeyOf_', 'kcArgSafe_', 'kcAutoPick_', 'kcMakerKey_']:
+            _b46 = extract_fn(js, _n)
+            check(_b46 is not None, 'v1.46 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b46:
+                c46.eval(_b46)
+        for _c in ['RECON_FIELDS_', 'RECON_ORG_WORDS_', 'RECON_DEPT_WORDS_', 'TP_SALT_WORDS_']:
+            _mm = re.search(r'\n   const %s = (\[[\s\S]*?\]|\{[\s\S]*?\});' % _c, js)
+            check(_mm is not None, 'v1.46 실행 검사용 상수를 찾지 못했습니다: %s' % _c)
+            if _mm:
+                c46.eval('const %s = %s;' % (_c, _mm.group(1)))
+        c46.eval("""
+        var STATE = { settings: { 회사명: '수메디팜', 담당자명: '최충의', 담당자연락처: '010-2227-8668' },
+                      today: '2026-11-30', products: [
+          { 제품명: '세프티악손주 1g', 보험코드: '647202372', 규격: '10V', 기준단가: 45000, 급여구분: '급여', 성분명: 'Ceftriaxone', 성분키: 'ceftriaxone', 제약사: '대웅제약', 수수료율: 55 },
+          { 제품명: '세프트리악손주 0.5g', 보험코드: '647202371', 규격: '10V', 기준단가: 25000, 급여구분: '급여', 성분명: 'Ceftriaxone', 성분키: 'ceftriaxone', 제약사: '대웅제약', 수수료율: 50 },
+          { 제품명: '아모잘탄정 5/50mg', 보험코드: '642904830', 규격: '30T', 기준단가: 9000, 급여구분: '급여', 성분명: 'Amlodipine+Losartan', 성분키: 'amlodipine+losartan', 제약사: '한미약품', 수수료율: 40 },
+          { 제품명: '루케마정 10mg', 보험코드: '642802120', 규격: '30T', 기준단가: 23220, 급여구분: '급여', 성분명: 'Montelukast sodium', 성분키: 'montelukast', 제약사: '고려제약', 수수료율: 55 },
+          { 제품명: '로사르탄정 5/50mg', 보험코드: '641600123', 규격: '30정', 기준단가: 7200, 급여구분: '급여', 성분명: 'Amlodipine+Losartan potassium', 성분키: 'amlodipine+losartan', 제약사: '대웅제약', 수수료율: 38 }
+        ] };
+        function ingLabel_(s) { return String(s || ''); }
+        """)
+
+        # (1) 엑셀(xlsx) 해제 + 머리글 자동 매핑
+        _rows46 = [
+            ['', '2026-12', '정산내역서', '', '', '', '', '', '', ''],
+            ['', '거래처명', '최충의', '', '', '', '', '', '', ''],
+            ['', '처방월', '처방처명', '제약사명', '보험코드', '제품명', '수량', '수수료율', '처방금액', '정산금액'],
+            ['', '2026-11', '김소아과의원', '(주)대웅제약', '647202372', '세프트리악손주 1g', 10, '55%', 45000, 24750],
+            ['', '2026-11', '김소아과의원', '(주)고려제약', '642802120', '루케마정 10 밀리그램', 30, '50%', 23220, 11610],
+            ['', '2026-11', '하우스이비인후과의원', '(주)셀트리온제약', '693901700', '몬테라정 10mg', 5, '0%', 3870, 0],
+            ['', '2026-11', '하늘내과의원', '(주)바이넥스', '643105900', '씨투케어정 50mg', 100, '50%', 44700, 22350],
+            ['', '2026-11', '서울내과의원', '(주)셀트리온제약', '693901360', '세페리손정 50mg', 30, '0%', 2940, 0],
+        ]
+        _bytes46 = _make_xlsx(_rows46)
+        c46.eval('var __X46 = new Uint8Array(%s);' % json.dumps(list(_bytes46)))
+        _parsed = json.loads(_v46(c46.eval(
+            'JSON.stringify((function(){var r=reconReadXlsx_(__X46);return {name:r.name,n:r.rows.length};})())')))
+        check(_parsed['n'] >= 5, '정산서 xlsx 의 줄을 읽지 못했습니다: %s' % _parsed)
+        check(_parsed['name'] == '정산내역서', '시트 이름을 읽지 못했습니다: %s' % _parsed.get('name'))
+        c46.eval('var __R46 = reconReadXlsx_(__X46); var __D46 = reconDetectHeaderRow_(__R46.rows);')
+        _det46 = json.loads(_v46(c46.eval('JSON.stringify(__D46)')))
+        check(_det46.get('index') == 2, '정산서 머리글 줄을 찾지 못했습니다: %s' % _det46)
+        _map46 = _det46.get('map') or {}
+        check(_map46.get('거래처명') == 2 and _map46.get('품목명') == 5 and _map46.get('보험코드') == 4
+              and _map46.get('수수료율') == 7 and _map46.get('처방액') == 8 and _map46.get('지급액') == 9,
+              '정산서 열 자동 매핑이 틀렸습니다: %s' % _map46)
+        check(_v46(c46.eval('reconGuessMonth_(__R46.rows, __D46.index, __D46.map)')) == '2026-11',
+              '정산서 처방월을 읽지 못했습니다')
+
+        # (2) CRM 처방내역 ↔ 정산서 1:1 대조 (일치·차이·누락·정산서만·제외)
+        c46.eval("""
+        var __CRM46 = [
+          { 거래처코드: 'S001', 거래처명: 'S001 김소아과의원', 품목명: '세프트리악손주 1g', 보험코드: '647202372',
+            수량: 10, 처방금액: 45000, 수수료율: 55, 예상수수료: 24750 },
+          { 거래처코드: 'S001', 거래처명: 'S001 김소아과의원', 품목명: '루케마정 10mg', 보험코드: '642802120',
+            수량: 30, 처방금액: 23220, 수수료율: 55, 예상수수료: 12771 },
+          { 거래처코드: 'S005', 거래처명: 'S005 하우스이비인후과의원', 품목명: '몬테라정 10mg', 보험코드: '693901700',
+            수량: 5, 처방금액: 3870, 수수료율: 0, 예상수수료: 0 },
+          { 거래처코드: 'S009', 거래처명: 'S009 한빛의원', 품목명: '아모잘탄정 5/50mg', 보험코드: '642904830',
+            수량: 30, 처방금액: 9000, 수수료율: 40, 예상수수료: 3600 }
+        ];
+        """)
+        _res46 = json.loads(_v46(c46.eval("""JSON.stringify((function(){
+          var st = reconApplyMap_(__R46.rows, __D46.index, __D46.map);
+          var items = reconMatch_(reconCrmItems_(__CRM46), st);
+          return { summary: reconSummary_(items), items: items };
+        })())""")))
+        _s46 = _res46['summary']
+        check(_s46['일치'] == 2, '일치 건수가 틀렸습니다: %s' % _s46)
+        check(_s46['누락'] == 1, '누락(처방 O · 정산서 X) 건수가 틀렸습니다: %s' % _s46)
+        check(_s46['차이'] == 1, '오류·금액 차이 건수가 틀렸습니다: %s' % _s46)
+        check(_s46['정산서만'] == 1, '정산서만 있는 건수가 틀렸습니다: %s' % _s46)
+        check(_s46['제외'] == 1, '요율 0%% 줄을 제외로 세지 않았습니다: %s' % _s46)
+        check(_s46['누락액'] == 3600, '누락 예상액이 틀렸습니다: %s' % _s46)
+        check(_s46['차이액'] == -1161, '차이 합계가 틀렸습니다: %s' % _s46)
+        _miss46 = [x for x in _res46['items'] if x['status'] == 'miss']
+        check(len(_miss46) == 1 and _miss46[0]['품목명'] == '아모잘탄정 5/50mg',
+              '누락 항목이 틀렸습니다: %s' % _miss46)
+        _diff46 = [x for x in _res46['items'] if x['status'] == 'diff']
+        check(len(_diff46) == 1 and _diff46[0]['정산요율'] == 50 and _diff46[0]['요율'] == 55,
+              '요율 차이 항목이 틀렸습니다: %s' % _diff46)
+        # 품목명이 달라도 보험코드로 1:1 매칭 («루케마정 10mg» ↔ «루케마정 10 밀리그램»)
+        check(any(x['보험코드'] == '642802120' and x['품목명'] == '루케마정 10mg' and x['품목명_정산서'] != x['품목명']
+                  for x in _res46['items']),
+              '보험코드 기준 매칭이 안 됐습니다: %s' % [x for x in _res46['items'] if x['보험코드'] == '642802120'])
+        c46.eval('var __last46 = JSON.parse(%s);' % json.dumps(json.dumps(_res46, ensure_ascii=False)))
+        _txt46 = _v46(c46.eval('reconTextReport_({ month: "2026-11", file: "t.xlsx", items: __last46.items, summary: __last46.summary })'))
+        check('[수메디팜] 이엘파마 정산서 대조 결과 — 2026-11' in _txt46, '이의신청용 요약 제목이 없습니다')
+        check('누락 예상액' in _txt46 and '김소아과의원' in _txt46, '이의신청용 요약에 누락 내용이 없습니다')
+        _csv46 = _v46(c46.eval('reconCsvText_({ month: "2026-11", items: __last46.items, summary: __last46.summary })'))
+        check(_csv46.split('\r\n')[0].startswith('"기준월","상태","거래처코드"'), '대조 CSV 머리글이 없습니다')
+        check('"누락"' in _csv46 and '"일치"' in _csv46, '대조 CSV 에 상태 값이 없습니다')
+
+        # (3) CSV 올리기 (한글 헤더 줄 · 요율 0.55 표기)
+        _csvin = ('거래처명,품목명,보험코드,수량,수수료율,매출액,지급액\n'
+                  '김소아과의원,세프트리악손주 1g,647202372,10,0.55,45000,24750\n')
+        c46.eval('var __C46 = reconParseCsv_(%s);' % json.dumps(_csvin))
+        _cmap46 = json.loads(_v46(c46.eval('JSON.stringify(reconHeaderGuess_(__C46[0]))')))
+        check(_cmap46.get('처방액') == 5 and _cmap46.get('지급액') == 6 and _cmap46.get('수수료율') == 4,
+              'CSV 머리글 매핑이 틀렸습니다: %s' % _cmap46)
+        check(float(c46.eval('reconRate_(__C46[1][4])')) == 55.0, '요율 0.55 를 55 로 읽지 못했습니다')
+
+        # (4) 💬 카톡 글 — 수수료·%·실손 금지, 같은 성분 추천
+        c46.eval("""
+        var __base46 = kcBaseOf_({ 품목명: '세프트리아손주 1g', 제약사: '오리지널', 규격: '10V', 약가: 50000,
+          보험코드: '647202370', 성분명: 'Ceftriaxone', 성분키: 'ceftriaxone' }, '처방 약', '약가');
+        var __cands46 = kcCandidatesFor_(__base46, STATE.products);
+        """)
+        _cands46 = json.loads(_v46(c46.eval('JSON.stringify(__cands46)')))
+        check(len(_cands46) >= 1, '같은 성분 우리 품목을 찾지 못했습니다: %s' % _cands46)
+        check(all('세프' in (x.get('제품명') or '') for x in _cands46), '다른 성분 제품이 섞였습니다: %s' % _cands46)
+        _text46 = _v46(c46.eval('kcCardText_(__base46, __cands46.slice(0, 2), {})'))
+        check('수수료' not in _text46, '카톡 글에 수수료 표현이 들어 있습니다')
+        check('실손' not in _text46, '카톡 글에 실손 표현이 들어 있습니다')
+        check('%' not in _text46, '카톡 글에 % 기호가 들어 있습니다')
+        check('세프티악손주 1g' in _text46 and '약가' in _text46, '카톡 글에 추천 품목·약가가 없습니다')
+        check('저렴' in _text46, '카톡 글에 약가 차이(저렴) 표기가 없습니다')
+        check('<span' not in _text46 and '&lt;' not in _text46, '카톡 글에 HTML 태그가 그대로 들어갔습니다')
+        check('성분 ' in _text46, '카톡 글에 성분(한글 발음) 표기가 없습니다')
+        _model46 = json.loads(_v46(c46.eval('JSON.stringify(kcCardModel_(__base46, __cands46.slice(0, 2), {}))')))
+        check(_model46['base']['품목명'] == '세프트리아손주 1g' and len(_model46['rows']) == 2,
+              '카드 모델이 비었습니다: %s' % _model46)
+        check(_model46['totalSave'] > 0, '절감 합계가 없습니다: %s' % _model46['totalSave'])
+        # 포장 수량이 같으면 «약가», 다르면 «낱개» 기준
+        check(json.loads(_v46(c46.eval("JSON.stringify(kcPriceCmp_(__base46, __cands46[0]).basis)")))== '약가',
+              '같은 포장은 약가 기준이어야 합니다')
+        _per46 = json.loads(_v46(c46.eval("""JSON.stringify(kcPriceCmp_(
+          { 약가: 30000, 규격: '30정' }, { 기준단가: 60000, 규격: '100정' }))""")))
+        check(_per46['basis'] == '낱개' and _per46['diff'] == 400, '낱개 기준 비교가 틀렸습니다: %s' % _per46)
+        # 기준 약과 «이름+제약사가 같은 같은 제품» 은 추천에서 빼기 (한미 «아모잘탄정» ↔ (주)한미약품 «아모잘탄정»)
+        _dupe46 = json.loads(_v46(c46.eval("""JSON.stringify(kcCandidatesFor_(
+          { 품목명: '아모잘탄정 5/50mg', 제약사: '(주)한미약품', 보험코드: '000000001',
+            성분명: 'Amlodipine+Losartan potassium', 성분키: 'amlodipine+losartan' },
+          STATE.products).map(function (x) { return x.제품명; }))""")))
+        check('아모잘탄정 5/50mg' not in _dupe46 and '로사르탄정 5/50mg' in _dupe46,
+              '기준 약과 같은 제품을 추천했습니다: %s' % _dupe46)
+        # 인라인 핸들러용 인자 정리
+        check(_v46(c46.eval("kcArgSafe_(\"a'b\\\"c\")")) == 'abc', '인라인 핸들러 인자 정리가 틀렸습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.46 실행 검사 생략: pip install quickjs)')
 
     print('=' * 62)
     if fails:

@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.45</title>
+ <title>수메디팜 미니 CRM v1.46</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -789,6 +789,82 @@
      .tp-price { margin-left: 0; }
    }
 
+   /* ---------------- v1.46: 🧾 정산서 자동 대조 (MASTER 전용) --------------
+      · 정산서 엑셀·CSV를 그대로 올리고, 시트의 처방내역과 1:1로 맞춰 봅니다.
+      · 폰에서도 좌우 스크롤이 생기지 않게 표는 .table-wrap 안에서만 넘치고,
+        요약은 2칸 그리드(.rc-kpi)로 접힙니다. */
+   .rc-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+   .rc-drop { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 18px 14px; text-align: center;
+     color: var(--muted); font-size: 12.5px; line-height: 1.65; background: #f8fafc; transition: background .15s, border-color .15s; }
+   .rc-drop.drag { border-color: var(--primary); background: #eff6ff; color: var(--text); }
+   .rc-drop b { color: var(--text); }
+   .rc-drop .rc-drop-btns { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+   .rc-file { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--text); margin-bottom: 8px; }
+   .rc-file .rc-fname { font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+   .rc-map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+   .rc-map label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+   .rc-map select { width: 100%; }
+   .rc-map .rc-need label { color: var(--primary); }
+   .rc-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+   .rc-kpi .kpi-card { padding: 10px 12px; }
+   .rc-kpi .kpi-val { font-size: 17px; }
+   .rc-kpi .kpi-val.warn { color: #b45309; }
+   .rc-kpi .kpi-val.bad { color: #dc2626; }
+   .rc-kpi .kpi-val.good { color: #15803d; }
+   .rc-b { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+   .rc-b-ok { background: #dcfce7; color: #166534; }
+   .rc-b-diff { background: #ffedd5; color: #9a3412; }
+   .rc-b-miss { background: #fee2e2; color: #991b1b; }
+   .rc-b-only { background: #ede9fe; color: #5b21b6; }
+   .rc-client { font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+   .rc-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+   .rc-diff-pos { color: #15803d; font-weight: 700; }
+   .rc-diff-neg { color: #dc2626; font-weight: 700; }
+   .rc-note { margin: 0 0 8px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+   .rc-empty { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; }
+   .rc-card { padding: 10px 12px; margin-bottom: 8px; }
+   @media (max-width: 768px) {
+     .rc-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+     .rc-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+     .rc-kpi .kpi-val { font-size: 15.5px; }
+     .rc-drop { padding: 14px 10px; }
+   }
+
+   /* ---------------- v1.46: 💬 원장님 카톡 전송용 '10초 스위칭 카드' ----------------
+      · 카톡에 붙일 글(.kc-text)과 저장할 카드 이미지(canvas)를 같은 내용으로 만듭니다.
+      · 수수료율·수수료액·실손 표현은 어디에도 넣지 않습니다(원장님께 바로 가는 자료). */
+   .kc-base { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: #f8fafc; margin-bottom: 8px; }
+   .kc-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12.5px; line-height: 1.55; color: var(--text); }
+   .kc-line + .kc-line { margin-top: 3px; }
+   .kc-tag { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: #e2e8f0; color: #334155; }
+   .kc-tag.old { background: #e0f2fe; color: #075985; }
+   .kc-tag.new { background: #dcfce7; color: #166534; }
+   .kc-nm { font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+   .kc-meta { font-size: 11px; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+   .kc-price { margin-left: auto; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+   .kc-save { color: #15803d; }
+   .kc-loss { color: #b91c1c; }
+   .kc-pick { display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px; border: 1px solid var(--border);
+     border-radius: 8px; margin-bottom: 6px; cursor: pointer; background: var(--surface); }
+   .kc-pick.on { border-color: #16a34a; background: #f0fdf4; }
+   .kc-pick input[type=checkbox] { width: 16px; height: 16px; flex: 0 0 auto; margin: 3px 0 0; padding: 0; }
+   .kc-pick .kc-pick-main { flex: 1 1 auto; min-width: 0; }
+   .kc-preview { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #ffffff; color: #0f172a; margin-top: 4px; }
+   .kc-preview .kc-p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+     border-bottom: 2px solid #0f172a; padding-bottom: 7px; margin-bottom: 9px; }
+   .kc-preview .kc-p-title { font-size: 14px; font-weight: 800; letter-spacing: -.2px; }
+   .kc-preview .kc-p-brand { font-size: 11px; font-weight: 700; color: #1d4ed8; }
+   .kc-preview .kc-p-sec { font-size: 10.5px; font-weight: 800; color: #64748b; margin: 9px 0 3px; }
+   .kc-preview .kc-p-row { font-size: 13px; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+   .kc-preview .kc-p-sub { font-size: 11.5px; color: #475569; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+   .kc-preview .kc-p-row + .kc-p-row { margin-top: 5px; }
+   .kc-preview .kc-p-foot { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 7px; font-size: 10.5px; color: #64748b; line-height: 1.5; }
+   .kc-text { width: 100%; min-height: 172px; font-family: inherit; font-size: 12.5px; line-height: 1.6; }
+   @media (max-width: 720px) {
+     .kc-price { margin-left: 0; }
+     .kc-preview { padding: 10px 11px; }
+   }
+
    /* ---------------- v1.12: 제약사 표기 · 선택 담기 · 인쇄 보조 ---------------- */
    .maker-tag { color: var(--muted); font-size: 11.5px; }
    .v14-pick { display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; cursor: pointer; }
@@ -1274,7 +1350,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.45</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.46</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1620,6 +1696,25 @@
    </div>
  </div>
 
+ <!-- v1.46 💬 원장님 카톡 전송용 '10초 스위칭 카드' (성분 같은 우리 제품 1~2개 · 카톡 텍스트 · 카드 이미지) -->
+ <div id="kc-modal" class="modal-backdrop">
+   <div class="modal" style="max-width:640px;">
+     <div class="modal-header">
+       <span>💬 카톡 스위칭 카드</span>
+       <button class="btn btn-outline btn-sm" onclick="closeModal('kc-modal')">✕</button>
+     </div>
+     <div class="modal-body" id="kc-body">
+       <p style="color:var(--muted);">불러오는 중...</p>
+     </div>
+     <div class="modal-footer" style="flex-wrap:wrap;gap:6px;">
+       <button class="btn btn-primary btn-sm" id="kc-copy-btn" onclick="kcCopyText()">📋 카톡 텍스트 복사</button>
+       <button class="btn btn-accent btn-sm" id="kc-img-btn" onclick="kcSaveImage()">🖼️ 이미지 카드 저장</button>
+       <button class="btn btn-outline btn-sm" id="kc-share-btn" style="display:none;" onclick="kcShareImage()">📤 공유</button>
+       <button class="btn btn-outline btn-sm" onclick="closeModal('kc-modal')">닫기</button>
+     </div>
+   </div>
+ </div>
+
  <!-- 제품 등록 모달 -->
  <div id="product-modal" class="modal-backdrop">
    <div class="modal" style="max-width:480px;">
@@ -1711,7 +1806,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.45</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.46</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1728,7 +1823,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.45</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.46</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1749,7 +1844,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.45';   // v1.45 — 🎯 오늘 챙길 거래처 · 🧾 묶음 절감 견적서 · 이번 달 예상 정산서
+   const APP_VERSION = 'v1.46';   // v1.46 — 🧾 정산서 자동 대조(MASTER) · 💬 카톡 스위칭 카드
 
    const STATE = {
      // 로그인/권한
@@ -1808,6 +1903,20 @@
      settleError: '',
      settleOpen: {},                  // 거래처코드 → 품목 상세 펼침
      settleView: 'client',            // 'client' 거래처별 | 'item' 품목별
+     // v1.46 — 🧾 이엘파마 정산서 자동 대조 (MASTER 전용 · 엑셀은 브라우저에서 직접 읽습니다)
+     settleTab: 'mine',               // 'mine' 이번 달 예상 정산서 | 'recon' 🧾 정산서 대조
+     reconMonth: '',                 // 대조 기준월 'YYYY-MM'
+     reconFile: '',                  // 올린 정산서 파일 이름
+     reconSheet: '',                 // 읽은 시트 이름
+     reconRaw: null,                 // { headers: [], rows: [[...]] } — 올린 파일의 머리글·줄
+     reconMap: null,                 // 열 매핑 { 처방월, 거래처명, 품목명, 보험코드, 수량, 처방액, 수수료율, 지급액 }
+     reconAutoMap: null,             // 자동으로 찾은 열 매핑 (사용자가 되돌릴 수 있게 남겨 둡니다)
+     reconResult: null,              // 대조 결과 { items, summary, month, file }
+     reconFilter: '',                // '' 전체 | 'miss' 누락 | 'diff' 차이 | 'only' 정산서만 | 'ok' 일치
+     reconBusy: false,
+     reconError: '',                 // 파일·대조 오류 안내
+     reconCrm: null,                 // getPrescriptions 응답 캐시 { month, data }
+     reconNote: '',                  // 대조 머리의 안내 문구 (기준월 자동 맞춤 등)
      orderTab: 'entry',           // 주사제 주문 메뉴 두 탭 — 'entry' 주문(매출) 등록 | 'inject' 주사제 셋팅 (v1.11)
      productFilter: '',             // '' (전체) | '급여' | '비급여'
      productQuery: '',
@@ -8053,6 +8162,7 @@
        '<div class="tp-head"><span class="tp-ing">🧬 ' + name + '</span>' +
          '<span class="tp-gu">단가표 ' + g.products.length + '</span>' +
          (g.matched ? '<span class="tp-tag our">동일성분 우리 ' + g.ours.length + '</span>' : '') +
+         (g.matched ? '<button class="btn btn-accent btn-sm" style="margin-left:auto;" onclick="kcOpenFromTp(\'' + esc(g.key) + '\')">💬 카톡 스위칭 카드</button>' : '') +
        '</div>' +
        (g.matched && g.ours.length ? '<div class="tp-ours-title">우리 취급 품목 가격 비교</div>' : '') +
        cmps + noTpLine +
@@ -8937,6 +9047,8 @@
 
    async function loadSettleModule(force) {
      if (STATE.guestMode) return;
+     /* v1.46 — MASTER 가 «정산서 대조» 탭을 보고 있으면 예상 정산서는 부르지 않습니다 */
+     if (STATE.isMaster && STATE.settleTab === 'recon') { renderActiveMenu(); return; }
      renderActiveMenu();
      if (STATE.settleBusy) return;
      if (STATE.settleData && !force &&
@@ -9023,7 +9135,24 @@
        '</td></tr>';
    }
 
+   /** v1.46 — MASTER 만 보이는 탭 (이번 달 예상 정산서 / 정산서 대조) */
+   function settleTabsHtml_() {
+     if (!STATE.isMaster) return '';
+     const tab = STATE.settleTab === 'recon' ? 'recon' : 'mine';
+     return '<div class="rc-tabs">' +
+       '<button class="subtab ' + (tab === 'mine' ? 'active' : '') + '" onclick="settleSetTab(\'mine\')">🧾 이번 달 예상 정산서</button>' +
+       '<button class="subtab ' + (tab === 'recon' ? 'active' : '') + '" onclick="settleSetTab(\'recon\')">🧾 정산서 대조</button>' +
+     '</div>';
+   }
+
    function renderSettlePage(container) {
+     /* v1.46 — MASTER 가 «정산서 대조» 탭을 누르면 그 화면으로 (STAFF 에게는 없는 탭) */
+     if (STATE.isMaster && STATE.settleTab === 'recon') {
+       const holder = document.createElement('div');
+       renderReconPage(holder);
+       container.innerHTML = settleTabsHtml_() + holder.innerHTML;
+       return;
+     }
      const d = STATE.settleData;
      const month = STATE.settleMonth || (d && d.targetMonth) || STATE.currentMonth || '';
      const head = '<div class="page-header">' +
@@ -9035,7 +9164,7 @@
        '</div>';
 
      if (STATE.settleError) {
-       container.innerHTML = head +
+       container.innerHTML = settleTabsHtml_() + head +
          '<div class="card" style="border-color:#fecaca;">' +
            '<p style="margin:0 0 8px;font-size:13px;color:var(--danger);line-height:1.6;">' + esc(STATE.settleError) + '</p>' +
            '<button class="btn btn-outline btn-sm" onclick="loadSettleModule(true)">🔄 다시 시도</button>' +
@@ -9043,7 +9172,7 @@
        return;
      }
      if (!d) {
-       container.innerHTML = head + '<div class="card"><div class="rx-empty">⏳ 이번 달 정산 내역을 계산하는 중입니다...</div></div>';
+       container.innerHTML = settleTabsHtml_() + head + '<div class="card"><div class="rx-empty">⏳ 이번 달 정산 내역을 계산하는 중입니다...</div></div>';
        return;
      }
 
@@ -9081,7 +9210,7 @@
 
      const missingRate = Number(d.요율없는품목) || 0;
 
-     container.innerHTML = head +
+     container.innerHTML = settleTabsHtml_() + head +
        '<div class="card">' +
          '<div class="toolbar" style="flex-wrap:wrap;gap:8px;">' +
            '<input type="month" id="settle-month" style="max-width:155px;" value="' + esc(month) + '" onchange="settleChangeMonth(this.value)" />' +
@@ -10868,6 +10997,7 @@
                  '</div>' +
                  '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
                    (g.key ? '<button class="btn btn-outline btn-sm" onclick="showSameIngredient(\'' + esc(g.key) + '\')">🧬 동일성분 전체</button>' : '') +
+                   (g.key ? '<button class="btn btn-accent btn-sm" onclick="kcOpenFromDrug(\'' + esc(g.key) + '\', \'' + esc(ingName) + '\')">💬 카톡 스위칭 카드</button>' : '') +
                    (g.key ? '<button class="btn btn-outline btn-sm" onclick="openKpicForIngredient(\'' + esc(ingName) + '\')">🏥 금기·상세</button>' : '') +
                  '</div>' +
                '</div>' +
@@ -14613,6 +14743,7 @@
              '<button class="btn btn-accent btn-sm" onclick="guideSendPickedToRx()">💊 처방전 입력으로 보내기' + (n ? ' (' + n + ')' : '') + '</button>' +
              '<button class="btn btn-outline btn-sm" onclick="printGuideSheet()">🖨️ 원장님 안내용 출력 / PDF</button>' +
              '<button class="btn btn-outline btn-sm" onclick="printSwitchCompare()">🔄 스위칭 비교표 출력</button>' +
+             '<button class="btn btn-accent btn-sm" onclick="kcOpenFromGuide()">💬 카톡 스위칭 카드</button>' +
              '<button class="btn btn-outline btn-sm" onclick="printCutPreventionBriefing()">🖨️ 삭감 예방 브리핑</button>' +
            '</span></div>' +
          (n
@@ -16457,6 +16588,1868 @@
        await loadBoardModule();
      } catch (e) {
        showToast('삭제하지 못했습니다: ' + String((e && e.message) || e));
+     }
+   }
+
+   // =========================================================================
+   // 8-B. v1.46 — 🧾 정산처(이엘파마) 정산서 자동 대조 (MASTER 전용)
+   //   · 정산서 엑셀(.xlsx/.xls/.csv)을 «브라우저에서» 바로 읽습니다(파일을 서버로 보내지 않음).
+   //   · 시트 '처방내역'(getPrescriptions, 기존 서버 함수)과 거래처명(의료기관 접미사·공백 정리)
+   //     + 보험코드/품목명 기준으로 1:1로 맞춰 봅니다. — Code.gs 수정 없음
+   //   · 결과: 🔴 누락(처방 O·정산 X) · 🟠 요율·금액 차이 · 🟣 정산서만 · 🟢 일치
+   //   · 이의신청용 요약 텍스트 복사 · 대조 결과 CSV(BOM) 내려받기
+   // =========================================================================
+   /** 의료기관 이름에서 떼어 낼 기관·진료과 말 (긴 것부터) */
+   const RECON_ORG_WORDS_ = ['요양병원', '한방병원', '치과병원', '치과의원', '한의원', '의료원', '보건진료소', '보건지소', '보건소',
+     '메디컬센터', '의료센터', '클리닉', '병원', '의원', '약국'];
+   const RECON_DEPT_WORDS_ = ['소아청소년과', '마취통증의학과', '정신건강의학과', '재활의학과', '가정의학과', '직업환경의학과',
+     '진단검사의학과', '방사선종양학과', '응급의학과', '영상의학과', '이비인후과', '정형외과', '신경외과', '성형외과',
+     '흉부외과', '비뇨의학과', '산부인과', '핵의학과', '신경과', '피부과', '내과', '외과', '안과', '정신과', '비뇨기과',
+     '소아과', '병리과', '치과', '한의과', '메디컬', '의료'];
+
+   /** 거래처명 정규화 — 앞 코드·(주)·법인명·공백·기호를 떼고, core 면 기관/진료과 접미사까지 뗍니다 */
+   function reconClientKey_(name, core) {
+     let s = String(name === null || name === undefined ? '' : name).trim().toLowerCase();
+     if (!s) return '';
+     s = s.replace(/^[a-z]{0,2}\s?\d{2,5}\s*/, '');            // 'c0001 수아의원' · 's080 하우스…'
+     s = s.replace(/\(주\)|주식회사|\(유\)|유한회사/g, '');
+     s = s.replace(/의료법인|의료재단|재단법인|사회복지법인|학교법인/g, '');
+     s = s.replace(/[\s\.\,\-_\/\\'"`~!@#$%^&*()+\[\]{}<>?:;·ㆍ|]/g, '');
+     if (!core) return s;
+     let prev = '';
+     while (prev !== s) {
+       prev = s;
+       RECON_ORG_WORDS_.concat(RECON_DEPT_WORDS_).forEach(function (w) {
+         if (s.length > w.length && s.slice(-w.length) === w) s = s.slice(0, -w.length);
+       });
+     }
+     return s;
+   }
+
+   /** 보험코드 비교 키 — 앞자리 0·기호 무시 ('073001620' = '73001620') */
+   function reconCodeKey_(v) {
+     let s = String(v === null || v === undefined ? '' : v).trim().toUpperCase();
+     if (!s) return '';
+     s = s.replace(/\.0+$/, '').replace(/[^0-9A-Z]/g, '');
+     if (!s) return '';
+     return /^[0-9]+$/.test(s) ? (s.replace(/^0+/, '') || '0') : s;
+   }
+
+   /** 품목명 비교 키 — 괄호 안 규격·공백·기호 제거 */
+   function reconNameKey_(v) {
+     return String(v === null || v === undefined ? '' : v).toLowerCase()
+       .replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '')
+       .replace(/[\s\.\,·ㆍ\-_\/]/g, '');
+   }
+
+   /** 함량·단위를 뗀 품목 이름 줄기 — '루케마정10밀리그램' ↔ '루케마정10mg' */
+   function reconNameStem_(v) {
+     return reconNameKey_(v)
+       .replace(/[0-9]+([.,][0-9]+)?/g, '')
+       .replace(/(밀리그램|밀리그람|마이크로그램|그램|밀리리터|밀리몰|mg|mcg|ug|ml|g|l|iu|단위|%)/g, '');
+   }
+
+   /** 숫자 읽기 — '1,234원' · '(1,000)' 음수 · 빈칸 0 */
+   function reconNum_(v) {
+     if (typeof v === 'number') return isFinite(v) ? v : 0;
+     let s = String(v === null || v === undefined ? '' : v).trim();
+     if (!s || s === '-') return 0;
+     const neg = /^\(.*\)$/.test(s) || s.charAt(0) === '-';
+     s = s.replace(/[()]/g, '').replace(/[^0-9.]/g, '');
+     if (!s) return 0;
+     const n = Number(s);
+     if (!isFinite(n)) return 0;
+     return neg ? -Math.abs(n) : n;
+   }
+
+   /** 요율 읽기 — '50%' · 0.5(→50) · 50 모두 퍼센트 숫자로 */
+   function reconRate_(v) {
+     const n = reconNum_(v);
+     if (!n) return 0;
+     if (n > 0 && n < 1 && String(v).indexOf('%') === -1) return Math.round(n * 10000) / 100;
+     return n;
+   }
+
+   /** CSV/TSV 글자 → 줄 배열 (따옴표·줄바꿈 처리, 구분자 자동 판단) */
+   function reconParseCsv_(text) {
+     let s = String(text === null || text === undefined ? '' : text);
+     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+     const head = s.split(/\r?\n/).slice(0, 6).join('\n');
+     const tries = [',', '\t', ';', '|'].map(function (d) { return { d: d, n: head.split(d).length }; });
+     tries.sort(function (a, b) { return b.n - a.n; });
+     const delim = tries[0].n > 1 ? tries[0].d : ',';
+     const rows = [];
+     let row = [], cell = '', q = false;
+     for (let i = 0; i < s.length; i++) {
+       const c = s.charAt(i);
+       if (q) {
+         if (c === '"') {
+           if (s.charAt(i + 1) === '"') { cell += '"'; i++; } else { q = false; }
+         } else { cell += c; }
+       } else if (c === '"') {
+         q = true;
+       } else if (c === delim) {
+         row.push(cell); cell = '';
+       } else if (c === '\n') {
+         row.push(cell); rows.push(row); row = []; cell = '';
+       } else if (c !== '\r') {
+         cell += c;
+       }
+     }
+     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+     return rows.map(function (r) {
+       return r.map(function (v) { return String(v === null || v === undefined ? '' : v).trim(); });
+     });
+   }
+
+   /** 정산서에서 찾아볼 열 — brief 의 «열 이름이 달라도 자동 매핑» 목록 */
+   const RECON_FIELDS_ = [
+     { key: '처방월', words: ['처방월', '처방년월', '귀속월', '정산월', '기준월', '처방일자월'] },
+     { key: '거래처명', need: true, words: ['거래처명', '처방처명', '병원명', '의료기관명', '거래처', '병원', '기관명', '처방처', '청구처', '고객명'] },
+     { key: '품목명', need: true, words: ['품목명', '제품명', '약품명', '상품명', '품목', '제품', '약명', '품명'] },
+     { key: '보험코드', words: ['보험코드', '품목코드', '제품코드', '표준코드', 'edi코드', '청구코드', '코드'] },
+     { key: '수량', words: ['수량', '처방량', '판매량', '수량계', 'qty'] },
+     { key: '수수료율', words: ['수수료율', '요율', '마진율', '적용요율', 'rate'] },
+     { key: '처방액', words: ['처방액', '처방금액', '매출액', '매출금액', '매출', '공급가액', '청구액', '처방조제액', '금액'] },
+     { key: '지급액', words: ['지급액', '지급금액', '정산액', '정산금액', '입금액', '수수료액', '지급', '정산', '수수료'] }
+   ];
+
+   function reconCleanHeader_(h) {
+     return String(h === null || h === undefined ? '' : h).toLowerCase()
+       .replace(/[\s\(\[\{\}\.\,\-_\/\\%:·ㆍ]/g, '');
+   }
+
+   /** 머리글 자동 매핑 — 정확히 같은 이름을 먼저, 그다음 이름이 들어 있는 열 */
+   function reconHeaderGuess_(headers) {
+     const clean = (headers || []).map(reconCleanHeader_);
+     const map = {};
+     const used = {};
+     RECON_FIELDS_.forEach(function (f) { map[f.key] = -1; });
+     ['exact', 'part'].forEach(function (pass) {
+       RECON_FIELDS_.forEach(function (f) {
+         if (map[f.key] !== -1) return;
+         for (let i = 0; i < clean.length; i++) {
+           if (used[i] || !clean[i]) continue;
+           const hit = f.words.some(function (w) {
+             const ww = reconCleanHeader_(w);
+             if (!ww) return false;
+             if (pass === 'exact') return clean[i] === ww;
+             return ww.length >= 2 && (clean[i].indexOf(ww) !== -1 || ww.indexOf(clean[i]) !== -1);
+           });
+           if (hit) { map[f.key] = i; used[i] = 1; return; }
+         }
+       });
+     });
+     return map;
+   }
+
+   /** 머리글 줄 찾기 — 위에 제목·합계 줄이 있는 정산서를 위해 앞 15줄을 살펴봅니다 */
+   function reconDetectHeaderRow_(rows) {
+     let best = -1, bestScore = 0, bestMap = null;
+     const limit = Math.min(15, (rows || []).length);
+     for (let i = 0; i < limit; i++) {
+       const r = rows[i] || [];
+       if (r.length < 2) continue;
+       const m = reconHeaderGuess_(r);
+       let score = 0;
+       RECON_FIELDS_.forEach(function (f) { if (m[f.key] !== -1) score += (f.need ? 2 : 1); });
+       if (score > bestScore) { bestScore = score; best = i; bestMap = m; }
+     }
+     const needOk = bestMap && bestMap.거래처명 !== -1 && bestMap.품목명 !== -1;
+     if (best < 0 || !needOk) {
+       const first = rows && rows.length ? rows[0] : [];
+       return { index: 0, map: reconHeaderGuess_(first), weak: true };
+     }
+     return { index: best, map: bestMap, weak: false };
+   }
+
+   /** 매핑대로 정산서 줄을 뽑아냅니다 */
+   function reconApplyMap_(rows, headerIndex, map) {
+     const m = map || {};
+     const out = [];
+     const get = function (r, k) {
+       const idx = m[k];
+       if (idx === undefined || idx === null || idx < 0) return '';
+       const v = r[idx];
+       return v === undefined || v === null ? '' : String(v);
+     };
+     for (let i = (Number(headerIndex) || 0) + 1; i < (rows || []).length; i++) {
+       const r = rows[i] || [];
+       const item = {
+         처방월: get(r, '처방월').trim(),
+         거래처명: get(r, '거래처명').trim(),
+         품목명: get(r, '품목명').trim(),
+         보험코드: get(r, '보험코드').trim(),
+         수량: reconNum_(get(r, '수량')),
+         처방액: reconNum_(get(r, '처방액')),
+         수수료율: reconRate_(get(r, '수수료율')),
+         지급액: reconNum_(get(r, '지급액'))
+       };
+       if (!item.품목명 && !item.보험코드) continue;                 // 빈 줄·합계 줄
+       if (!item.거래처명 && !item.처방액 && !item.지급액) continue;
+       out.push(item);
+     }
+     return out;
+   }
+
+   /** 정산서 처방월 열이 한 달로 모이면 그 달을 기준월로 제안 */
+   function reconGuessMonth_(rows, headerIndex, map) {
+     const idx = map && map.처방월;
+     if (idx === undefined || idx === null || idx < 0) return '';
+     const count = {};
+     for (let i = (Number(headerIndex) || 0) + 1; i < (rows || []).length; i++) {
+       const v = String(((rows[i] || [])[idx]) || '').trim();
+       const m = v.match(/^(\d{4})[-.\/년]?\s?(\d{1,2})/);
+       if (!m) continue;
+       const mm = Number(m[2]);
+       if (!(mm >= 1 && mm <= 12)) continue;
+       const key = m[1] + '-' + (mm < 10 ? '0' : '') + mm;
+       count[key] = (count[key] || 0) + 1;
+     }
+     const keys = Object.keys(count);
+     if (!keys.length) return '';
+     keys.sort(function (a, b) { return count[b] - count[a]; });
+     return keys[0];
+   }
+
+   /** CRM 처방 줄(getPrescriptions) → 대조용 항목 */
+   function reconCrmItems_(rows) {
+     return (rows || []).map(function (r) {
+       return {
+         거래처코드: String(r.거래처코드 || '').trim(),
+         거래처명: String(r.거래처명 || '').trim(),
+         품목명: String(r.품목명 || '').trim(),
+         보험코드: String(r.보험코드 || '').trim(),
+         수량: Number(r.수량) || 0,
+         처방액: Number(r.처방금액) || 0,
+         수수료율: Number(r.수수료율) || 0,
+         지급액: Number(r.예상수수료) || 0
+       };
+     }).filter(function (r) { return Boolean(r.품목명 || r.보험코드); });
+   }
+
+   /** 정산서 거래처명 → CRM 거래처코드 (접미사를 뗀 이름이 유일할 때만) */
+   function reconClientResolver_(crmItems) {
+     const k1 = {}, k2 = {};
+     (crmItems || []).forEach(function (it) {
+       const a = reconClientKey_(it.거래처명, false);
+       const b = reconClientKey_(it.거래처명, true);
+       const id = it.거래처코드 || it.거래처명;
+       if (a) { (k1[a] || (k1[a] = {}))[id] = 1; }
+       if (b) { (k2[b] || (k2[b] = {}))[id] = 1; }
+     });
+     const only = function (m) {
+       const ids = Object.keys(m || {});
+       return ids.length === 1 ? ids[0] : '';
+     };
+     return function (rawName) {
+       const a = reconClientKey_(rawName, false);
+       const b = reconClientKey_(rawName, true);
+       if (a && k1[a]) { const c = only(k1[a]); if (c) return { code: c, note: '' }; }
+       if (b && k2[b]) { const c = only(k2[b]); if (c) return { code: c, note: '이름 접미사 제거로 맞춤' }; }
+       return { code: '', note: '' };
+     };
+   }
+
+   /** 한 줄 비교 — 요율·처방액·지급액이 1원/0.01%p 넘게 다르면 '차이' */
+   function reconCompareRow_(c, s) {
+     const amountDiff = Math.round((s.처방액 || 0) - (c.처방액 || 0));
+     const rateDiff = Math.round(((s.요율 || 0) - (c.수수료율 || 0)) * 100) / 100;
+     const feeDiff = Math.round((s.지급액 || 0) - (c.지급액 || 0));
+     const reasons = [];
+     if (Math.abs(amountDiff) > 1) reasons.push('처방액');
+     if (Math.abs(rateDiff) > 0.01) reasons.push('요율');
+     if (Math.abs(feeDiff) > 1) reasons.push('지급액');
+     return { amountDiff: amountDiff, rateDiff: rateDiff, feeDiff: feeDiff, reasons: reasons };
+   }
+
+   /**
+    * CRM 처방내역 ↔ 정산서 1:1 대조
+    * @param {Array} crmItems reconCrmItems_ 결과
+    * @param {Array} stmtItems reconApplyMap_ 결과
+    */
+   function reconMatch_(crmItems, stmtItems) {
+     const resolve = reconClientResolver_(crmItems);
+     const idxCode = {}, idxName = {}, idxStem = {};
+     const addIdx = function (map, key, i) {
+       if (!key) return;
+       (map[key] || (map[key] = [])).push(i);
+     };
+     (crmItems || []).forEach(function (it, i) {
+       const code = reconCodeKey_(it.보험코드);
+       if (code) addIdx(idxCode, it.거래처코드 + '|' + code, i);
+       addIdx(idxName, it.거래처코드 + '|' + reconNameKey_(it.품목명), i);
+       addIdx(idxStem, it.거래처코드 + '|' + reconNameStem_(it.품목명), i);
+     });
+
+     // 정산서 줄을 거래처+품목으로 묶기 (같은 약이 여러 줄이면 합산, 요율은 처방액 가중평균)
+     const groups = {}, order = [];
+     (stmtItems || []).forEach(function (r) {
+       const res = resolve(r.거래처명);
+       const code = reconCodeKey_(r.보험코드);
+       const key = (res.code || ('?' + reconClientKey_(r.거래처명, true))) + '|' +
+         (code || ('n:' + reconNameKey_(r.품목명)));
+       if (!groups[key]) {
+         groups[key] = { key: key, code: res.code, note: res.note, 거래처명: r.거래처명, 품목명: r.품목명,
+           보험코드: r.보험코드, 수량: 0, 처방액: 0, 지급액: 0, rateSum: 0, rateWeight: 0, 줄수: 0 };
+         order.push(key);
+       }
+       const g = groups[key];
+       g.수량 += Number(r.수량) || 0;
+       g.처방액 += Number(r.처방액) || 0;
+       g.지급액 += Number(r.지급액) || 0;
+       const w = Number(r.처방액) || 1;
+       g.rateSum += (Number(r.수수료율) || 0) * w;
+       g.rateWeight += w;
+       if (!g.품목명 && r.품목명) g.품목명 = r.품목명;
+       if (!g.보험코드 && r.보험코드) g.보험코드 = r.보험코드;
+       g.줄수 += 1;
+     });
+
+     const used = {};
+     const items = [];
+     const take = function (list) {
+       if (!list) return -1;
+       for (let k = 0; k < list.length; k++) { if (!used[list[k]]) return list[k]; }
+       return -1;
+     };
+
+     order.forEach(function (key) {
+       const g = groups[key];
+       const stmt = {
+         수량: g.수량, 처방액: g.처방액, 지급액: g.지급액,
+         요율: g.rateWeight ? Math.round(g.rateSum / g.rateWeight * 100) / 100 : 0
+       };
+       let hit = -1;
+       const code = reconCodeKey_(g.보험코드);
+       if (g.code) {
+         if (code) hit = take(idxCode[g.code + '|' + code]);
+         if (hit < 0) hit = take(idxName[g.code + '|' + reconNameKey_(g.품목명)]);
+         if (hit < 0) hit = take(idxStem[g.code + '|' + reconNameStem_(g.품목명)]);
+       }
+       if (hit < 0) {
+         const 비대상 = !(stmt.지급액 > 0) && !(stmt.요율 > 0);   // 요율 0·지급 0 — 우리 정산 대상 아님
+         items.push({
+           status: 비대상 ? 'skip' : 'only',
+           거래처명: g.거래처명, 거래처코드: g.code || '', 품목명: g.품목명,
+           품목명_정산서: g.품목명, 보험코드: g.보험코드,
+           수량: 0, 정산수량: stmt.수량, 처방액: 0, 정산처방액: stmt.처방액,
+           요율: 0, 정산요율: stmt.요율, 지급액: 0, 정산지급액: stmt.지급액,
+           차액: 비대상 ? 0 : stmt.지급액,
+           사유: 비대상 ? '요율 0%(정산 대상 아님)' : 'CRM 처방내역에 없음',
+           비고: g.note
+         });
+         return;
+       }
+       used[hit] = 1;
+       const c = crmItems[hit];
+       const cmp = reconCompareRow_(c, stmt);
+       items.push({
+         status: cmp.reasons.length ? 'diff' : 'ok',
+         거래처명: c.거래처명 || g.거래처명, 거래처코드: c.거래처코드 || g.code || '',
+         품목명: c.품목명 || g.품목명, 품목명_정산서: g.품목명, 보험코드: c.보험코드 || g.보험코드,
+         수량: c.수량, 정산수량: stmt.수량, 처방액: c.처방액, 정산처방액: stmt.처방액,
+         요율: c.수수료율, 정산요율: stmt.요율, 지급액: c.지급액, 정산지급액: stmt.지급액,
+         차액: cmp.feeDiff, 요율차: cmp.rateDiff, 처방액차: cmp.amountDiff,
+         사유: cmp.reasons.length ? cmp.reasons.join('·') + ' 차이' : '일치',
+         비고: [g.note, g.줄수 > 1 ? '정산서 ' + g.줄수 + '줄 합산' : ''].filter(Boolean).join(' · ')
+       });
+     });
+
+     (crmItems || []).forEach(function (c, i) {
+       if (used[i]) return;
+       items.push({
+         status: 'miss',
+         거래처명: c.거래처명, 거래처코드: c.거래처코드, 품목명: c.품목명, 품목명_정산서: '', 보험코드: c.보험코드,
+         수량: c.수량, 정산수량: 0, 처방액: c.처방액, 정산처방액: 0,
+         요율: c.수수료율, 정산요율: 0, 지급액: c.지급액, 정산지급액: 0,
+         차액: -Math.round(c.지급액), 사유: '정산서에 없음', 비고: ''
+       });
+     });
+
+     const rank = { miss: 0, diff: 1, only: 2, ok: 3, skip: 4 };
+     items.sort(function (a, b) {
+       if (rank[a.status] !== rank[b.status]) return rank[a.status] - rank[b.status];
+       if (Math.abs(b.차액) !== Math.abs(a.차액)) return Math.abs(b.차액) - Math.abs(a.차액);
+       return String(a.거래처명).localeCompare(String(b.거래처명));
+     });
+     return items;
+   }
+
+   /** 대조 결과 요약 — 건수·금액 */
+   function reconSummary_(items) {
+     const s = { 총건수: 0, 일치: 0, 차이: 0, 누락: 0, 정산서만: 0, 제외: 0,
+       누락액: 0, 차이액: 0, 정산서만액: 0, 부족: 0, 많은: 0, crm지급: 0, 정산지급: 0, 합계차액: 0 };
+     (items || []).forEach(function (it) {
+       if (it.status === 'skip') { s.제외 += 1; return; }
+       s.총건수 += 1;
+       s.crm지급 += Number(it.지급액) || 0;
+       s.정산지급 += Number(it.정산지급액) || 0;
+       if (it.status === 'ok') s.일치 += 1;
+       else if (it.status === 'diff') {
+         s.차이 += 1;
+         s.차이액 += Number(it.차액) || 0;
+         if ((Number(it.차액) || 0) < 0) s.부족 += 1; else s.많은 += 1;
+       } else if (it.status === 'miss') {
+         s.누락 += 1;
+         s.누락액 += Number(it.지급액) || 0;
+       } else if (it.status === 'only') {
+         s.정산서만 += 1;
+         s.정산서만액 += Number(it.정산지급액) || 0;
+       }
+     });
+     s.합계차액 = s.정산지급 - s.crm지급;
+     return s;
+   }
+
+   /** 이의신청용 요약 글 — 정산처에 그대로 보낼 수 있게 */
+   function reconTextReport_(res) {
+     if (!res) return '';
+     const s = res.summary || reconSummary_([]);
+     const won = function (n) { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + fmtNum(Math.abs(v)) + '원'; };
+     const list = (res.items || []).filter(function (it) { return it.status !== 'ok' && it.status !== 'skip'; });
+     const out = [];
+     out.push('[수메디팜] 이엘파마 정산서 대조 결과 — ' + (res.month || ''));
+     out.push('· 정산서 파일: ' + (res.file || '-') + (res.sheet ? ' (' + res.sheet + ')' : ''));
+     out.push('· 대조 ' + fmtNum(s.총건수) + '건 — 일치 ' + fmtNum(s.일치) + ' · 요율·금액 차이 ' + fmtNum(s.차이) +
+       ' · 누락 ' + fmtNum(s.누락) + ' · 정산서만 ' + fmtNum(s.정산서만) +
+       (s.제외 ? ' (요율 0% 제외 ' + fmtNum(s.제외) + '건)' : ''));
+     out.push('· 우리 예상 지급액 ' + won(s.crm지급) + ' / 정산서 지급액 ' + won(s.정산지급) + ' → 차액 ' + won(s.합계차액));
+     if (s.누락) out.push('· 누락 예상액 ' + won(s.누락액) + ' (' + fmtNum(s.누락) + '건)');
+     if (s.차이) out.push('· 차이 합계 ' + won(s.차이액) + ' (' + fmtNum(s.차이) + '건)');
+
+     const miss = list.filter(function (it) { return it.status === 'miss'; });
+     const diff = list.filter(function (it) { return it.status === 'diff'; });
+     const only = list.filter(function (it) { return it.status === 'only'; });
+     const head = function (t) { out.push(''); out.push('■ ' + t); };
+     if (miss.length) {
+       head('누락 — 처방은 있는데 정산서에 없습니다 (' + miss.length + '건)');
+       miss.forEach(function (it, i) {
+         out.push((i + 1) + ') ' + it.거래처명 + ' / ' + it.품목명 + (it.보험코드 ? ' (' + it.보험코드 + ')' : '') +
+           ' — 수량 ' + fmtNum(it.수량) + ' · 처방액 ' + won(it.처방액) + ' · 요율 ' + (Number(it.요율) || 0) + '%' +
+           ' · 예상 ' + won(it.지급액));
+       });
+     }
+     if (diff.length) {
+       head('요율·금액 차이 (' + diff.length + '건)');
+       diff.forEach(function (it, i) {
+         out.push((i + 1) + ') ' + it.거래처명 + ' / ' + it.품목명 + (it.보험코드 ? ' (' + it.보험코드 + ')' : '') +
+           ' — 우리 ' + won(it.지급액) + '(요율 ' + (Number(it.요율) || 0) + '%) → 정산서 ' + won(it.정산지급액) +
+           '(요율 ' + (Number(it.정산요율) || 0) + '%) · 차액 ' + won(it.차액));
+       });
+     }
+     if (only.length) {
+       head('정산서에만 있음 (' + only.length + '건)');
+       only.forEach(function (it, i) {
+         out.push((i + 1) + ') ' + it.거래처명 + ' / ' + it.품목명 + (it.보험코드 ? ' (' + it.보험코드 + ')' : '') +
+           ' — 처방액 ' + won(it.정산처방액) + ' · 요율 ' + (Number(it.정산요율) || 0) + '% · 지급 ' + won(it.정산지급액));
+       });
+     }
+     if (!miss.length && !diff.length && !only.length) {
+       out.push('');
+       out.push('모든 품목이 정산서와 일치합니다. 확인 감사합니다.');
+     }
+     out.push('');
+     out.push('※ 수메디팜 최충의 · 010-2227-8668');
+     return out.join('\n');
+   }
+
+   /** 대조 결과 CSV (엑셀에서 바로 열리게 BOM 은 내려받을 때 붙입니다) */
+   function reconCsvText_(res) {
+     if (!res) return '';
+     const q = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
+     const label = { ok: '일치', diff: '요율·금액차이', miss: '누락', only: '정산서만', skip: '제외(요율0)' };
+     const head = ['기준월', '상태', '거래처코드', '거래처명', '품목명', '정산서 품목명', '보험코드',
+       '수량(우리)', '수량(정산서)', '처방액(우리)', '처방액(정산서)', '요율(우리)', '요율(정산서)',
+       '지급액(우리)', '지급액(정산서)', '차액', '사유', '비고'];
+     const lines = [head.map(q).join(',')];
+     (res.items || []).forEach(function (it) {
+       lines.push([q(res.month), q(label[it.status] || it.status), q(it.거래처코드), q(it.거래처명),
+         q(it.품목명), q(it.품목명_정산서), q(it.보험코드), it.수량, it.정산수량, it.처방액, it.정산처방액,
+         it.요율, it.정산요율, it.지급액, it.정산지급액, it.차액, q(it.사유), q(it.비고)].join(','));
+     });
+     const s = res.summary || reconSummary_([]);
+     lines.push([q(res.month), q('합계'), '', '', '', '', '', '', '', '', '', '', '', s.crm지급, s.정산지급, s.합계차액, '', ''].join(','));
+     return lines.join('\r\n');
+   }
+
+   /* ---------- v1.46: 엑셀(.xlsx)을 브라우저에서 바로 읽기 — 작은 ZIP + inflate ----------
+      · 정산서 파일을 서버로 올리지 않고 폰·PC 브라우저 안에서만 풉니다.
+      · .xls(구형 BIFF)는 브라우저 내장 해제기가 없어 SheetJS 를 그때만 불러옵니다(아래). */
+   function rcUtf8_(bytes) {
+     const b = bytes || [];
+     let out = '';
+     let i = 0;
+     while (i < b.length) {
+       const c = b[i++];
+       if (c < 0x80) { out += String.fromCharCode(c); continue; }
+       if (c < 0xC0) continue;
+       let n, cp;
+       if (c < 0xE0) { n = 1; cp = c & 0x1F; }
+       else if (c < 0xF0) { n = 2; cp = c & 0x0F; }
+       else { n = 3; cp = c & 0x07; }
+       for (let k = 0; k < n && i < b.length; k++) cp = (cp << 6) | (b[i++] & 0x3F);
+       if (cp > 0xFFFF) { cp -= 0x10000; out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF)); }
+       else out += String.fromCharCode(cp);
+     }
+     return out;
+   }
+
+   function rcDecodeText_(u8) {
+     try {
+       if (typeof TextDecoder === 'function') {
+         try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+         catch (e) { return new TextDecoder('euc-kr').decode(u8); }
+       }
+     } catch (e2) { /* TextDecoder 없음 */ }
+     return rcUtf8_(u8);
+   }
+
+   function rcXmlUnescape_(s) {
+     return String(s === null || s === undefined ? '' : s)
+       .replace(/&#x([0-9a-fA-F]+);/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
+       .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+       .replace(/&amp;/g, '&');
+   }
+
+   /** raw deflate 해제 (RFC1951) — Uint8Array → Uint8Array */
+   function rcInflateRaw_(src) {
+     let pos = 0, bitbuf = 0, bitcnt = 0;
+     const out = [];
+     const need = function (n) {
+       while (bitcnt < n) {
+         if (pos >= src.length) throw new Error('압축 데이터가 중간에 끝났습니다');
+         bitbuf |= (src[pos++] & 255) << bitcnt;
+         bitcnt += 8;
+       }
+     };
+     const get = function (n) {
+       if (!n) return 0;
+       need(n);
+       const v = bitbuf & ((1 << n) - 1);
+       bitbuf >>>= n;
+       bitcnt -= n;
+       return v;
+     };
+     const build = function (lengths) {
+       let max = 0;
+       lengths.forEach(function (l) { if (l > max) max = l; });
+       const count = [];
+       for (let i = 0; i <= max + 1; i++) count.push(0);
+       lengths.forEach(function (l) { if (l) count[l] = (count[l] || 0) + 1; });
+       const next = [];
+       for (let i = 0; i <= max + 1; i++) next.push(0);
+       let code = 0;
+       for (let b = 1; b <= max; b++) {
+         code = (code + (count[b - 1] || 0)) << 1;
+         next[b] = code;
+       }
+       const map = {};
+       for (let sym = 0; sym < lengths.length; sym++) {
+         const l = lengths[sym];
+         if (!l) continue;
+         map[l + ':' + (next[l]++)] = sym;
+       }
+       return { map: map, max: max };
+     };
+     const decode = function (h) {
+       let code = 0;
+       for (let len = 1; len <= h.max; len++) {
+         code = (code << 1) | get(1);
+         const sym = h.map[len + ':' + code];
+         if (sym !== undefined) return sym;
+       }
+       throw new Error('압축 해제 중 오류(허프만 코드)');
+     };
+     const LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+     const LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+     const DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073,
+       4097, 6145, 8193, 12289, 16385, 24577];
+     const DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+     let FIXL = null, FIXD = null;
+     const inflateBlock = function (litH, distH) {
+       for (;;) {
+         const sym = decode(litH);
+         if (sym < 256) { out.push(sym); continue; }
+         if (sym === 256) return;
+         const li = sym - 257;
+         if (li < 0 || li >= LBASE.length) throw new Error('압축 길이 코드 오류');
+         const len = LBASE[li] + get(LEXT[li]);
+         const ds = decode(distH);
+         const dist = DBASE[ds] + get(DEXT[ds]);
+         const start = out.length - dist;
+         if (start < 0) throw new Error('압축 거리 오류');
+         for (let i = 0; i < len; i++) out.push(out[start + i]);
+       }
+     };
+     let last = 0;
+     while (!last) {
+       last = get(1);
+       const type = get(2);
+       if (type === 0) {
+         bitbuf = 0; bitcnt = 0;                       // 바이트 경계로
+         const len = src[pos] | (src[pos + 1] << 8);
+         pos += 4;
+         for (let i = 0; i < len; i++) out.push(src[pos++]);
+       } else if (type === 1 || type === 2) {
+         let litH, distH;
+         if (type === 1) {
+           if (!FIXL) {
+             const l = [];
+             for (let i = 0; i < 288; i++) {
+               l.push(i < 144 ? 8 : (i < 256 ? 9 : (i < 280 ? 7 : 8)));
+             }
+             FIXL = build(l);
+             FIXD = build([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]);
+           }
+           litH = FIXL; distH = FIXD;
+         } else {
+           const hlit = get(5) + 257;
+           const hdist = get(5) + 1;
+           const hclen = get(4) + 4;
+           const order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+           const clen = [];
+           for (let i = 0; i < 19; i++) clen.push(0);
+           for (let i = 0; i < hclen; i++) clen[order[i]] = get(3);
+           const clH = build(clen);
+           const lens = [];
+           while (lens.length < hlit + hdist) {
+             const sym = decode(clH);
+             if (sym < 16) lens.push(sym);
+             else if (sym === 16) {
+               const rep = 3 + get(2);
+               const prev = lens.length ? lens[lens.length - 1] : 0;
+               for (let i = 0; i < rep; i++) lens.push(prev);
+             } else if (sym === 17) {
+               const rep = 3 + get(3);
+               for (let i = 0; i < rep; i++) lens.push(0);
+             } else {
+               const rep = 11 + get(7);
+               for (let i = 0; i < rep; i++) lens.push(0);
+             }
+           }
+           litH = build(lens.slice(0, hlit));
+           distH = build(lens.slice(hlit));
+         }
+         inflateBlock(litH, distH);
+       } else {
+         throw new Error('압축 형식 오류');
+       }
+     }
+     const arr = new Uint8Array(out.length);
+     for (let i = 0; i < out.length; i++) arr[i] = out[i] & 255;
+     return arr;
+   }
+
+   /** ZIP 열기 — 가운데 디렉토리를 읽어 { 파일이름: { method, csize, lho } } */
+   function rcZipOpen_(u) {
+     const u8 = u instanceof Uint8Array ? u : new Uint8Array(u || []);
+     const rd16 = function (p) { return u8[p] | (u8[p + 1] << 8); };
+     const rd32 = function (p) { return (u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16) | (u8[p + 3] << 24)) >>> 0; };
+     let eocd = -1;
+     for (let i = u8.length - 22; i >= 0 && i >= u8.length - 66000; i--) {
+       if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) { eocd = i; break; }
+     }
+     if (eocd < 0) throw new Error('엑셀 파일 형식이 아닙니다 (ZIP 구조를 찾지 못했습니다).');
+     const count = rd16(eocd + 10);
+     let p = rd32(eocd + 16);
+     const files = {};
+     for (let n = 0; n < count; n++) {
+       if (rd32(p) !== 0x02014b50) break;
+       const method = rd16(p + 10);
+       const csize = rd32(p + 20);
+       const nameLen = rd16(p + 28);
+       const extraLen = rd16(p + 30);
+       const commLen = rd16(p + 32);
+       const lho = rd32(p + 42);
+       let name = '';
+       for (let i = 0; i < nameLen; i++) name += String.fromCharCode(u8[p + 46 + i]);
+       files[name] = { method: method, csize: csize, lho: lho };
+       p += 46 + nameLen + extraLen + commLen;
+     }
+     return {
+       files: files,
+       read: function (name) {
+         const f = files[name];
+         if (!f) return null;
+         const q = f.lho;
+         if (rd32(q) !== 0x04034b50) throw new Error('ZIP 항목을 읽지 못했습니다.');
+         const start = q + 30 + rd16(q + 26) + rd16(q + 28);
+         const raw = u8.subarray(start, start + f.csize);
+         return f.method === 0 ? raw : rcInflateRaw_(raw);
+       }
+     };
+   }
+
+   function rcColIndex_(letters) {
+     let n = 0;
+     for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+     return n - 1;
+   }
+
+   function rcSharedStrings_(xml) {
+     const out = [];
+     const siRe = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+     let m;
+     while ((m = siRe.exec(xml))) {
+       let text = '';
+       const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+       let t;
+       while ((t = tRe.exec(m[1]))) text += rcXmlUnescape_(t[1]);
+       out.push(text);
+     }
+     return out;
+   }
+
+   function rcSheetRows_(xml, shared) {
+     const rows = [];
+     const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+     let rm;
+     while ((rm = rowRe.exec(xml))) {
+       const cells = [];
+       const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+       let cm, auto = 0;
+       while ((cm = cellRe.exec(rm[1]))) {
+         const attrs = cm[1] || '';
+         const inner = cm[2] || '';
+         const refM = attrs.match(/r="([A-Z]+)\d+"/);
+         const ci = refM ? rcColIndex_(refM[1]) : auto;
+         auto = ci + 1;
+         const tM = attrs.match(/t="([^"]+)"/);
+         const type = tM ? tM[1] : '';
+         let val = '';
+         if (type === 'inlineStr') {
+           const t = inner.match(/<t\b[^>]*>([\s\S]*?)<\/t>/);
+           val = t ? rcXmlUnescape_(t[1]) : '';
+         } else {
+           const vM = inner.match(/<v\b[^>]*>([\s\S]*?)<\/v>/);
+           val = vM ? rcXmlUnescape_(vM[1]) : '';
+           if (type === 's') val = shared[Number(val)] || '';
+         }
+         cells[ci] = val;
+       }
+       for (let i = 0; i < cells.length; i++) if (cells[i] === undefined) cells[i] = '';
+       rows.push(cells);
+     }
+     return rows;
+   }
+
+   /** xl/workbook.xml + rels → [{ name, path }] (시트 순서 그대로) */
+   function rcXlsxSheets_(zip) {
+     const list = [];
+     const wb = zip.read('xl/workbook.xml');
+     const rels = zip.read('xl/_rels/workbook.xml.rels');
+     if (wb) {
+       const xml = rcUtf8_(wb);
+       const sheetRe = /<sheet\b([^>]*)\/?>/g;
+       let m;
+       while ((m = sheetRe.exec(xml))) {
+         const nameM = m[1].match(/name="([^"]*)"/);
+         const ridM = m[1].match(/r:id="([^"]*)"/);
+         list.push({ name: nameM ? rcXmlUnescape_(nameM[1]) : '', rid: ridM ? ridM[1] : '', path: '' });
+       }
+     }
+     const targets = {};
+     if (rels) {
+       const xml = rcUtf8_(rels);
+       const relRe = /<Relationship\b([^>]*)\/?>/g;
+       let m;
+       while ((m = relRe.exec(xml))) {
+         const idM = m[1].match(/Id="([^"]*)"/);
+         const tgM = m[1].match(/Target="([^"]*)"/);
+         if (idM && tgM) targets[idM[1]] = rcXmlUnescape_(tgM[1]);
+       }
+     }
+     list.forEach(function (s) {
+       let t = String(targets[s.rid] || '').replace(/^\//, '').replace(/^xl\//, '').replace(/^\.\//, '');
+       s.path = t ? ('xl/' + t) : '';
+     });
+     if (!list.length) {
+       Object.keys(zip.files)
+         .filter(function (n) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(n); })
+         .sort()
+         .forEach(function (n) { list.push({ name: n.replace(/^xl\/worksheets\//, ''), rid: '', path: n }); });
+     }
+     return list;
+   }
+
+   /** .xlsx 바이트 → { name, rows } (정산·내역 이름의 시트를 먼저) */
+   function reconReadXlsx_(bytes) {
+     const zip = rcZipOpen_(bytes);
+     const ss = zip.read('xl/sharedStrings.xml');
+     const shared = ss ? rcSharedStrings_(rcUtf8_(ss)) : [];
+     const sheets = rcXlsxSheets_(zip);
+     const pick = sheets.filter(function (s) { return /정산|내역/.test(String(s.name)); })[0] || sheets[0] || null;
+     if (pick && pick.path) {
+       const raw = zip.read(pick.path);
+       if (raw) {
+         const rows = rcSheetRows_(rcUtf8_(raw), shared);
+         if (rows.length >= 2) return { name: pick.name || 'Sheet1', rows: rows };
+       }
+     }
+     let best = null;
+     Object.keys(zip.files).forEach(function (n) {
+       if (!/^xl\/worksheets\/sheet\d+\.xml$/.test(n)) return;
+       const raw = zip.read(n);
+       if (!raw) return;
+       const rows = rcSheetRows_(rcUtf8_(raw), shared);
+       if (!best || rows.length > best.rows.length) best = { name: n.replace(/^xl\/worksheets\//, ''), rows: rows };
+     });
+     if (!best) throw new Error('엑셀 안에서 시트를 찾지 못했습니다.');
+     if (best.rows.length < 2) throw new Error('시트에 읽을 줄이 없습니다.');
+     return best;
+   }
+
+   /** 구형 .xls 는 SheetJS 를 그때만 불러 읽습니다 (인터넷 필요) */
+   function reconLoadSheetJs_() {
+     if (typeof window !== 'undefined' && window.XLSX) return Promise.resolve(window.XLSX);
+     if (reconLoadSheetJs_.p) return reconLoadSheetJs_.p;
+     const urls = [
+       'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+       'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+     ];
+     reconLoadSheetJs_.p = new Promise(function (resolve, reject) {
+       let i = 0;
+       const next = function () {
+         if (window.XLSX) { resolve(window.XLSX); return; }
+         if (i >= urls.length) {
+           reject(new Error('구형 엑셀(.xls)은 인터넷 연결이 있어야 읽을 수 있습니다. ' +
+             '엑셀에서 [다른 이름으로 저장 → Excel 통합 문서(*.xlsx)] 또는 CSV(UTF-8)로 저장해 올려 주세요.'));
+           return;
+         }
+         const s = document.createElement('script');
+         s.src = urls[i++];
+         s.async = true;
+         const timer = setTimeout(function () { s.onload = null; s.onerror = null; next(); }, 8000);
+         s.onload = function () { clearTimeout(timer); resolve(window.XLSX); };
+         s.onerror = function () { clearTimeout(timer); next(); };
+         document.head.appendChild(s);
+       };
+       next();
+     });
+     return reconLoadSheetJs_.p;
+   }
+
+   function reconXlsViaSheetJs_(u8) {
+     return reconLoadSheetJs_().then(function (XLSX) {
+       const wb = XLSX.read(u8, { type: 'array' });
+       const names = wb.SheetNames || [];
+       const name = names.filter(function (n) { return /정산|내역/.test(String(n)); })[0] || names[0];
+       const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+       return {
+         name: name || '',
+         rows: rows.map(function (r) {
+           return (r || []).map(function (v) { return String(v === null || v === undefined ? '' : v); });
+         })
+       };
+     });
+   }
+
+   /** 파일 고르기 → 형식별로 읽기 (서버로 보내지 않음) */
+   function reconReadFile_(file) {
+     const lower = String((file && file.name) || '').toLowerCase();
+     return new Promise(function (resolve, reject) {
+       const reader = new FileReader();
+       reader.onerror = function () { reject(new Error('파일을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.')); };
+       reader.onload = function () {
+         try {
+           const u8 = new Uint8Array(reader.result);
+           if (/\.(csv|txt)$/.test(lower)) return resolve({ sheet: '', rows: reconParseCsv_(rcDecodeText_(u8)) });
+           if (/\.xls$/.test(lower)) return reconXlsViaSheetJs_(u8).then(resolve, reject);
+           const r = reconReadXlsx_(u8);
+           resolve({ sheet: r.name, rows: r.rows });
+         } catch (e) {
+           reject(e);
+         }
+       };
+       reader.readAsArrayBuffer(file);
+     });
+   }
+
+   // ---------------------------------------------------------------- 정산서 대조 화면
+   function settleSetTab(tab) {
+     if (tab === 'recon' && !STATE.isMaster) return;      // STAFF 에게는 열지 않음
+     STATE.settleTab = tab === 'recon' ? 'recon' : 'mine';
+     renderActiveMenu();
+     if (STATE.settleTab === 'recon' && !STATE.reconResult && !STATE.reconRaw) {
+       // 올린 파일이 없으면 빈 화면 안내만 — 서버 호출 없음
+     }
+   }
+
+   /** 기준월 고르기 — 오늘부터 13개월 전까지 */
+   function reconMonthOptionsHtml_() {
+     const cur = STATE.reconMonth || STATE.currentMonth || String(STATE.today || '').slice(0, 7);
+     const base = String(STATE.today || cur || '');
+     let y = Number(base.slice(0, 4)) || new Date().getFullYear();
+     let m = Number(base.slice(5, 7)) || (new Date().getMonth() + 1);
+     const out = [];
+     for (let i = 0; i < 14; i++) {
+       const key = y + '-' + (m < 10 ? '0' : '') + m;
+       out.push('<option value="' + key + '"' + (key === cur ? ' selected' : '') + '>' + key + '</option>');
+       m -= 1;
+       if (m < 1) { m = 12; y -= 1; }
+     }
+     return out.join('');
+   }
+
+   function reconSetFilter(f) {
+     STATE.reconFilter = f || '';
+     renderActiveMenu();
+   }
+
+   function reconChangeMonth(v) {
+     STATE.reconMonth = String(v || '');
+     STATE.reconCrm = null;
+     STATE.reconNote = '';
+     if (STATE.reconRaw) reconRun_(); else renderActiveMenu();
+   }
+
+   function reconSetMap(field, value) {
+     if (!STATE.reconMap) return;
+     STATE.reconMap[field] = Number(value);
+     reconRun_();
+   }
+
+   function reconReset() {
+     STATE.reconRaw = null;
+     STATE.reconMap = null;
+     STATE.reconAutoMap = null;
+     STATE.reconResult = null;
+     STATE.reconFile = '';
+     STATE.reconSheet = '';
+     STATE.reconFilter = '';
+     STATE.reconError = '';
+     STATE.reconNote = '';
+     renderActiveMenu();
+   }
+
+   function reconPickFile() {
+     const el = document.getElementById('rc-file');
+     if (el) { el.value = ''; el.click(); }
+   }
+
+   function reconFilePicked() {
+     const el = document.getElementById('rc-file');
+     const f = el && el.files && el.files[0];
+     if (f) reconUseFile_(f);
+   }
+
+   function reconDragOver(ev) {
+     if (!ev) return;
+     ev.preventDefault();
+     const el = document.getElementById('rc-drop');
+     if (el) el.classList.add('drag');
+   }
+
+   function reconDragLeave(ev) {
+     if (!ev) return;
+     ev.preventDefault();
+     const el = document.getElementById('rc-drop');
+     if (el) el.classList.remove('drag');
+   }
+
+   function reconDropFile(ev) {
+     if (!ev) return;
+     ev.preventDefault();
+     const el = document.getElementById('rc-drop');
+     if (el) el.classList.remove('drag');
+     const dt = ev.dataTransfer;
+     const f = dt && dt.files && dt.files[0];
+     if (f) reconUseFile_(f);
+     else showToast('파일을 찾지 못했습니다. [파일 고르기]를 눌러 주세요.');
+   }
+
+   async function reconUseFile_(file) {
+     if (!file) return;
+     STATE.reconFile = String(file.name || '');
+     STATE.reconRaw = null;
+     STATE.reconMap = null;
+     STATE.reconResult = null;
+     STATE.reconError = '';
+     STATE.reconNote = '';
+     STATE.reconBusy = true;
+     renderActiveMenu();
+     try {
+       const parsed = await reconReadFile_(file);
+       const rows = (parsed.rows || []).filter(function (r) { return r && r.length; });
+       if (rows.length < 2) throw new Error('정산서에서 읽을 줄을 찾지 못했습니다. 파일을 확인해 주세요.');
+       STATE.reconRaw = { headers: rows[0] || [], rows: rows };
+       STATE.reconSheet = parsed.sheet || '';
+       const det = reconDetectHeaderRow_(rows);
+       STATE.reconHeaderRow = det.index;
+       STATE.reconAutoMap = Object.assign({}, det.map);
+       STATE.reconMap = Object.assign({}, det.map);
+       STATE.reconRaw.headers = rows[det.index] || rows[0] || [];
+       if (det.weak) STATE.reconNote = '머리글 줄을 자동으로 찾지 못했습니다 — 아래 열 매핑을 확인해 주세요.';
+       const guess = reconGuessMonth_(rows, det.index, det.map);
+       if (guess) {
+         STATE.reconMonth = guess;
+         STATE.reconNote = (STATE.reconNote ? STATE.reconNote + ' ' : '') + '정산서의 처방월 ' + guess + ' 로 기준월을 맞췄습니다.';
+       }
+     } catch (e) {
+       STATE.reconError = String((e && e.message) || e);
+       STATE.reconBusy = false;
+       renderActiveMenu();
+       return;
+     }
+     STATE.reconBusy = false;
+     await reconRun_();
+   }
+
+   /** 대조 실행 — CRM 처방내역(getPrescriptions)과 올린 정산서를 맞춰 봅니다 */
+   async function reconRun_(force) {
+     if (!STATE.reconRaw) return;
+     const month = STATE.reconMonth || STATE.currentMonth || String(STATE.today || '').slice(0, 7);
+     STATE.reconBusy = true;
+     STATE.reconError = '';
+     renderActiveMenu();
+     try {
+       let crm = STATE.reconCrm && STATE.reconCrm.month === month && !force ? STATE.reconCrm.data : null;
+       if (!crm) {
+         crm = await runServer('getPrescriptions', [month, ''], { silent: true });
+         STATE.reconCrm = { month: month, data: crm || { rows: [] } };
+       }
+       const stmt = reconApplyMap_(STATE.reconRaw.rows, STATE.reconHeaderRow || 0, STATE.reconMap || {});
+       if (!stmt.length) throw new Error('정산서에서 품목 줄을 읽지 못했습니다. 아래 [열 매핑]에서 품목명·거래처명 열을 확인해 주세요.');
+       const items = reconMatch_(reconCrmItems_((crm && crm.rows) || []), stmt);
+       STATE.reconResult = {
+         month: month,
+         file: STATE.reconFile,
+         sheet: STATE.reconSheet,
+         items: items,
+         summary: reconSummary_(items),
+         crm건수: ((crm && crm.rows) || []).length,
+         정산서건수: stmt.length
+       };
+     } catch (e) {
+       STATE.reconResult = null;
+       STATE.reconError = isMissingFunctionError_(e)
+         ? '시트 서버에서 처방내역(getPrescriptions)을 불러오지 못했습니다. 로그인 상태와 시트 서버 연결을 확인해 주세요.'
+         : String((e && e.message) || e);
+     }
+     STATE.reconBusy = false;
+     renderActiveMenu();
+   }
+
+   function reconCopyText() {
+     const res = STATE.reconResult;
+     if (!res) { showToast('복사할 대조 결과가 없습니다.'); return; }
+     copyText(reconTextReport_(res), '이의신청용 요약을 복사했습니다. 정산처에 붙여넣어 보내세요.');
+   }
+
+   function reconExportCsv() {
+     const res = STATE.reconResult;
+     if (!res) { showToast('내려받을 대조 결과가 없습니다.'); return; }
+     const blob = new Blob(['\uFEFF' + reconCsvText_(res)], { type: 'text/csv;charset=utf-8;' });
+     const url = URL.createObjectURL(blob);
+     const a = document.createElement('a');
+     a.href = url;
+     a.download = '정산서대조_' + (res.month || '') + '.csv';
+     a.click();
+     URL.revokeObjectURL(url);
+   }
+
+   /** 대조 결과 한 줄 — 표(데스크톱)와 카드(폰)가 같은 내용 */
+   function reconItemCardHtml_(it) {
+     const badge = { ok: 'rc-b-ok', diff: 'rc-b-diff', miss: 'rc-b-miss', only: 'rc-b-only', skip: 'rc-b-diff' }[it.status] || 'rc-b-diff';
+     const label = { ok: '🟢 일치', diff: '🟠 차이', miss: '🔴 누락', only: '🟣 정산서만', skip: '➖ 제외' }[it.status] || it.status;
+     const money = function (n) { return fmtNum(Math.round(Number(n) || 0)); };
+     const diffTxt = (Number(it.차액) > 0 ? '+' : '') + money(it.차액) + '원';
+     return '<div class="m-card rc-card">' +
+         '<div class="m-card-head" style="align-items:flex-start;"><span class="rc-client">' + esc(it.거래처명 || '-') +
+           (it.거래처코드 ? ' <small style="color:var(--muted);font-weight:400;">' + esc(it.거래처코드) + '</small>' : '') + '</span>' +
+           '<span class="rc-b ' + badge + '">' + label + '</span></div>' +
+         '<div style="font-size:12.5px;font-weight:700;line-height:1.45;margin-top:2px;">' + esc(it.품목명 || it.품목명_정산서 || '-') + '</div>' +
+         '<div class="rc-sub">' + esc(it.보험코드 || '-') + ' · ' + esc(it.사유 || '') +
+           (it.비고 ? ' · ' + esc(it.비고) : '') + '</div>' +
+         '<div class="m-card-row"><span class="k">지급액</span><span>우리 ' + money(it.지급액) + ' → 정산서 ' + money(it.정산지급액) + '원</span></div>' +
+         '<div class="m-card-row"><span class="k">처방액</span><span>' + money(it.처방액) + ' → ' + money(it.정산처방액) + '원 · 수량 ' + money(it.수량) + '/' + money(it.정산수량) + '</span></div>' +
+         '<div class="m-card-row"><span class="k">요율</span><span>' + (Number(it.요율) || 0) + '% → ' + (Number(it.정산요율) || 0) + '%</span>' +
+           '<strong class="' + (Number(it.차액) < 0 ? 'rc-diff-neg' : 'rc-diff-pos') + '">' + diffTxt + '</strong></div>' +
+       '</div>';
+   }
+
+   function reconItemsTableHtml_(items) {
+     if (!items.length) return '<tr><td colspan="8" class="center" style="padding:18px;color:var(--muted);">조건에 맞는 줄이 없습니다.</td></tr>';
+     const money = function (n) { return fmtNum(Math.round(Number(n) || 0)); };
+     return items.map(function (it) {
+       const badge = { ok: 'rc-b-ok', diff: 'rc-b-diff', miss: 'rc-b-miss', only: 'rc-b-only', skip: 'rc-b-diff' }[it.status] || 'rc-b-diff';
+       const label = { ok: '일치', diff: '차이', miss: '누락', only: '정산서만', skip: '제외' }[it.status] || it.status;
+       return '<tr>' +
+           '<td><span class="rc-b ' + badge + '">' + label + '</span></td>' +
+           '<td class="rc-client">' + esc(it.거래처명 || '-') + '<div class="rc-sub">' + esc(it.거래처코드 || '') + '</div></td>' +
+           '<td>' + esc(it.품목명 || '-') + (it.품목명_정산서 && it.품목명_정산서 !== it.품목명
+             ? '<div class="rc-sub">정산서: ' + esc(it.품목명_정산서) + '</div>' : '') +
+             '<div class="rc-sub">' + esc(it.보험코드 || '') + '</div></td>' +
+           '<td class="num">' + money(it.수량) + ' / ' + money(it.정산수량) + '</td>' +
+           '<td class="num">' + money(it.처방액) + ' / ' + money(it.정산처방액) + '</td>' +
+           '<td class="num">' + (Number(it.요율) || 0) + '% / ' + (Number(it.정산요율) || 0) + '%</td>' +
+           '<td class="num">' + money(it.지급액) + ' / ' + money(it.정산지급액) + '</td>' +
+           '<td class="num ' + (Number(it.차액) < 0 ? 'rc-diff-neg' : 'rc-diff-pos') + '">' +
+             (Number(it.차액) > 0 ? '+' : '') + money(it.차액) + '</td>' +
+         '</tr>';
+     }).join('');
+   }
+
+   function renderReconPage(container) {
+     const month = STATE.reconMonth || STATE.currentMonth || String(STATE.today || '').slice(0, 7);
+     const head = '<div class="page-header">' +
+         '<h2 class="page-title">🧾 정산서 대조' +
+           '<small style="font-size:12px;color:var(--muted);font-weight:500;"> · MASTER 전용</small></h2>' +
+         '<span class="badge badge-blue">기준월 ' + esc(month) + '</span>' +
+         '<span class="badge badge-muted">이엘파마 정산서 ↔ 처방내역</span>' +
+       '</div>';
+
+     const map = STATE.reconMap || {};
+     const headers = (STATE.reconRaw && STATE.reconRaw.headers) || [];
+     const selectHtml = function (field, label, need) {
+       const cur = map[field] === undefined ? -1 : map[field];
+       const opts = ['<option value="-1">(사용 안 함)</option>'].concat(headers.map(function (h, i) {
+         return '<option value="' + i + '"' + (Number(cur) === i ? ' selected' : '') + '>' +
+           esc(String(h || ('열 ' + (i + 1)))) + '</option>';
+       })).join('');
+       return '<div class="' + (need ? 'rc-need' : '') + '"><label>' + label + (need ? ' *' : '') + '</label>' +
+         '<select onchange="reconSetMap(\'' + field + '\', this.value)">' + opts + '</select></div>';
+     };
+
+     const drop = '<div class="card">' +
+         '<div class="card-title"><span>📄 이엘파마 정산서 올리기</span>' +
+           '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
+             '<select style="max-width:130px;" onchange="reconChangeMonth(this.value)">' + reconMonthOptionsHtml_() + '</select>' +
+             (STATE.reconRaw ? '<button class="btn btn-outline btn-sm" onclick="reconRun_(true)">🔄 다시 대조</button>' : '') +
+             (STATE.reconRaw ? '<button class="btn btn-outline btn-sm" onclick="reconReset()">✕ 파일 바꾸기</button>' : '') +
+           '</span></div>' +
+         '<div class="rc-drop" id="rc-drop" ondragover="reconDragOver(event)" ondragleave="reconDragLeave(event)" ondragenter="reconDragOver(event)" ondrop="reconDropFile(event)">' +
+           (STATE.reconFile
+             ? '<div class="rc-file"><span>📄</span><span class="rc-fname">' + esc(STATE.reconFile) + '</span>' +
+                 (STATE.reconSheet ? '<span class="badge badge-muted">' + esc(STATE.reconSheet) + '</span>' : '') + '</div>'
+             : '') +
+           '<div>정산서 엑셀(<b>.xlsx</b>·<b>.xls</b>) 또는 <b>.csv</b>를 여기에 끌어다 놓거나 파일을 골라 주세요.' +
+             '<br /><small>파일은 서버로 보내지 않고 이 기기 브라우저 안에서만 읽습니다.</small></div>' +
+           '<div class="rc-drop-btns">' +
+             '<button class="btn btn-primary btn-sm" onclick="reconPickFile()">📂 파일 고르기</button>' +
+           '</div>' +
+           '<input type="file" id="rc-file" accept=".xlsx,.xlsm,.xls,.csv,text/csv" style="display:none" onchange="reconFilePicked()" />' +
+         '</div>' +
+         (STATE.reconNote ? '<p class="rc-note" style="margin-top:8px;">ℹ️ ' + esc(STATE.reconNote) + '</p>' : '') +
+         (STATE.reconRaw
+           ? '<div style="margin-top:10px;"><div class="card-title" style="margin-bottom:6px;"><span>🧩 열 매핑</span>' +
+               '<small style="font-weight:500;font-size:11.5px;color:var(--muted);">이름이 달라도 자동으로 찾았습니다 — 다르면 직접 바꿔 주세요</small></div>' +
+               '<div class="rc-map">' +
+                 selectHtml('처방월', '처방월') + selectHtml('거래처명', '거래처명', true) + selectHtml('품목명', '품목명', true) +
+                 selectHtml('보험코드', '보험코드') + selectHtml('수량', '수량') + selectHtml('처방액', '처방액/매출액') +
+                 selectHtml('수수료율', '수수료율') + selectHtml('지급액', '지급액/정산액') +
+               '</div></div>'
+           : '') +
+       '</div>';
+
+     let body = '';
+     if (STATE.reconBusy) {
+       body = '<div class="card"><div class="rc-empty">⏳ 정산서를 읽어 처방내역과 맞춰 보는 중입니다...</div></div>';
+     } else if (STATE.reconError) {
+       body = '<div class="card" style="border-color:#fecaca;">' +
+           '<p style="margin:0 0 8px;font-size:13px;color:var(--danger);line-height:1.6;">' + esc(STATE.reconError) + '</p>' +
+           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+             (STATE.reconRaw ? '<button class="btn btn-outline btn-sm" onclick="reconRun_(true)">🔄 다시 대조</button>' : '') +
+             '<button class="btn btn-outline btn-sm" onclick="reconPickFile()">📂 다른 파일 고르기</button>' +
+           '</div></div>';
+     } else if (!STATE.reconResult) {
+       body = '<div class="card"><div class="card-title"><span>이렇게 대조합니다</span></div>' +
+           '<ol style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.85;color:var(--text);">' +
+             '<li>기준월을 고르고 이엘파마 <b>정산서</b>를 올립니다 (엑셀·CSV).</li>' +
+             '<li>시트의 <b>처방내역</b>과 거래처명(의료기관 접미사·공백 정리) + 보험코드/품목명으로 <b>1:1</b> 맞춰 봅니다.</li>' +
+             '<li><span class="rc-b rc-b-miss">🔴 누락</span> 처방은 있는데 정산서에 없음 · ' +
+               '<span class="rc-b rc-b-diff">🟠 차이</span> 요율·금액이 다름 · ' +
+               '<span class="rc-b rc-b-only">🟣 정산서만</span> 우리 처방내역에 없음 · ' +
+               '<span class="rc-b rc-b-ok">🟢 일치</span>로 나눠 보여 줍니다.</li>' +
+             '<li>결과는 <b>이의신청용 요약 복사</b>·<b>CSV 내려받기</b>로 바로 넘길 수 있습니다.</li>' +
+           '</ol>' +
+           '<p class="rc-note" style="margin-top:8px;">※ 정산서의 수수료율은 보통 <b>50%</b>처럼 <b>%</b>가 붙어 있고, 요율 0%·지급 0원 줄은 정산 대상이 아니어서 <b>제외</b>로 셉니다.</p>' +
+         '</div>';
+     } else {
+       const res = STATE.reconResult;
+       const s = res.summary || reconSummary_([]);
+       const f = STATE.reconFilter || '';
+       const filtered = (res.items || []).filter(function (it) {
+         if (!f) return it.status !== 'skip';
+         return it.status === f;
+       });
+       const chip = function (v, label, n) {
+         return '<button class="btn btn-sm ' + (f === v ? 'btn-primary' : 'btn-outline') + '" onclick="reconSetFilter(\'' + v + '\')">' +
+           label + ' ' + fmtNum(n) + '</button>';
+       };
+       const won = function (n) { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + fmtNum(Math.abs(v)) + '원'; };
+       body = '<div class="card">' +
+           '<div class="card-title"><span>📊 대조 결과</span>' +
+             '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
+               '<button class="btn btn-outline btn-sm" onclick="reconCopyText()">📋 이의신청용 요약 복사</button>' +
+               '<button class="btn btn-outline btn-sm" onclick="reconExportCsv()">⬇ 대조 결과 CSV</button>' +
+             '</span></div>' +
+           '<div class="rc-kpi">' +
+             '<div class="kpi-card"><div class="kpi-label">🟢 일치</div><div class="kpi-val good">' + fmtNum(s.일치) + '건</div>' +
+               '<div class="kpi-sub">전체 ' + fmtNum(s.총건수) + '건</div></div>' +
+             '<div class="kpi-card"><div class="kpi-label">🔴 누락 (처방 O·정산 X)</div><div class="kpi-val bad">' + fmtNum(s.누락) + '건</div>' +
+               '<div class="kpi-sub">예상 ' + won(s.누락액) + '</div></div>' +
+             '<div class="kpi-card"><div class="kpi-label">🟠 요율·금액 차이</div><div class="kpi-val warn">' + fmtNum(s.차이) + '건</div>' +
+               '<div class="kpi-sub">차액 합계 ' + won(s.차이액) + '</div></div>' +
+             '<div class="kpi-card"><div class="kpi-label">🟣 정산서만</div><div class="kpi-val">' + fmtNum(s.정산서만) + '건</div>' +
+               '<div class="kpi-sub">' + won(s.정산서만액) + '</div></div>' +
+           '</div>' +
+           '<p class="rc-note">지급액 합계 — 우리 예상 <b>' + won(s.crm지급) + '</b> / 정산서 <b>' + won(s.정산지급) + '</b> → ' +
+             '<b class="' + (s.합계차액 < 0 ? 'rc-diff-neg' : 'rc-diff-pos') + '">차액 ' + won(s.합계차액) + '</b>' +
+             ' · 정산서 ' + fmtNum(res.정산서건수) + '줄 / 처방내역 ' + fmtNum(res.crm건수) + '줄' +
+             (s.제외 ? ' · 요율 0% 제외 ' + fmtNum(s.제외) + '줄' : '') + '</p>' +
+           '<div class="toolbar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
+             chip('', '전체', s.총건수) + chip('miss', '🔴 누락', s.누락) + chip('diff', '🟠 차이', s.차이) +
+             chip('only', '🟣 정산서만', s.정산서만) + chip('ok', '🟢 일치', s.일치) +
+           '</div>' +
+           '<div class="table-wrap desktop-table"><table><thead><tr>' +
+             '<th>상태</th><th>거래처</th><th>품목</th><th class="num">수량 (우리/정산서)</th>' +
+             '<th class="num">처방액 (우리/정산서)</th><th class="num">요율 (우리/정산서)</th>' +
+             '<th class="num">지급액 (우리/정산서)</th><th class="num">차액</th>' +
+           '</tr></thead><tbody>' + reconItemsTableHtml_(filtered) + '</tbody></table></div>' +
+           '<div class="mobile-cards">' + (filtered.length
+             ? filtered.map(reconItemCardHtml_).join('')
+             : '<div class="rc-empty">조건에 맞는 줄이 없습니다.</div>') + '</div>' +
+         '</div>';
+     }
+
+     container.innerHTML = head + drop + body;
+   }
+
+   // =========================================================================
+   // 8-C. v1.46 — 💬 원장님 카톡 전송용 '10초 스위칭 카드'
+   //   · 지금 보는 품목(타사 제품 · 처방 약 · 담은 품목)과 «같은 성분» 우리 취급 품목 1~2개를
+   //     골라 카톡에 붙일 글과 저장할 카드 이미지(PNG)를 만듭니다.
+   //   · 절대 금지: 수수료율(%) · 수수료액 · 실손 표현 — 원장님께 바로 가는 자료입니다.
+   //   · 카톡 글과 이미지는 «같은 모델(kcCardModel_)» 에서 나와 내용이 어긋나지 않습니다.
+   // =========================================================================
+   const KCARD = {
+     base: null,          // { 품목명, 제약사, 약가, 규격, 보험코드, 성분명, 성분키, 급여구분, priceLabel, 출처 }
+     picks: {},           // 키 → 우리 제품
+     order: [],           // 고른 순서
+     candidates: [],      // 같은 성분 우리 취급 품목
+     notice: '',
+     error: '',
+     query: '',
+     results: null,
+     searchBusy: false
+   };
+
+   /** onclick 안에 넣을 값 — 따옴표·역슬래시를 빼서 인라인 핸들러가 깨지지 않게 */
+   function kcArgSafe_(v) {
+     return String(v === null || v === undefined ? '' : v).replace(/['"\\]/g, '');
+   }
+
+   function kcKeyOf_(o) {
+     const x = o || {};
+     return String(x.보험코드 || x.제품명 || x.품목명 || '');
+   }
+
+   /** 여러 화면의 품목 모양을 카드 기준 약(base) 하나로 맞춤니다 */
+   function kcBaseOf_(obj, kind, priceLabel) {
+     const o = obj || {};
+     const price = Number(o.약가 || o.기준단가 || o.단가 || 0) || 0;
+     return {
+       품목명: String(o.품목명 || o.제품명 || '').trim(),
+       제약사: String(o.제약사 || '').trim(),
+       약가: Math.round(price),
+       규격: String(o.규격 || '').trim(),
+       보험코드: String(o.보험코드 || '').trim(),
+       성분명: String(o.성분명 || '').trim(),
+       성분키: String(o.성분키 || '').trim(),
+       급여구분: String(o.급여구분 || '').trim(),
+       priceLabel: priceLabel || '약가',
+       출처: kind || ''
+     };
+   }
+
+   /** 제약사 이름 비교 키 — '(주)'·'주식회사'·공백을 떼고 같은 회사로 */
+   function kcMakerKey_(v) {
+     return String(v === null || v === undefined ? '' : v)
+       .replace(/\(주\)|주식회사|\(유\)|유한회사|㈜/g, '')
+       .replace(/\s/g, '')
+       .toLowerCase();
+   }
+
+   /** 같은 성분 우리 취급 품목 — 성분키 우선, 없으면 성분명 정규화로 찾기 (가격 싼 순) */
+   function kcCandidatesFor_(base, products) {
+     const b = base || {};
+     const key = String(b.성분키 || '').trim() || tpIngKey_({ 성분명: b.성분명 });
+     const bName = reconNameKey_(b.성분명 || '');
+     const bCode = reconCodeKey_(b.보험코드);
+     const out = [];
+     (products || []).forEach(function (p) {
+       const pKey = tpIngKey_(p);
+       const pName = reconNameKey_(p.성분명 || '');
+       let hit = false;
+       if (key && pKey && pKey === key) hit = true;
+       if (!hit && key && String(p.성분키 || '').indexOf('+') !== -1) {
+         hit = String(p.성분키).split('+').map(function (x) { return String(x || '').trim(); }).indexOf(key) !== -1;
+       }
+       if (!hit && bName && pName && bName === pName) hit = true;
+       if (!hit && !key && bName && pName && bName.length >= 2 &&
+           (pName.indexOf(bName) !== -1 || bName.indexOf(pName) !== -1)) hit = true;
+       if (!hit) return;
+       if (bCode && reconCodeKey_(p.보험코드) === bCode) return;      // 같은 약은 빼기
+       const sameName = reconNameKey_(p.제품명 || p.품목명) === reconNameKey_(b.품목명);
+       const sameMaker = kcMakerKey_(p.제약사) === kcMakerKey_(b.제약사);
+       if (sameName && sameMaker) return;                             // 이름·제약사가 같은 같은 제품은 추천하지 않음
+       out.push(p);
+     });
+     out.sort(function (a, c) { return (Number(a.기준단가) || 0) - (Number(c.기준단가) || 0); });
+     return out;
+   }
+
+   /** 약가 비교 — 포장 수량이 다르면 낱개 기준으로 (diff > 0 이면 우리가 저렴) */
+   function kcPriceCmp_(base, our) {
+     const bP = Math.round(Number(base && base.약가) || 0);
+     const oP = Math.round(Number(our && our.기준단가) || 0);
+     if (!bP || !oP) return { basis: '', basePrice: bP, ourPrice: oP, baseUnit: bP, ourUnit: oP, diff: 0, known: false };
+     const bPack = tpPackQty_(base && base.규격);
+     const oPack = tpPackQty_(our && our.규격);
+     /* 포장 수량이 같으면 적힌 약가 그대로, 다르면 낱개로 환산해 비교 */
+     const perUnit = bPack !== oPack;
+     const bU = perUnit ? Math.round(bP / bPack) : bP;
+     const oU = perUnit ? Math.round(oP / oPack) : oP;
+     return { basis: perUnit ? '낱개' : '약가', basePrice: bP, ourPrice: oP, baseUnit: bU, ourUnit: oU, diff: bU - oU, known: true };
+   }
+
+   /** 카톡 글·카드 이미지가 함께 쓰는 내용 모델 (수수료 관련 항목은 넣지 않습니다) */
+   function kcCardModel_(base, picks, opts) {
+     const o = opts || {};
+     const b = base || {};
+     const rows = (picks || []).map(function (p) {
+       const cmp = kcPriceCmp_(b, p);
+       return {
+         품목명: String(p.제품명 || p.품목명 || '').trim(),
+         제약사: String(p.제약사 || '').trim(),
+         규격: String(p.규격 || '').trim(),
+         급여구분: String(p.급여구분 || '').trim(),
+         약가: Math.round(Number(p.기준단가 || p.약가) || 0),
+         cmp: cmp
+       };
+     });
+     const totalSave = rows.reduce(function (a, r) { return a + (r.cmp.diff > 0 ? r.cmp.diff : 0); }, 0);
+     return {
+       title: '처방 약 바꿔보기',
+       brand: String(o.회사명 || (STATE.settings && STATE.settings.회사명) || '수메디팜'),
+       담당: String(o.담당 || (STATE.settings && STATE.settings.담당자명) || '최충의'),
+       연락처: String(o.연락처 || (STATE.settings && STATE.settings.담당자연락처) || '010-2227-8668'),
+       date: String(o.date || STATE.today || ''),
+       성분: String(b.성분명 || '').trim() ? ingText_(String(b.성분명).trim()) : '',
+       base: {
+         품목명: String(b.품목명 || '').trim(),
+         제약사: String(b.제약사 || '').trim(),
+         규격: String(b.규격 || '').trim(),
+         성분: String(b.성분명 || '').trim(),
+         약가: Math.round(Number(b.약가) || 0),
+         priceLabel: b.priceLabel || '약가'
+       },
+       rows: rows,
+       totalSave: totalSave,
+       note: '약가는 건강보험 고시 기준입니다. 실제 처방·조제는 원장님 판단과 허가사항을 따릅니다.'
+     };
+   }
+
+   /** 카톡에 붙여넣을 글 — % 기호를 쓰지 않습니다 (수수료율로 오해되지 않게) */
+   function kcCardText_(base, picks, opts) {
+     const m = kcCardModel_(base, picks, opts);
+     const won = function (n) { return fmtNum(Math.round(Number(n) || 0)) + '원'; };
+     const L = [];
+     L.push('[' + m.brand + '] ' + m.title);
+     L.push('');
+     L.push('▶ 지금 처방');
+     L.push('· ' + (m.base.품목명 || '-') + (m.base.제약사 ? ' (' + m.base.제약사 + ')' : ''));
+     if (m.base.약가 || m.base.규격) {
+       L.push('  ' + [m.base.약가 ? m.base.priceLabel + ' ' + won(m.base.약가) : '', m.base.규격].filter(Boolean).join(' / '));
+     }
+     if (m.성분) L.push('  성분 ' + m.성분);
+     L.push('');
+     L.push('▶ 같은 성분 대체 제안');
+     if (!m.rows.length) L.push('· (고른 품목 없음)');
+     m.rows.forEach(function (r, i) {
+       L.push((i + 1) + ') ' + (r.품목명 || '-') + (r.제약사 ? ' (' + r.제약사 + ')' : ''));
+       L.push('   ' + [r.규격, r.급여구분, r.약가 ? '약가 ' + won(r.약가) : ''].filter(Boolean).join(' · '));
+       if (r.cmp && r.cmp.known) {
+         if (r.cmp.diff > 0) L.push('   → ' + won(r.cmp.diff) + ' 저렴' + (r.cmp.basis === '낱개' ? ' (1개 기준)' : ''));
+         else if (r.cmp.diff < 0) L.push('   → ' + won(-r.cmp.diff) + ' 높음' + (r.cmp.basis === '낱개' ? ' (1개 기준)' : ''));
+         else L.push('   → 같은 약가');
+       }
+     });
+     if (m.totalSave) {
+       L.push('');
+       L.push('· 같은 성분으로 바꾸면 1회 ' + won(m.totalSave) + ' 저렴합니다');
+     }
+     L.push('');
+     L.push('※ ' + m.note);
+     const who = [m.brand, m.담당, m.연락처].filter(Boolean).join(' ');
+     if (who) L.push('※ 문의: ' + who);
+     return L.join('\n');
+   }
+
+   // ---------------------------------------------------------------- 카드 이미지 (canvas)
+   function kcRoundRect_(ctx, x, y, w, h, r) {
+     const rr = Math.min(r, h / 2, w / 2);
+     ctx.beginPath();
+     ctx.moveTo(x + rr, y);
+     ctx.lineTo(x + w - rr, y);
+     ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+     ctx.lineTo(x + w, y + h - rr);
+     ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+     ctx.lineTo(x + rr, y + h);
+     ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+     ctx.lineTo(x, y + rr);
+     ctx.quadraticCurveTo(x, y, x + rr, y);
+     ctx.closePath();
+   }
+
+   function kcFont_(ctx, size, weight) {
+     ctx.font = (weight || 400) + ' ' + size + 'px Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+   }
+
+   function kcWrap_(ctx, text, maxW) {
+     const s = String(text === null || text === undefined ? '' : text);
+     if (!s) return [''];
+     const out = [];
+     let line = '';
+     for (let i = 0; i < s.length; i++) {
+       const ch = s.charAt(i);
+       if (ch === '\n') { out.push(line); line = ''; continue; }
+       const next = line + ch;
+       if (ctx.measureText(next).width > maxW && line) { out.push(line); line = ch; }
+       else line = next;
+     }
+     out.push(line);
+     return out;
+   }
+
+   /** 카드를 그립니다 — 반환값은 마지막 y (높이 계산에도 씁니다) */
+   function kcDrawCard_(ctx, m, W) {
+     const pad = 30;
+     const maxW = W - pad * 2;
+     let y = 0;
+     ctx.textBaseline = 'top';
+     ctx.fillStyle = '#ffffff';
+     ctx.fillRect(0, 0, W, 2000);
+
+     // 머리
+     y = pad;
+     kcFont_(ctx, 15, 800);
+     ctx.fillStyle = '#1d4ed8';
+     ctx.fillText(m.brand, pad, y);
+     kcFont_(ctx, 12, 500);
+     ctx.fillStyle = '#64748b';
+     const dateTxt = String(m.date || '').replace(/-/g, '.') || '';
+     ctx.textAlign = 'right';
+     ctx.fillText(dateTxt, W - pad, y + 2);
+     ctx.textAlign = 'left';
+     y += 24;
+     kcFont_(ctx, 25, 800);
+     ctx.fillStyle = '#0f172a';
+     ctx.fillText(m.title, pad, y);
+     y += 38;
+     ctx.fillStyle = '#0f172a';
+     ctx.fillRect(pad, y, maxW, 3);
+     y += 20;
+
+     // 지금 처방
+     const section = function (t, color) {
+       kcFont_(ctx, 13, 800);
+       ctx.fillStyle = color || '#64748b';
+       ctx.fillText(t, pad, y);
+       y += 22;
+     };
+     section('지금 처방');
+     kcFont_(ctx, 19, 800);
+     ctx.fillStyle = '#0f172a';
+     kcWrap_(ctx, m.base.품목명 || '-', maxW).forEach(function (ln) {
+       ctx.fillText(ln, pad, y);
+       y += 26;
+     });
+     const baseSub = [m.base.제약사, m.base.규격].filter(Boolean).join(' · ');
+     if (baseSub) {
+       kcFont_(ctx, 13, 500);
+       ctx.fillStyle = '#475569';
+       kcWrap_(ctx, baseSub, maxW).forEach(function (ln) {
+         ctx.fillText(ln, pad, y);
+         y += 19;
+       });
+     }
+     if (m.base.약가) {
+       kcFont_(ctx, 15, 700);
+       ctx.fillStyle = '#0f172a';
+       ctx.fillText(m.base.priceLabel + ' ' + fmtNum(m.base.약가) + '원', pad, y);
+       y += 24;
+     }
+     if (m.성분) {
+       kcFont_(ctx, 12.5, 500);
+       ctx.fillStyle = '#64748b';
+       kcWrap_(ctx, '성분 ' + m.성분, maxW).forEach(function (ln) {
+         ctx.fillText(ln, pad, y);
+         y += 17;
+       });
+     }
+     y += 10;
+     ctx.fillStyle = '#e2e8f0';
+     ctx.fillRect(pad, y, maxW, 1);
+     y += 16;
+
+     // 대체 제안
+     section('같은 성분 대체 제안', '#15803d');
+     if (!m.rows.length) {
+       kcFont_(ctx, 14, 500);
+       ctx.fillStyle = '#94a3b8';
+       ctx.fillText('(고른 품목이 없습니다)', pad, y);
+       y += 24;
+     }
+     m.rows.forEach(function (r, i) {
+       kcFont_(ctx, 18, 800);
+       ctx.fillStyle = '#0f172a';
+       kcWrap_(ctx, (i + 1) + '. ' + (r.품목명 || '-'), maxW - 8).forEach(function (ln) {
+         ctx.fillText(ln, pad, y);
+         y += 25;
+       });
+       const sub = [r.제약사, r.규격, r.급여구분].filter(Boolean).join(' · ');
+       if (sub) {
+         kcFont_(ctx, 13, 500);
+         ctx.fillStyle = '#475569';
+         kcWrap_(ctx, sub, maxW - 8).forEach(function (ln) {
+           ctx.fillText(ln, pad, y);
+           y += 19;
+         });
+       }
+       const bits = [];
+       if (r.약가) bits.push('약가 ' + fmtNum(r.약가) + '원');
+       if (r.cmp && r.cmp.known) {
+         if (r.cmp.diff > 0) bits.push(fmtNum(r.cmp.diff) + '원 저렴' + (r.cmp.basis === '낱개' ? ' (1개 기준)' : ''));
+         else if (r.cmp.diff < 0) bits.push(fmtNum(-r.cmp.diff) + '원 높음');
+         else bits.push('같은 약가');
+       }
+       if (bits.length) {
+         kcFont_(ctx, 14, 800);
+         const save = r.cmp && r.cmp.known && r.cmp.diff > 0;
+         const loss = r.cmp && r.cmp.known && r.cmp.diff < 0;
+         ctx.fillStyle = save ? '#15803d' : (loss ? '#b91c1c' : '#334155');
+         ctx.fillText(bits.join(' · '), pad, y);
+         y += 23;
+       }
+       if (i < m.rows.length - 1) {
+         /* 다음 품목과 구분선만 — 글자 위에 배경을 덧칠하지 않습니다 */
+         y += 8;
+         ctx.fillStyle = '#e2e8f0';
+         ctx.fillRect(pad, y, maxW, 1);
+         y += 14;
+       }
+     });
+
+     if (m.totalSave) {
+       y += 8;
+       kcRoundRect_(ctx, pad, y, maxW, 40, 8);
+       ctx.fillStyle = '#ecfdf5';
+       ctx.fill();
+       kcFont_(ctx, 15, 800);
+       ctx.fillStyle = '#15803d';
+       ctx.fillText('같은 성분으로 바꾸면 1회 ' + fmtNum(m.totalSave) + '원 저렴', pad + 12, y + 12);
+       y += 40;
+     }
+
+     y += 18;
+     ctx.fillStyle = '#e2e8f0';
+     ctx.fillRect(pad, y, maxW, 1);
+     y += 12;
+     kcFont_(ctx, 11.5, 500);
+     ctx.fillStyle = '#64748b';
+     kcWrap_(ctx, '※ ' + m.note, maxW).forEach(function (ln) {
+       ctx.fillText(ln, pad, y);
+       y += 16;
+     });
+     const who = [m.담당, m.연락처].filter(Boolean).join(' · ');
+     if (who) {
+       y += 4;
+       kcFont_(ctx, 12, 700);
+       ctx.fillStyle = '#1d4ed8';
+       ctx.fillText(m.brand + ' ' + who, pad, y);
+       y += 18;
+     }
+     return y + pad;
+   }
+
+   /** 화면 선명도(dpr)에 맞춰 카드 캔버스를 그리고 높이를 잠급니다 */
+   function kcRenderCanvas_(canvas, m) {
+     const dpr = Math.min(3, Math.max(1.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 2));
+     const W = 660;
+     canvas.width = Math.round(W * dpr);
+     canvas.height = Math.round(120 * dpr);
+     let ctx = canvas.getContext('2d');
+     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+     const h = kcDrawCard_(ctx, m, W);
+     canvas.width = Math.round(W * dpr);
+     canvas.height = Math.round(h * dpr);
+     ctx = canvas.getContext('2d');
+     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+     kcDrawCard_(ctx, m, W);
+     return canvas;
+   }
+
+   // ---------------------------------------------------------------- 모달 내용
+   function kcBaseLineHtml_(b) {
+     if (!b) return '<div class="kc-meta">기존 약을 아직 고르지 않았습니다.</div>';
+     const price = b.약가 ? b.priceLabel + ' ' + fmtNum(b.약가) + '원' : '';
+     return '<div class="kc-line"><span class="kc-tag old">기존 약</span>' +
+         '<span class="kc-nm">' + esc(b.품목명 || '-') + '</span>' +
+         '<span class="kc-price">' + esc(price) + '</span></div>' +
+       '<div class="kc-meta">' + esc([b.제약사, b.규격, b.성분명 ? '성분 ' + b.성분명 : ''].filter(Boolean).join(' · ')) + '</div>';
+   }
+
+   function kcCurrentPicks_() {
+     return (KCARD.order || []).map(function (k) { return KCARD.picks[k]; }).filter(Boolean);
+   }
+
+   function kcModelNow_() {
+     return kcCardModel_(KCARD.base, kcCurrentPicks_(), {});
+   }
+
+   function kcRenderModalBody_() {
+     const el = document.getElementById('kc-body');
+     if (!el) return;
+     const b = KCARD.base;
+     const picks = kcCurrentPicks_();
+     const m = kcModelNow_();
+     const text = kcCardText_(KCARD.base, picks, {});
+     const cands = KCARD.candidates || [];
+     const rowsHtml = cands.length
+       ? cands.slice(0, 12).map(function (p) {
+           const k = kcKeyOf_(p);
+           const on = Boolean(KCARD.picks[k]);
+           const cmp = kcPriceCmp_(b || {}, p);
+           const bits = [];
+           if (p.규격) bits.push(esc(p.규격));
+           if (p.급여구분) bits.push(esc(p.급여구분));
+           let diffTxt = '';
+           if (cmp.known) {
+             if (cmp.diff > 0) diffTxt = '<span class="kc-save">' + fmtNum(cmp.diff) + '원 저렴' + (cmp.basis === '낱개' ? ' (1개)' : '') + '</span>';
+             else if (cmp.diff < 0) diffTxt = '<span class="kc-loss">' + fmtNum(-cmp.diff) + '원 높음</span>';
+             else diffTxt = '<span class="kc-meta">같은 약가</span>';
+           }
+           return '<label class="kc-pick ' + (on ? 'on' : '') + '">' +
+             '<input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="kcTogglePick(\'' + esc(kcArgSafe_(k)) + '\', this.checked)" />' +
+             '<div class="kc-pick-main">' +
+               '<span class="kc-nm">' + esc(p.제품명 || p.품목명) + '</span> <span class="kc-meta">(' + esc(p.제약사 || '제약사 미상') + ')</span>' +
+               '<div class="kc-meta">' + bits.join(' · ') + (p.성분명 ? ' · ' + ingLabel_(p.성분명) : '') + '</div>' +
+               '<div class="kc-line" style="margin-top:2px;"><span>약가 ' + fmtNum(p.기준단가) + '원</span><span class="kc-price">' + diffTxt + '</span></div>' +
+             '</div></label>';
+         }).join('')
+       : '<div class="card" style="padding:10px;color:var(--muted);font-size:12.5px;line-height:1.6;">' +
+           '이 품목과 <b>같은 성분</b>의 우리 취급 품목을 찾지 못했습니다. 아래에서 기존 약을 바꿔 보거나,' +
+           ' 제품마스터에 성분명이 있는지 확인해 주세요.</div>';
+
+     const results = (KCARD.results && KCARD.results.items) || [];
+     el.innerHTML =
+       '<div class="kc-base">' + kcBaseLineHtml_(b) +
+         '<div class="toolbar" style="margin-top:6px;gap:6px;">' +
+           '<input type="text" id="kc-q" style="flex:1;min-width:140px;" placeholder="기존 약(타사·오리지널) 이름·성분으로 찾기" value="' + esc(KCARD.query || '') + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();kcSearchBase_();}" />' +
+           '<button class="btn btn-outline btn-sm" onclick="kcSearchBase_()">' + (KCARD.searchBusy ? '찾는 중...' : '🔎 찾기') + '</button>' +
+         '</div>' +
+         (results.length
+           ? '<div style="margin-top:6px;max-height:150px;overflow-y:auto;">' + results.map(function (r) {
+               const label = esc(r.품목명 || '') + ' <span class="kc-meta">' + esc([r.제약사, r.규격, r.약가 ? '약가 ' + fmtNum(r.약가) + '원' : ''].filter(Boolean).join(' · ')) + '</span>';
+               return '<button class="btn btn-outline btn-sm" style="display:block;width:100%;text-align:left;margin-bottom:4px;" onclick="kcPickBase(\'' + esc(kcArgSafe_(r.보험코드)) + '\')">' + label + '</button>';
+             }).join('') + '</div>'
+           : '') +
+       '</div>' +
+       '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:10px 0 5px;">같은 성분 우리 취급 품목 (' + cands.length + ') — 1~2개를 고르세요</div>' +
+       rowsHtml +
+       '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:12px 0 4px;">보낼 글 미리보기</div>' +
+       '<textarea class="kc-text" id="kc-text" spellcheck="false">' + esc(text) + '</textarea>' +
+       '<div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6;">' +
+         '카톡 글과 카드 이미지에는 <b>수수료·실손</b> 관련 내용을 넣지 않습니다. 글은 보내기 전에 직접 고칠 수 있습니다.</div>';
+
+     const shareBtn = document.getElementById('kc-share-btn');
+     if (shareBtn) {
+       const can = (typeof navigator !== 'undefined') && navigator.canShare && (typeof File !== 'undefined');
+       shareBtn.style.display = can ? '' : 'none';
+     }
+   }
+
+   function kcTogglePick(key, on) {
+     const k = String(key || '');
+     const p = (KCARD.candidates || []).filter(function (x) {
+       return kcKeyOf_(x) === k || kcArgSafe_(kcKeyOf_(x)) === k;
+     })[0];
+     if (!p) return;
+     const kk = kcKeyOf_(p);                              // 저장·조회는 언제나 원래 키로
+     if (on) {
+       if (!KCARD.picks[kk]) { KCARD.picks[kk] = p; KCARD.order.push(kk); }
+       if (KCARD.order.length > 2) {                    // 1~2개까지
+         const first = KCARD.order.shift();
+         delete KCARD.picks[first];
+         showToast('우리 제품은 2개까지 고를 수 있습니다 — 먼저 고른 품목을 뺐습니다.');
+       }
+     } else {
+       delete KCARD.picks[kk];
+       KCARD.order = KCARD.order.filter(function (x) { return x !== kk; });
+     }
+     kcRenderModalBody_();
+   }
+
+   function kcSearchBase_() {
+     const el = document.getElementById('kc-q');
+     const q = String(el ? el.value : KCARD.query || '').trim();
+     KCARD.query = q;
+     if (!q) { showToast('기존 약 이름이나 성분명을 넣어 주세요.'); return; }
+     KCARD.searchBusy = true;
+     kcRenderModalBody_();
+     runServer('searchElpharmaProducts', [q, 20], { silent: true }).then(function (res) {
+       KCARD.results = res || { items: [] };
+     }).catch(function (e) {
+       KCARD.results = null;
+       showToast('기존 약을 찾지 못했습니다: ' + friendlyError_(e));
+     }).then(function () {
+       KCARD.searchBusy = false;
+       kcRenderModalBody_();
+     });
+   }
+
+   function kcPickBase(code) {
+     const list = (KCARD.results && KCARD.results.items) || [];
+     const want = String(code || '');
+     const it = list.filter(function (x) {
+       return String(x.보험코드 || '') === want || kcArgSafe_(x.보험코드) === want;
+     })[0];
+     if (!it) return;
+     KCARD.base = kcBaseOf_(it, '처방 약', '약가');
+     KCARD.candidates = kcCandidatesFor_(KCARD.base, STATE.products);
+     KCARD.picks = {};
+     KCARD.order = [];
+     kcAutoPick_();
+     kcRenderModalBody_();
+   }
+
+   /** 가장 저렴한 같은 성분 품목 1개를 자동으로 담아 둡니다 (바꿀 수 있음) */
+   function kcAutoPick_() {
+     const c = (KCARD.candidates || [])[0];
+     if (!c) return;
+     const k = kcKeyOf_(c);
+     KCARD.picks[k] = c;
+     KCARD.order = [k];
+   }
+
+   function kcOpenCard_(base, notice) {
+     KCARD.base = base;
+     KCARD.notice = notice || '';
+     KCARD.error = '';
+     KCARD.query = '';
+     KCARD.results = null;
+     KCARD.candidates = kcCandidatesFor_(base, STATE.products);
+     KCARD.picks = {};
+     KCARD.order = [];
+     kcAutoPick_();
+     kcRenderModalBody_();
+     openModal('kc-modal');
+   }
+
+   /** 타사단가표 성분 묶음에서 열기 — 타사 제품(가장 싼 조건)이 기존 약 */
+   function kcOpenFromTp(key) {
+     const g = (tpGroupsView_() || []).filter(function (x) { return String(x.key) === String(key); })[0];
+     if (!g) { showToast('이 성분의 단가표 정보를 찾지 못했습니다.'); return; }
+     const tp = (g.products || []).filter(function (p) { return p.best; })[0] || (g.products || [])[0];
+     if (!tp) { showToast('같은 성분 타사 제품이 없습니다.'); return; }
+     const tier = (tp.best && tp.best.tier) || {};
+     const packPrice = Math.round(Number(tier.단가 || 0)) ||
+       (tp.best ? Math.round(Number(tp.best.unit) * Math.max(1, tpPackQty_(tp.규격))) : 0);
+     const base = kcBaseOf_({ 품목명: tp.제품명, 제약사: tp.제약사, 규격: tp.규격, 약가: packPrice,
+       성분명: tp.성분명, 성분키: tp.성분키 }, '타사단가표', '단가');
+     kcOpenCard_(base, '타사단가표의 가장 싼 조건을 기존 약 기준으로 잡았습니다.');
+   }
+
+   /** 약 검색·금기 화면에서 열기 — 성분의 대표 오리지널이 기존 약 */
+   function kcOpenFromDrug(key, ingName) {
+     const r = STATE.drugResult || {};
+     const g = (r.groups || []).filter(function (x) { return String(x.key) === String(key); })[0];
+     const first = g && (g.items || [])[0];
+     const orig = switchOriginalOf_({ 성분키: key, 성분: ingName || (g && g.성분명) || '' });
+     const base = kcBaseOf_(orig
+       ? { 품목명: orig, 성분명: (g && g.성분명) || ingName || '', 성분키: key }
+       : { 품목명: (first && first.품목명) || ingName || '', 제약사: (first && first.제약사) || '',
+           규격: (first && first.규격) || '', 약가: (first && first.약가) || 0,
+           성분명: (g && g.성분명) || ingName || '', 성분키: key }, '약 검색', '약가');
+     kcOpenCard_(base, orig ? '대표 오리지널을 기존 약으로 잡았습니다 — 약가는 아래에서 기존 약을 찾아 바꿔 주세요.' : '');
+   }
+
+   /** 💊 경구제 셋팅의 담은 품목에서 열기 — 첫 품목의 대표 오리지널이 기존 약 */
+   function kcOpenFromGuide() {
+     const list = (typeof guidePickedList_ === 'function') ? guidePickedList_() : [];
+     const item = list[0];
+     if (!item) { showToast('먼저 성분을 담아 주세요.'); return; }
+     const p = (STATE.products || []).filter(function (x) { return reconCodeKey_(x.보험코드) === reconCodeKey_(item.보험코드); })[0] || item;
+     const ing = String(p.성분명 || '').trim();
+     const orig = switchOriginalOf_(p);
+     const base = kcBaseOf_(orig
+       ? { 품목명: orig, 성분명: ing, 성분키: p.성분키 || '' }
+       : { 품목명: p.제품명 || p.품목명, 제약사: p.제약사, 규격: p.규격, 약가: p.기준단가 || p.약가,
+           성분명: ing, 성분키: p.성분키 || '' }, '처방 셋팅', '약가');
+     kcOpenCard_(base, '');
+   }
+
+   /** 📋 카톡 텍스트 복사 — 사용자가 고친 글이 있으면 그것을 */
+   function kcCopyText() {
+     const ta = document.getElementById('kc-text');
+     const typed = ta ? String(ta.value || '') : '';
+     if (typed && typed.trim()) { copyText(typed, '카톡에 붙여넣을 글을 복사했습니다.'); return; }
+     const m = kcModelNow_();
+     if (!m.rows.length) { showToast('먼저 우리 제품을 1개 이상 골라 주세요.'); return; }
+     copyText(kcCardText_(KCARD.base, kcCurrentPicks_(), {}), '카톡에 붙여넣을 글을 복사했습니다.');
+   }
+
+   function kcFileName_() {
+     const d = String(STATE.today || '').replace(/[^0-9]/g, '') || 'card';
+     const nm = String((KCARD.base && KCARD.base.품목명) || '').replace(/[\\\/:*?"<>|]/g, '').slice(0, 24);
+     return '수메디팜_스위칣카드_' + d + (nm ? '_' + nm : '') + '.png';
+   }
+
+   function kcSaveImage() {
+     const picks = kcCurrentPicks_();
+     if (!picks.length) { showToast('먼저 우리 제품을 1개 이상 골라 주세요.'); return; }
+     try {
+       const canvas = document.createElement('canvas');
+       kcRenderCanvas_(canvas, kcModelNow_());
+       const name = kcFileName_();
+       canvas.toBlob(function (blob) {
+         if (!blob) { showToast('이미지를 만들지 못했습니다. 다시 시도해 주세요.'); return; }
+         const url = URL.createObjectURL(blob);
+         const a = document.createElement('a');
+         a.href = url;
+         a.download = name;
+         a.click();
+         setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+         showToast('카드 이미지를 저장했습니다. 카톡에서 사진으로 보내세요.');
+       }, 'image/png');
+     } catch (e) {
+       showToast('이미지를 만들지 못했습니다: ' + String((e && e.message) || e));
+     }
+   }
+
+   function kcShareImage() {
+     const picks = kcCurrentPicks_();
+     if (!picks.length) { showToast('먼저 우리 제품을 1개 이상 골라 주세요.'); return; }
+     try {
+       const canvas = document.createElement('canvas');
+       kcRenderCanvas_(canvas, kcModelNow_());
+       const name = kcFileName_();
+       const text = kcCardText_(KCARD.base, picks, {});
+       canvas.toBlob(function (blob) {
+         if (!blob) { showToast('이미지를 만들지 못했습니다.'); return; }
+         const file = new File([blob], name, { type: 'image/png' });
+         if (navigator.canShare && navigator.canShare({ files: [file] })) {
+           navigator.share({ files: [file], text: text }).catch(function () { /* 사용자가 취소 */ });
+         } else {
+           showToast('이 브라우저는 공유를 지원하지 않습니다. [이미지 카드 저장]을 이용해 주세요.');
+         }
+       }, 'image/png');
+     } catch (e) {
+       showToast('공유를 열지 못했습니다: ' + String((e && e.message) || e));
      }
    }
 
