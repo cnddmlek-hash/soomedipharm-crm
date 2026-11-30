@@ -1324,6 +1324,11 @@ function addTxRow_(obj) {
   __SHEETS['거래내역'].push(row);
   return row;
 }
+/** 거래처코드로 행 하나 찾기 (v1.45 테스트용) */
+function wx_(rows, code) {
+  return (rows || []).filter(function (r) { return r && r.거래처코드 === code; })[0] || null;
+}
+
 function perfMgr_(res, name) {
   return (res.managers || []).filter(function (m) { return m.담당자 === name; })[0];
 }
@@ -1955,7 +1960,7 @@ t('v1.44 API: 사진 판독·증빙 함수가 공개 목록에 있음', function
    'getPrescriptionProofZip', 'deletePrescriptionProof'].forEach(function (n) {
     ok(typeof api[n] === 'function', '공개 API 에 ' + n + ' 가 없습니다');
   });
-  eq(APP_VERSION, 'v1.44', 'APP_VERSION');
+  eq(APP_VERSION, 'v1.45', 'APP_VERSION');
 });
 
 t('v1.44 처방증빙 시트 헤더', function () {
@@ -2179,6 +2184,189 @@ t('v1.44 판독: 빈 사진은 안내 오류', function () {
   var r = analyzePrescriptionPhotos({ photos: [{ base64: '' }] }, TOKEN);
   ok(r && r.success === true, '예외 대신 안내를 돌려줘야 함');
   ok(/사진/.test(String(r.message)), '안내 문구에 사진 안내: ' + r.message);
+});
+
+
+// ============================================================================
+// v1.45 — 오늘 챙길 거래처(경과일) · 이번 달 예상 정산서 · 평문 비밀번호 일괄 해시
+// ============================================================================
+t('v1.45 API: 정산서·평문 해시 함수가 공개 목록에 있음', function () {
+  var api = apiFunctions_();
+  ['getMonthlySettlement', 'migratePlainPasswords'].forEach(function (n) {
+    ok(typeof api[n] === 'function', '공개 API 에 ' + n + ' 가 없습니다');
+  });
+  eq(APP_VERSION, 'v1.45', 'APP_VERSION');
+});
+
+t('v1.45 날짜 차이 도우미', function () {
+  eq(daysBetweenDates_('2026-11-01', '2026-11-30'), 29, '11월 1일→30일');
+  eq(daysBetweenDates_('2026-11-30', '2026-11-30'), 0, '같은 날');
+  eq(daysBetweenDates_('2026-12-01', '2026-11-30'), -1, '지난 날');
+  eq(daysBetweenDates_('', '2026-11-30'), null, '빈 값');
+  eq(daysBetweenDates_('2026-13-01', '2026-11-30'), null, '형식 오류');
+});
+
+t('v1.45 회전일 대시보드: 마지막 매출·수금일과 경과일', function () {
+  withPerfFixtures_(function (fx) {
+    var res = getTurnoverDashboard(fx.ym, '', '', TOKEN);
+    var a = wx_(res.rows, fx.codeA);
+    ok(a, '거래처 A 행 없음');
+    eq(a.마지막매출일, fx.today, '마지막 매출일');
+    eq(a.마지막수금일, fx.today, '마지막 수금일');
+    eq(a.매출경과일, 0, '이번 달 매출 경과일은 오늘 기준 0');
+    var b = wx_(res.rows, fx.codeB);
+    eq(b.마지막매출일, '', '거래 없는 거래처는 빈 값');
+    eq(b.매출경과일, null, '거래 없는 거래처 경과일은 null');
+  });
+});
+
+t('v1.45 회전일 대시보드: 지난 달 기준이면 그 달 말일로 경과일', function () {
+  var ym = '2026-01';
+  addTxRow_({ 거래ID: 'TXPREV1', 날짜: '2026-01-10', 구분: '매출', 거래처코드: 'S001', 거래처명: '가내과',
+    보험코드: '647202372', 품목명: '코러스세프트리악손나트륨주/1g', 수량: 1, 단가: 1000, 공급가액: 1000, 부가세: 100, 합계금액: 1100 });
+  try {
+    var res = getTurnoverDashboard(ym, '', '', TOKEN);
+    var a = wx_(res.rows, 'S001');
+    eq(a.마지막매출일, '2026-01-10', '지난 달 마지막 매출일');
+    eq(a.매출경과일, 21, '1월 10일 → 1월 31일 = 21일');
+  } finally {
+    __SHEETS['거래내역'].length = 1;
+  }
+});
+
+t('v1.45 정산서: 직납(공급가액 기준)·처방을 거래처·품목별로 합산 (MASTER)', function () {
+  withPerfFixtures_(function (fx) {
+    addTxRow_({ 거래ID: 'TXSET1', 날짜: fx.today, 구분: '매출', 거래처코드: fx.codeA, 거래처명: 'A의원',
+      보험코드: '647202372', 품목명: '코러스세프트리악손나트륨주/1g', 수량: 10, 단가: 1000,
+      공급가액: 10000, 부가세: 1000, 합계금액: 11000 });
+    var res = getMonthlySettlement(fx.ym, '', TOKEN);
+    eq(res.targetMonth, fx.ym, '기준월');
+    eq(res.거래처수, undefined, '거래처수는 totals 아래에만 있어야 함');
+
+    var a = wx_(res.clients, fx.codeA);
+    ok(a, '거래처 A 정산 행 없음');
+    // 직납: 보험코드 있는 10,000원(55%) + 보험코드 없는 909,091원(요율 없음 → 0원)
+    eq(a.직납.공급가액, 919091, '직납 공급가액');
+    eq(a.직납.수수료, 5500, '직납 수수료(공급가액 × 55%)');
+    eq(a.처방.처방금액, 20000, '예상 처방금액');
+    eq(a.처방.수수료, 11000, '예상 처방 수수료(50%/60% 그대로)');
+    eq(a.수수료합계, 16500, '합계 수수료');
+    eq(a.수금, 400000, '이번 달 수금');
+    eq(a.items.length, 4, '품목 줄 수(직납 2 + 처방 2)');
+    ok(a.items[0].수수료 >= (a.items[1] || {}).수수료, '품목 줄이 수수료 큰 순서가 아님');
+    var noRate = a.items.filter(function (it) { return it.요율없음; });
+    eq(noRate.length, 1, '요율 없는 직납 품목 표시');
+
+    var b = wx_(res.clients, fx.codeB);
+    eq(b.처방.수수료, 800, '다른 담당자 거래처 처방 수수료');
+
+    eq(res.totals.거래처수, 2, '합계 거래처 수');
+    eq(res.totals.직납.금액, 919091, '합계 직납 공급가액');
+    eq(res.totals.직납.수수료, 5500, '합계 직납 수수료');
+    eq(res.totals.처방.금액, 22000, '합계 처방금액');
+    eq(res.totals.처방.수수료, 11800, '합계 예상 처방 수수료');
+    eq(res.totals.수수료합계, 17300, '합계 수수료');
+    eq(res.totals.수금, 400000, '합계 수금');
+    eq(res.요율없는품목, 1, '요율 없는 품목 건수');
+    ok(res.rateNote && res.직납기준 && res.rxNote, '안내 문구');
+  });
+});
+
+t('v1.45 정산서: MASTER 담당자 필터는 그 담당자만', function () {
+  withPerfFixtures_(function (fx) {
+    var res = getMonthlySettlement(fx.ym, '정담당', TOKEN);
+    eq(res.clients.length, 1, '필터가 안 걸림');
+    eq(res.clients[0].거래처코드, fx.codeB, '다른 거래처가 나옴');
+    eq(res.totals.수수료합계, 800, '필터 합계');
+    ok(res.managers.indexOf('정담당') >= 0, '담당자 목록에 필터 대상이 없음');
+  });
+});
+
+t('v1.45 정산서: STAFF 는 본인 담당 거래처만 · 등급·차감률 미노출 · 요율 차감 반영', function () {
+  withPerfFixtures_(function (fx) {
+    var cl = __SHEETS['거래처'];
+    var iMgr = cl[0].indexOf('담당자');
+    cl[1][iMgr] = '최담당';           // A 거래처를 choi(최담당) 담당으로
+    setTier_('choi', '2단계');        // 2%p 차감
+    addTxRow_({ 거래ID: 'TXSET2', 날짜: fx.today, 구분: '매출', 거래처코드: fx.codeA, 거래처명: 'A의원',
+      보험코드: '647202372', 품목명: '코러스세프트리악손나트륨주/1g', 수량: 10, 단가: 1000,
+      공급가액: 10000, 부가세: 1000, 합계금액: 11000 });
+    var res = getMonthlySettlement(fx.ym, '', STAFF_TOKEN);
+    eq(res.isMaster, false, 'STAFF 응답');
+    eq(res.clients.length, 1, 'STAFF 에 타 담당자 거래처가 보임');
+    var a = res.clients[0];
+    eq(a.거래처코드, fx.codeA, '본인 담당 거래처');
+    eq(a.직납.수수료, 5300, '직납 수수료(55% → 53%)');
+    eq(a.처방.수수료, 10600, '예상 처방 수수료(50%→48%, 60%→58%)');
+    var 직납줄 = a.items.filter(function (it) { return it.구분 === '직납' && it.수수료 > 0; })[0];
+    eq(직납줄.수수료율, 53, 'STAFF 에게 보이는 요율은 차감값');
+    var txt = JSON.stringify(res);
+    ['요율등급', '원본요율', '요율차감', '정담당', '"단계"'].forEach(function (k) {
+      ok(txt.indexOf(k) === -1, 'STAFF 응답에 ' + k + ' 가 들어 있음');
+    });
+  });
+});
+
+t('v1.45 정산서: 이번 달이 아닌 처방·거래는 빠짐', function () {
+  withPerfFixtures_(function (fx) {
+    var prev = '2026-01';
+    addRxRow_({ 처방ID: 'RXOLD1', 기준월: prev, 처방일: '2026-01-15', 거래처코드: fx.codeA, 거래처명: 'A의원',
+      담당자: '최충의', 제약사: '테스트제약', 보험코드: '073001620', 품목명: '건피드정', 규격: '',
+      약가: 1000, 수량: 10, 처방금액: 10000, 수수료율: 50, 예상수수료: 5000, 비고: '', 등록일시: '2026-01-15 09:00:00' });
+    var res = getMonthlySettlement(fx.ym, '', TOKEN);
+    eq(wx_(res.clients, fx.codeA).처방.수수료, 11000, '그 달 처방만 집계');
+    var old = getMonthlySettlement(prev, '', TOKEN);
+    eq(wx_(old.clients, fx.codeA).처방.수수료, 5000, '지난 달 정산서');
+  });
+});
+
+t('v1.45 평문 비밀번호 일괄 해시: MASTER 전용', function () {
+  throwsMatch(function () { migratePlainPasswords(STAFF_TOKEN); }, '마스터', 'STAFF 차단');
+});
+
+t('v1.45 평문 비밀번호 일괄 해시: 값은 그대로 · 해시 행은 그대로', function () {
+  var list = __SHEETS['사용자'];
+  var head = list[0];
+  var iPw = head.indexOf('비밀번호'), iId = head.indexOf('아이디');
+  function rowOf(id) {
+    for (var i = 1; i < list.length; i++) if (list[i][iId] === id) return list[i];
+    return null;
+  }
+  var masterRow = rowOf('master');
+  var masterBefore = masterRow[iPw];
+  var jungRow = rowOf('jung');
+  jungRow[iPw] = 'plain99';       // 일부러 평문을 다시 심습니다
+  try {
+    var res = migratePlainPasswords(TOKEN);
+    ok(res.converted.indexOf('jung') >= 0, '평문 계정이 전환되지 않음: ' + JSON.stringify(res.converted));
+    eq(res.remaining, 0, '남은 평문: ' + res.remaining);
+    ok(isPasswordHash_(jungRow[iPw]), '해시 형식이 아님: ' + jungRow[iPw]);
+    ok(jungRow[iPw].indexOf('sha256$') === 0, 'sha256$ 접두사 없음');
+    eq(masterRow[iPw], masterBefore, '이미 해시인 계정을 건드림');
+    var lg = login('jung', 'plain99');
+    ok(lg.success, '해시 전환 후 같은 비밀번호로 로그인되지 않음: ' + lg.message);
+  } finally {
+    jungRow[iPw] = 'test';
+  }
+});
+
+t('v1.45 로그인 성공 시 평문 → 해시 자동 전환 (v1.19 규칙 유지)', function () {
+  var list = __SHEETS['사용자'];
+  var head = list[0];
+  var iPw = head.indexOf('비밀번호'), iId = head.indexOf('아이디');
+  var row = null;
+  for (var i = 1; i < list.length; i++) if (list[i][iId] === 'jung') row = list[i];
+  row[iPw] = 'autohash1';
+  try {
+    var lg = login('jung', 'autohash1');
+    ok(lg.success || lg.locked, '로그인 시도 자체가 실패: ' + lg.message);
+    if (lg.success) {
+      ok(isPasswordHash_(row[iPw]), '로그인 성공 후에도 평문이 남음: ' + row[iPw]);
+      ok(login('jung', 'autohash1').success, '해시 전환 후 로그인 실패');
+    }
+  } finally {
+    row[iPw] = 'test';
+  }
 });
 
 // ------------------------------------------------------------------ 결과

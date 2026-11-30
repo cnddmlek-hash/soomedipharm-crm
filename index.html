@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.44</title>
+ <title>수메디팜 미니 CRM v1.45</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1122,6 +1122,75 @@
      #print-area .bf-pnote { font-size: 8.5px; line-height: 1.4; color: #475569 !important; -webkit-text-fill-color: #475569 !important; margin: 5px 0 0; }
    }
    /* ================================================================================
+      v1.45 — 🎯 오늘 챙길 거래처 · 🧾 묶음 절감 견적서 · 이번 달 예상 정산서
+        · 폰(≤768px)에서는 카드가 1~2칸으로 접히고 가로 스크롤이 없습니다.
+        · 인쇄는 v1.34 의 «다크모드 자동 반전 방지»(#print-area color-scheme: light) 규칙을 물려받고,
+          절감·증가 색만 @media print 에서 못박습니다.
+      ================================================================================ */
+   .care-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+   .care-title { font-size: 15px; font-weight: 800; color: var(--primary); }
+   .care-count { font-size: 11.5px; color: var(--muted); }
+   .care-close { margin-left: auto; border: none; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; padding: 2px 6px; }
+   .care-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff;
+     border: 1px solid var(--border); border-left: 3px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; min-width: 0; }
+   .care-item:hover { background: #f8fbff; border-color: var(--primary); }
+   .care-item.rotate { border-left-color: #f59e0b; }
+   .care-item.unpaid { border-left-color: #dc2626; }
+   .care-item.birthday { border-left-color: #db2777; }
+   .care-badge { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: #f1f5f9; color: #334155; white-space: nowrap; }
+   .care-badge.rotate { background: #fef3c7; color: #92400e; }
+   .care-badge.unpaid { background: #fee2e2; color: #991b1b; }
+   .care-badge.birthday { background: #fce7f3; color: #9d174d; }
+   .care-name { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--text); }
+   .care-sub { flex: 1 1 auto; font-size: 11.5px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+   .care-go { flex: 0 0 auto; color: var(--muted); font-weight: 700; }
+   .care-empty { font-size: 12.5px; color: var(--muted); padding: 6px 2px; line-height: 1.6; }
+   @media (max-width: 768px) {
+     .care-item { flex-wrap: wrap; }
+     .care-sub { flex: 1 1 100%; white-space: normal; overflow: visible; }
+     .care-go { margin-left: auto; }
+   }
+
+   /* 🧾 묶음 절감 견적서 */
+   .qt-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+   .qt-sum > div { border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; background: #f8fafc; min-width: 0; }
+   .qt-sum .k { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+   .qt-sum .v { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; word-break: break-all; }
+   .qt-sum .v.save { color: #15803d; }
+   .qt-sum .v.loss { color: #b91c1c; }
+   .qt-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 155px 96px; align-items: center; gap: 8px;
+     border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; margin-bottom: 6px; background: #fff; }
+   .qt-row.picked { border-color: #86efac; background: #f6fef9; }
+   .qt-name { font-size: 12.5px; font-weight: 700; word-break: break-all; }
+   .qt-name small { font-weight: 500; color: var(--muted); font-size: 11px; }
+   .qt-sub { font-size: 11.5px; color: #334155; margin-top: 2px; word-break: break-all; }
+   .qt-price { font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1.5; }
+   .qt-diff { font-weight: 800; color: #15803d; }
+   .qt-diff.loss { color: #b91c1c; }
+   .qt-qty input { width: 100%; text-align: right; }
+   .qt-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 0; }
+   @media (max-width: 768px) {
+     .qt-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+     .qt-row { grid-template-columns: 24px minmax(0, 1fr) 82px; row-gap: 5px; }
+     .qt-price { grid-column: 2 / 4; text-align: left; }
+     .qt-qty { grid-column: 3 / 4; grid-row: 1; }
+   }
+   @media print {
+     #print-area td.qt-save { color: #15803d !important; -webkit-text-fill-color: #15803d !important; font-weight: 700; }
+     #print-area td.qt-loss { color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important; }
+     #print-area .qt-pnote { font-size: 8.5px; line-height: 1.45; color: #475569 !important; -webkit-text-fill-color: #475569 !important; margin: 6px 0 0; }
+   }
+
+   /* 🧾 이번 달 예상 정산서 */
+   .st-tot { background: #f1f5f9; font-weight: 700; }
+   .st-items { background: #fbfdff; }
+   .st-items table { font-size: 12px; }
+   .st-rate { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+   @media (max-width: 768px) {
+     .st-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   }
+
+   /* ================================================================================
       v1.44 — 📸 처방 사진 판독 · 자동 입력 · 처방 증빙 사진함
         · 사진은 브라우저에서 긴 변 1600px · JPEG 0.82 로 줄여 보냅니다(요청 크기 제한 회피).
         · 폰(≤768px)에서는 사진함이 2칸 카드로 접히고 가로 스크롤이 없습니다.
@@ -1190,7 +1259,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.44</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.45</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1627,7 +1696,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.44</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.45</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1644,7 +1713,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.44</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.45</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1665,7 +1734,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.44';   // v1.44 — 📸 처방 사진 판독·자동 입력 + 드라이브 자동 저장 · 처방 증빙 사진함(MASTER 다운로드)
+   const APP_VERSION = 'v1.45';   // v1.45 — 🎯 오늘 챙길 거래처 · 🧾 묶음 절감 견적서 · 이번 달 예상 정산서
 
    const STATE = {
      // 로그인/권한
@@ -1707,6 +1776,23 @@
      tpQuery: '',                     // 타사단가표 검색어
      tpFilter: '',                    // '' (전체) | 'tp' (타사가 저렴) | 'our' (우리가 저렴) | 'matched' (동일성분 있음)
      tpGroups: null,                  // 타사단가표 성분 그룹 캐시 (tpData·products 가 바뀌면 비움)
+     tpMode: 'list',                  // v1.45 — 'list' 단가표 전체 | 'quote' 🧾 묶음 절감 견적서
+     tpQuote: {},                     // v1.45 — 견적에 담은 품목 { '보험코드|타사제품명': { 수량, our, tp, ... } }
+     tpQuoteClient: '',               // v1.45 — 견적서에 적을 거래처코드 (인쇄물용, 비워도 됨)
+     tpQuoteQuery: '',                // v1.45 — 견적 품목 검색어
+     // v1.45 — 🎯 첫 화면 '오늘 챙길 거래처'
+     todayCare: null,                 // getTurnoverDashboard 응답 (회전일·미수·경과일)
+     todayCareBusy: false,
+     todayCareError: '',
+     todayCareHidden: '',             // ✕ 로 닫은 날짜 (그날은 다시 안 보임)
+     // v1.45 — 🧾 이번 달 예상 정산서
+     settleData: null,                // getMonthlySettlement 응답
+     settleMonth: '',                 // 기준월 'YYYY-MM' (비우면 이번 달)
+     settleManager: '',               // MASTER 담당자 필터
+     settleBusy: false,
+     settleError: '',
+     settleOpen: {},                  // 거래처코드 → 품목 상세 펼침
+     settleView: 'client',            // 'client' 거래처별 | 'item' 품목별
      orderTab: 'entry',           // 주사제 주문 메뉴 두 탭 — 'entry' 주문(매출) 등록 | 'inject' 주사제 셋팅 (v1.11)
      productFilter: '',             // '' (전체) | '급여' | '비급여'
      productQuery: '',
@@ -3209,6 +3295,14 @@
        onEnter: loadPerfModule
      },
      {
+       id: 'settle',                 // v1.45 — 회원용 이번 달 예상 정산서 (직납 + 예상 처방)
+       label: '이번 달 정산서',
+       shortLabel: '정산',
+       icon: '🧾',
+       render: renderSettlePage,
+       onEnter: loadSettleModule
+     },
+     {
        id: 'drug',
        label: '약 검색 · 금기',
        shortLabel: '약검색',
@@ -3507,6 +3601,15 @@
              ['예상 총매출', '—'], ['수금', '—'], ['미수금', '—']]) +
            '<div style="margin-top:10px;">' +
              gpTable_(['담당자', '직납 매출(확정)', '예상 처방금액', '예상 수수료', '수금', '미수금']) + '</div>');
+     }
+     if (menuId === 'settle') {
+       return gpCard_('🧾 이번 달 예상 정산서', '직납(확정) + 예상 처방 · 내 요율 적용',
+           '<div class="gp-toolbar">' + gpSelect_('기준월') + gpSelect_('담당자 — 전체 (MASTER)') +
+             gpBtn_('🔄 새로고침') + gpBtn_('⬇ CSV 내려받기') + gpBtn_('🖨️ 인쇄 / PDF', true) + '</div>' +
+           gpKpi_([['예상 수수료 합계', '—'], ['직납 수수료', '—'], ['예상 처방 수수료', '—'], ['당월 수금', '—']]) +
+           '<div style="margin-top:10px;">' +
+             gpTable_(['거래처', '직납 공급가', '직납 수수료', '처방금액', '예상 처방 수수료', '합계 수수료']) + '</div>' +
+           '<p class="guest-note" style="margin:8px 0 0;">정산 금액·품목별 상세는 승인된 회원 계정에서 볼 수 있습니다. 요율 등급은 화면에 표시되지 않습니다.</p>');
      }
      if (menuId === 'guide') {
        return gpCard_('🧭 처방 셋팅 — 💊 경구제(원외처방) 전용', '진료과·성분·품목·제약사로 골라 담기',
@@ -7972,6 +8075,10 @@
          '<div style="text-align:center;margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="loadTpModule(true)">🔄 다시 불러오기</button></div></div>';
        return;
      }
+     if (STATE.tpMode === 'quote') {
+       el.innerHTML = tpQuotePanelHtml_();
+       return;
+     }
      const groups = tpGroupsView_();
      let prodN = 0, tierN = 0, matchN = 0, cmpN = 0, tpCheap = 0, ourCheap = 0, sameN = 0;
      groups.forEach(function (g) {
@@ -7994,7 +8101,11 @@
      el.innerHTML =
        '<div class="card">' +
          '<div class="card-title"><span>💰 타사단가표 (' + prodN + '품목 · ' + tierN + '조건)</span>' +
-           '<button class="btn btn-outline btn-sm" onclick="loadTpModule(true)">🔄 새로고침</button></div>' +
+           '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
+             '<button class="btn btn-sm btn-outline" onclick="setTpMode(\'quote\')">🧾 묶음 절감 견적' +
+               (tpQuoteRows_().length ? ' (' + tpQuoteRows_().length + ')' : '') + '</button>' +
+             '<button class="btn btn-outline btn-sm" onclick="loadTpModule(true)">🔄 새로고침</button>' +
+           '</span></div>' +
          '<p class="tp-note">제약사별 단가·할인 조건 전체 목록입니다. 같은 성분의 <b>우리 취급 품목</b>이 있으면 나란히 비교하고 ' +
            '<b>더 저렴한 쪽 금액을 빨간색</b>으로 보여 줍니다. 비교는 <b>낱개(1앰플·1바이알·1백) 단가</b> 기준이고, ' +
            '타사는 자료에 적힌 가장 싼 조건과 견줍니다.</p>' +
@@ -8069,6 +8180,336 @@
        }
      }
      applyTpFilter();
+   }
+
+   // =========================================================================
+   // v1.45 — 🧾 묶음 절감 견적서 (타사 여러 품목 → 우리 제품 전환 시 월 절감액)
+   //   · 타사단가표 탭의 [🧾 묶음 절감 견적] 모드에서 원장님이 쓰는 타사 제품을 체크하고
+   //     월 사용량을 넣으면 «낱개 단가 차이 × 수량»을 실시간으로 합산합니다.
+   //   · 인쇄물(원장님 안내용 A4 1장)에는 수수료율·수수료액을 넣지 않습니다.
+   //   · 담은 품목은 🧭 처방 셋팅(경구) 또는 💳 주문 등록(주사)으로 그대로 넘길 수 있습니다.
+   // =========================================================================
+   function tpQuoteKeyOf_(our, tp) {
+     const code = rxCodeNorm_((our && our.보험코드) || '');
+     return (code || String((our && our.제품명) || '')) + '|' + String((tp && tp.제품명) || '');
+   }
+
+   /** 견적에 담을 수 있는 비교 묶음 — 타사단가표에서 «같은 성분·비슷한 규격» 짝이 있는 것만 */
+   function tpQuoteCandidates_() {
+     const out = [];
+     tpGroupsView_().forEach(function (g) {
+       (g.cmps || []).forEach(function (c) {
+         if (!c || !c.cmp || !c.tp || !c.our) return;
+         out.push({
+           key: tpQuoteKeyOf_(c.our, c.tp),
+           성분: String(g.성분명 || g.key || ''),
+           our: c.our,
+           tp: c.tp,
+           tier: c.tier || null,
+           ourUnit: Number(c.ourUnit) || 0,
+           tpUnit: Number(c.tpUnit) || 0,
+           cmp: c.cmp
+         });
+       });
+     });
+     /* 우리가 저렴한 품목을 먼저 (절감 견적이므로) */
+     out.sort(function (a, b) {
+       const pa = a.cmp.cheaper === 'our' ? 0 : (a.cmp.cheaper === 'tp' ? 1 : 2);
+       const pb = b.cmp.cheaper === 'our' ? 0 : (b.cmp.cheaper === 'tp' ? 1 : 2);
+       if (pa !== pb) return pa - pb;
+       return (b.cmp.pct || 0) - (a.cmp.pct || 0);
+     });
+     return out;
+   }
+
+   function tpQuoteDefaultQty_() { return 30; }   // 월 사용량 기본값 (1일 1개 × 30일)
+
+   function tpQuoteRows_() {
+     const cart = STATE.tpQuote || {};
+     return Object.keys(cart).map(function (k) { return cart[k]; });
+   }
+
+   /** 담기/빼기 — 한 줄 한 줄 바로 반영 */
+   function tpQuoteToggle(key) {
+     const k = String(key || '');
+     if (!k) return;
+     STATE.tpQuote = STATE.tpQuote || {};
+     if (STATE.tpQuote[k]) delete STATE.tpQuote[k];
+     else {
+       const cand = tpQuoteCandidates_().filter(function (c) { return c.key === k; })[0];
+       if (!cand) { showToast('비교 가능한 품목이 아닙니다.'); return; }
+       STATE.tpQuote[k] = {
+         key: k, 성분: cand.성분, our: cand.our, tp: cand.tp, tier: cand.tier,
+         ourUnit: cand.ourUnit, tpUnit: cand.tpUnit, 수량: tpQuoteDefaultQty_()
+       };
+     }
+     renderActiveMenu();
+   }
+
+   /** 수량(월 사용량) 입력 — 합계만 다시 계산해 입력 커서를 지키지 않습니다 */
+   function tpQuoteSetQty(key, value) {
+     const row = (STATE.tpQuote || {})[key];
+     if (!row) return;
+     const n = Math.max(0, Math.floor(Number(value) || 0));
+     row.수량 = n;
+     tpQuoteRefreshTotals_();
+   }
+
+   function tpQuoteClear() {
+     if (!tpQuoteRows_().length) { showToast('담은 품목이 없습니다.'); return; }
+     STATE.tpQuote = {};
+     renderActiveMenu();
+   }
+
+   function tpQuoteClientSet(code) {
+     STATE.tpQuoteClient = String(code || '');
+   }
+
+   /** 월 절감 합계 — 담은 품목마다 (타사 낱개가 − 우리 낱개가) × 월 사용량 */
+   function tpQuoteTotals_(rows) {
+     const list = rows || tpQuoteRows_();
+     let save = 0, loss = 0, tpSum = 0, ourSum = 0, saveRows = 0, lossRows = 0, qtySum = 0;
+     list.forEach(function (r) {
+       const qty = Number(r.수량) || 0;
+       const diff = (Number(r.tpUnit) || 0) - (Number(r.ourUnit) || 0);
+       const amount = diff * qty;
+       tpSum += (Number(r.tpUnit) || 0) * qty;
+       ourSum += (Number(r.ourUnit) || 0) * qty;
+       qtySum += qty;
+       if (amount > 0) { save += amount; saveRows += 1; }
+       else if (amount < 0) { loss += -amount; lossRows += 1; }
+     });
+     return {
+       품목수: list.length,
+       수량: qtySum,
+       타사월합계: tpSum,
+       우리월합계: ourSum,
+       절감: save,
+       증가: loss,
+       순절감: save - loss,
+       절감품목: saveRows,
+       증가품목: lossRows
+     };
+   }
+
+   /** 합계 칸·줄 금액만 다시 그리기 */
+   function tpQuoteRefreshTotals_() {
+     const t = tpQuoteTotals_();
+     const box = document.getElementById('qt-sum');
+     if (box) box.innerHTML = tpQuoteSumHtml_(t);
+     tpQuoteRows_().forEach(function (r) {
+       const el = document.getElementById('qt-amt-' + encodeURIComponent(r.key));
+       if (el) el.innerHTML = tpQuoteAmtHtml_(r);
+     });
+     const btn = document.getElementById('qt-print-btn');
+     if (btn) btn.disabled = !t.품목수;
+   }
+
+   function tpQuoteSumHtml_(t) {
+     const tot = t || tpQuoteTotals_();
+     return '<div><span class="k">담은 품목</span><span class="v">' + fmtNum(tot.품목수) + '품목 · 월 ' + fmtNum(tot.수량) + '개</span></div>' +
+       '<div><span class="k">월 절감 합계</span><span class="v save">' + fmtNum(tot.절감) + '원</span></div>' +
+       '<div><span class="k">우리가 더 비싼 품목</span><span class="v' + (tot.증가 ? ' loss' : '') + '">' + fmtNum(tot.증가) + '원</span></div>' +
+       '<div><span class="k">월 순절감 (연 ' + fmtNum(tot.순절감 * 12) + '원)</span><span class="v' + (tot.순절감 >= 0 ? ' save' : ' loss') + '">' + fmtNum(tot.순절감) + '원</span></div>';
+   }
+
+   function tpQuoteAmtHtml_(r) {
+     const qty = Number(r.수량) || 0;
+     const diff = (Number(r.tpUnit) || 0) - (Number(r.ourUnit) || 0);
+     const amount = diff * qty;
+     if (!amount) return '<span style="color:var(--muted);">차액 없음</span>';
+     return '<span class="qt-diff' + (amount < 0 ? ' loss' : '') + '">' +
+       (amount > 0 ? '월 ' + fmtNum(amount) + '원 절감' : '월 ' + fmtNum(-amount) + '원 더 비쌈') + '</span>';
+   }
+
+   function setTpMode(mode) {
+     STATE.tpMode = mode === 'quote' ? 'quote' : 'list';
+     renderActiveMenu();
+   }
+
+   function tpQuoteSearch(v) {
+     STATE.tpQuoteQuery = String(v || '');
+     const list = document.getElementById('qt-list');
+     if (list) list.innerHTML = tpQuoteListHtml_();
+   }
+
+   function tpQuoteRowHtml_(c) {
+     const cart = STATE.tpQuote || {};
+     const picked = Boolean(cart[c.key]);
+     const row = cart[c.key] || { 수량: tpQuoteDefaultQty_() };
+     const spec = c.tp.규격 || c.our.규격 || '';
+     return '<div class="qt-row' + (picked ? ' picked' : '') + '">' +
+         '<label style="margin:0;display:flex;justify-content:center;">' +
+           '<input type="checkbox"' + (picked ? ' checked' : '') +
+             ' onchange="tpQuoteToggle(' + JSON.stringify(c.key).replace(/"/g, '&quot;') + ')" />' +
+         '</label>' +
+         '<div style="min-width:0;">' +
+           '<div class="qt-name">' + esc(c.tp.제품명) +
+             ' <small>' + esc(c.성분 ? ingText_(c.성분) : '') + (spec ? ' · ' + esc(spec) : '') + '</small></div>' +
+           '<div class="qt-sub">→ 우리 ' + esc(c.our.제품명) + ' <span class="tp-meta">(낱개 ' + fmtNum(c.ourUnit) + '원)</span></div>' +
+         '</div>' +
+         '<div class="qt-price">타사 <b>' + fmtNum(c.tpUnit) + '원</b>' +
+           '<div class="qt-diff' + (c.cmp.cheaper === 'tp' ? ' loss' : '') + '">' + esc(tpCmpText_(c.cmp)) + '</div>' +
+           '<div id="qt-amt-' + encodeURIComponent(c.key) + '">' + (picked ? tpQuoteAmtHtml_(row) : '') + '</div>' +
+         '</div>' +
+         '<div class="qt-qty">' +
+           '<input type="number" min="0" step="1" inputmode="numeric" value="' + Number(row.수량 || 0) + '"' +
+             (picked ? '' : ' disabled') + ' title="월 사용량(개)"' +
+             ' oninput="tpQuoteSetQty(' + JSON.stringify(c.key).replace(/"/g, '&quot;') + ', this.value)" />' +
+           '<div class="tp-meta" style="text-align:right;">개 / 월</div>' +
+         '</div>' +
+       '</div>';
+   }
+
+   function tpQuoteListHtml_() {
+     const q = String(STATE.tpQuoteQuery || '').trim().toLowerCase();
+     const cands = tpQuoteCandidates_().filter(function (c) {
+       if (!q) return true;
+       return [c.성분, c.our.제품명, c.tp.제품명, c.tp.제약사, c.tp.규격, c.our.규격].join(' ').toLowerCase().indexOf(q) !== -1;
+     });
+     if (!cands.length) {
+       return '<p class="tp-note">조건에 맞는 비교 품목이 없습니다. 타사단가표에 성분·규격이 채워졌는지 확인해 주세요.</p>';
+     }
+     const pickedKeys = {};
+     tpQuoteRows_().forEach(function (r) { pickedKeys[r.key] = 1; });
+     const picked = cands.filter(function (c) { return pickedKeys[c.key]; });
+     const rest = cands.filter(function (c) { return !pickedKeys[c.key]; });
+     return (picked.length
+         ? '<div class="qt-note" style="margin-bottom:4px;">담은 품목 ' + picked.length + '개</div>' + picked.map(tpQuoteRowHtml_).join('')
+         : '') +
+       (rest.length
+         ? '<div class="qt-note" style="margin:8px 0 4px;">비교 가능 ' + rest.length + '건 — 체크하면 견적에 담깁니다</div>' + rest.map(tpQuoteRowHtml_).join('')
+         : '');
+   }
+
+   function tpQuoteClientOptions_() {
+     const cur = STATE.tpQuoteClient || '';
+     return '<option value="">거래처 (견적서에 표시 · 선택)</option>' + (STATE.clients || []).map(function (c) {
+       return '<option value="' + esc(c.거래처코드) + '"' + (cur === c.거래처코드 ? ' selected' : '') + '>' +
+         esc(c.거래처명) + '</option>';
+     }).join('');
+   }
+
+   function tpQuotePanelHtml_() {
+     const t = tpQuoteTotals_();
+     if (!STATE.tpData) {
+       return '<div class="card"><div class="tp-empty">⏳ 타사단가표를 불러오는 중입니다...</div></div>';
+     }
+     return '<div class="card">' +
+         '<div class="card-title"><span>🧾 묶음 절감 견적서 <span class="badge badge-success">' + fmtNum(t.품목수) + '품목</span></span>' +
+           '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
+             '<button class="btn btn-primary btn-sm" id="qt-print-btn" onclick="tpQuotePrint()"' + (t.품목수 ? '' : ' disabled') + '>🖨️ 원장님 안내용 견적서 (A4 1장)</button>' +
+             '<button class="btn btn-accent btn-sm" onclick="tpQuoteToGuide()">🧭 처방 셋팅에 담기</button>' +
+             '<button class="btn btn-outline btn-sm" onclick="tpQuoteToOrder()">💳 주문으로 넘기기</button>' +
+             '<button class="btn btn-outline btn-sm" onclick="tpQuoteClear()">전체 비우기</button>' +
+           '</span></div>' +
+         '<p class="tp-note">원장님이 지금 쓰는 <b>타사 제품을 체크</b>하고 <b>월 사용량(개)</b>을 넣으면, 같은 성분 우리 제품으로 바꿨을 때의 ' +
+           '<b>월 절감액을 실시간으로 합산</b>합니다. 낱개(1앰플·1바이알·1정) 단가 기준이고, 인쇄물에는 수수료율·수수료액을 넣지 않습니다.</p>' +
+         '<div class="qt-sum" id="qt-sum">' + tpQuoteSumHtml_(t) + '</div>' +
+         '<div class="toolbar" style="flex-wrap:wrap;gap:8px;">' +
+           '<select id="qt-client" style="max-width:220px;" onchange="tpQuoteClientSet(this.value)">' + tpQuoteClientOptions_() + '</select>' +
+           '<input type="text" id="qt-search" class="pm-search-input" placeholder="성분 · 제품명 · 제약사로 찾기" autocomplete="off" value="' + esc(STATE.tpQuoteQuery || '') + '" oninput="tpQuoteSearch(this.value)" />' +
+         '</div>' +
+         '<div id="qt-list">' + tpQuoteListHtml_() + '</div>' +
+         '<p class="qt-note">※ 수량은 <b>한 달 사용량</b> 기준입니다(기본 30개). 실제 처방·구매 수량으로 바꿔 주세요. ' +
+           '타사 단가는 타사단가표 자료의 <b>가장 싼 수량조건</b> 낱개가, 우리 단가는 <b>기준단가 ÷ 포장 수량</b>입니다.</p>' +
+       '</div>';
+   }
+
+   /** 원장님 안내용 견적서 — A4 1장 (수수료율·수수료액 없음) */
+   function tpQuotePrintHtml_(rows, totals) {
+     const list = (rows || tpQuoteRows_()).slice();
+     const t = totals || tpQuoteTotals_(list);
+     const c = STATE.tpQuoteClient ? findClient(STATE.tpQuoteClient) : null;
+     const meta = [
+       ['받는 곳', c ? c.거래처명 + ' (' + c.거래처코드 + ')' : '(거래처 미지정)'],
+       ['작성일', printStamp_()],
+       ['품목', fmtNum(t.품목수) + '품목 · 월 ' + fmtNum(t.수량) + '개'],
+       ['월 절감 합계', fmtNum(t.절감) + '원']
+     ];
+     const heads = ['성분', '현재 사용(타사)', '규격', '월 사용량', '타사 단가', '당사 제품', '당사 단가', '월 차액'];
+     const body = list.map(function (r) {
+       const qty = Number(r.수량) || 0;
+       const diff = (Number(r.tpUnit) || 0) - (Number(r.ourUnit) || 0);
+       const amount = diff * qty;
+       return '<tr>' +
+           '<td class="sw-ing">' + esc(r.성분 ? ingText_(r.성분) : '-') + '</td>' +
+           '<td>' + esc(r.tp.제품명) + '<div class="maker-tag">' + esc(r.tp.제약사 || '') + '</div></td>' +
+           '<td class="center">' + esc(r.tp.규격 || r.our.규격 || '-') + '</td>' +
+           '<td class="num">' + fmtNum(qty) + '</td>' +
+           '<td class="num">' + fmtNum(r.tpUnit) + '원</td>' +
+           '<td>' + esc(r.our.제품명) + '</td>' +
+           '<td class="num">' + fmtNum(r.ourUnit) + '원</td>' +
+           '<td class="num ' + (amount > 0 ? 'qt-save' : (amount < 0 ? 'qt-loss' : '')) + '">' +
+             (amount > 0 ? '-' + fmtNum(amount) + '원' : (amount < 0 ? '+' + fmtNum(-amount) + '원' : '-')) + '</td>' +
+         '</tr>';
+     }).join('') || '<tr><td colspan="8" class="center">담은 품목이 없습니다</td></tr>';
+     const totRow = '<tr class="tot">' +
+         '<td colspan="3" class="center">합계 (' + fmtNum(t.품목수) + '품목)</td>' +
+         '<td class="num">' + fmtNum(t.수량) + '</td>' +
+         '<td class="num">' + fmtNum(t.타사월합계) + '원</td>' +
+         '<td></td>' +
+         '<td class="num">' + fmtNum(t.우리월합계) + '원</td>' +
+         '<td class="num">' + (t.순절감 >= 0 ? '-' + fmtNum(t.순절감) + '원' : '+' + fmtNum(-t.순절감) + '원') + '</td>' +
+       '</tr>';
+     const note = '<div class="qt-pnote">※ 단가는 낱개(1앰플·1바이알·1정) 기준, 수량은 월 사용량 기준입니다. ' +
+       '타사 단가는 제약사 단가표의 가장 싼 수량조건, 당사 단가는 기준단가를 포장 수량으로 나눈 값입니다. ' +
+       '실제 공급 조건·처방 수량에 따라 달라질 수 있으며 부가세는 별도입니다. ' +
+       '월 절감액은 담은 품목 전체의 차액 합계(연 ' + fmtNum(t.순절감 * 12) + '원)입니다.</div>';
+     return printDocHtml_('타사 → 당사 전환 월 절감 견적서', meta, heads, body + totRow, note);
+   }
+
+   function tpQuotePrint() {
+     const rows = tpQuoteRows_();
+     if (!rows.length) { showToast('견적에 담은 품목이 없습니다.'); return; }
+     printArea_(tpQuotePrintHtml_(rows));
+   }
+
+   /** 담은 품목을 🧭 처방 셋팅(경구제) 담기 목록으로 */
+   function tpQuoteToGuide() {
+     const rows = tpQuoteRows_();
+     if (!rows.length) { showToast('견적에 담은 품목이 없습니다.'); return; }
+     const codes = [];
+     const miss = [];
+     rows.forEach(function (r) {
+       const code = rxCodeNorm_(r.our.보험코드 || '');
+       if (!code) { miss.push(r.our.제품명); return; }
+       codes.push(code);
+       if (r.our && guideFindProduct_) guideCacheProduct_(r.our);
+     });
+     if (!codes.length) { showToast('보험코드가 없어 셋팅으로 넘기지 못했습니다: ' + miss.join(', ')); return; }
+     STATE.guidePending = (STATE.guidePending || []).concat(codes.filter(function (c) {
+       return (STATE.guidePending || []).indexOf(c) === -1;
+     }));
+     switchMenu('guide');
+     showToast(codes.length + '품목을 처방 셋팅 담은 목록에 넣었습니다.');
+   }
+
+   /** 담은 품목을 💳 주문(매출) 등록 담은 목록으로 (주사·수액) */
+   function tpQuoteToOrder() {
+     const rows = tpQuoteRows_();
+     if (!rows.length) { showToast('견적에 담은 품목이 없습니다.'); return; }
+     const byCode = {};
+     (STATE.products || []).forEach(function (p) { byCode[rxCodeKey_(p.보험코드)] = p; });
+     const pending = (STATE.pendingOrderProducts || []).slice();
+     let added = 0, skipped = 0;
+     rows.forEach(function (r) {
+       const code = rxCodeNorm_(r.our.보험코드 || '');
+       const p = byCode[rxCodeKey_(code)];
+       if (!p) { skipped += 1; return; }
+       if (pending.some(function (x) { return rxCodeKey_(x.보험코드) === rxCodeKey_(code); })) { skipped += 1; return; }
+       pending.push({
+         보험코드: rxCodeNorm_(p.보험코드), 제품명: p.제품명 || p.품목명, 규격: p.규격 || '',
+         기준단가: Number(p.기준단가) || 0, 수량: Math.max(1, Number(r.수량) || 1),
+         급여구분: p.급여구분 || '', 제약사: p.제약사 || ''
+       });
+       added += 1;
+     });
+     STATE.pendingOrderProducts = pending;
+     if (!added) { showToast('제품마스터에 없는 품목이라 주문으로 넘기지 못했습니다.'); return; }
+     STATE.orderTab = 'entry';
+     switchMenu('order');
+     showToast(added + '품목을 주문 담은 목록에 넣었습니다' + (skipped ? ' (' + skipped + '품목 제외)' : '') + '. 거래처·수량을 확인하고 등록하세요.');
    }
 
    async function submitProductForm() {
@@ -8458,6 +8899,299 @@
                '<th class="num">예상 처방금액</th><th class="num">예상 수수료</th><th class="num">수금</th><th class="num">미수금</th></tr></thead><tbody>' + clientTable + '</tbody></table></div>'
            : '<p style="margin:0;font-size:12.5px;color:var(--muted);">거래처별 내역은 [펼치기]를 누르면 보입니다.</p>') +
        '</div>';
+   }
+
+   // =========================================================================
+   // v1.45 — 🧾 이번 달 예상 정산서 (회원 STAFF · MASTER 공통)
+   //   · 서버(getMonthlySettlement)가 «내 등급이 차감된 요율»로 계산한 금액만 받습니다.
+   //     화면에는 등급 이름·차감 %p 를 절대 표시하지 않습니다.
+   //   · 직납(거래내역 매출, 공급가액 기준) + 예상 처방(처방금액 기준)을 거래처별·품목별로 보여 줍니다.
+   //   · 엑셀에서 바로 열리는 CSV 내려받기 · A4 인쇄/PDF 를 붙였습니다.
+   // =========================================================================
+   const SETTLE_SERVER_HINT = '이 화면은 시트 서버(Code.gs) v1.45 부터 동작합니다. Apps Script 에 새 Code.gs 를 붙여넣고 [배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포]로 올려 주세요.';
+
+   async function loadSettleModule(force) {
+     if (STATE.guestMode) return;
+     renderActiveMenu();
+     if (STATE.settleBusy) return;
+     if (STATE.settleData && !force &&
+         (STATE.settleData.targetMonth === (STATE.settleMonth || STATE.settleData.targetMonth)) &&
+         (STATE.settleData.managerFilter || '') === (STATE.settleManager || '')) return;
+     STATE.settleBusy = true;
+     STATE.settleError = '';
+     const month = STATE.settleMonth || STATE.currentMonth || String(STATE.today || '').slice(0, 7);
+     try {
+       const d = await runServer('getMonthlySettlement', [month, STATE.settleManager || ''], { silent: true });
+       STATE.settleData = d || null;
+       if (d && d.targetMonth) STATE.settleMonth = d.targetMonth;
+     } catch (e) {
+       STATE.settleData = null;
+       STATE.settleError = isMissingFunctionError_(e) ? SETTLE_SERVER_HINT : friendlyError_(e);
+     }
+     STATE.settleBusy = false;
+     if (STATE.activeMenu === 'settle') renderActiveMenu();
+   }
+
+   function settleChangeMonth(v) {
+     STATE.settleMonth = String(v || '');
+     STATE.settleOpen = {};
+     loadSettleModule(true);
+   }
+
+   function settleChangeManager(v) {
+     STATE.settleManager = String(v || '');
+     STATE.settleOpen = {};
+     loadSettleModule(true);
+   }
+
+   function settleToggleClient(code) {
+     const k = String(code || '');
+     STATE.settleOpen[k] = !STATE.settleOpen[k];
+     renderActiveMenu();
+   }
+
+   function settleSetView(v) {
+     STATE.settleView = v === 'item' ? 'item' : 'client';
+     renderActiveMenu();
+   }
+
+   /** 품목별 보기용 — 거래처·품목 줄을 한 줄씩 펴고 품목명으로 묶습니다 */
+   function settleItemRows_(d) {
+     const groups = {};
+     ((d && d.clients) || []).forEach(function (c) {
+       (c.items || []).forEach(function (it) {
+         const key = String(it.품목명 || '') + '|' + String(it.보험코드 || '');
+         if (!groups[key]) {
+           groups[key] = { 품목명: it.품목명, 보험코드: it.보험코드, 직납수량: 0, 직납금액: 0, 직납수수료: 0,
+             처방수량: 0, 처방금액: 0, 처방수수료: 0, 거래처수: 0 };
+         }
+         const g = groups[key];
+         if (it.구분 === '직납') { g.직납수량 += it.수량; g.직납금액 += it.금액; g.직납수수료 += it.수수료; }
+         else { g.처방수량 += it.수량; g.처방금액 += it.금액; g.처방수수료 += it.수수료; }
+         g.거래처수 += 1;
+       });
+     });
+     return Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) {
+       return ((b.직납수수료 + b.처방수수료) - (a.직납수수료 + a.처방수수료));
+     });
+   }
+
+   function settleItemsTableHtml_(c) {
+     const items = (c && c.items) || [];
+     if (!items.length) return '<tr><td colspan="8" class="center" style="color:var(--muted);">이번 달 품목이 없습니다.</td></tr>';
+     const rows = items.map(function (it) {
+       return '<tr>' +
+           '<td><span class="badge ' + (it.구분 === '직납' ? 'badge-blue' : 'badge-success') + '">' + esc(it.구분) + '</span></td>' +
+           '<td>' + esc(it.품목명) + (it.규격 ? ' <small style="color:var(--muted);">' + esc(it.규격) + '</small>' : '') +
+             '<div class="st-rate">' + esc(it.보험코드 || '-') + '</div></td>' +
+           '<td class="num">' + fmtNum(it.수량) + '</td>' +
+           '<td class="num">' + fmtNum(it.금액) + '원</td>' +
+           '<td class="num st-rate">' + (it.수수료율 ? it.수수료율 + '%' : '요율 없음') + '</td>' +
+           '<td class="num"><strong>' + fmtNum(it.수수료) + '원</strong></td>' +
+         '</tr>';
+     }).join('');
+     return '<tr class="st-items"><td colspan="8" style="padding:0;">' +
+         '<div class="table-wrap" style="margin:0;"><table><thead><tr>' +
+           '<th style="width:64px;">구분</th><th>품목</th><th class="num">수량</th><th class="num">금액</th>' +
+           '<th class="num">수수료율</th><th class="num">예상 수수료</th>' +
+         '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+       '</td></tr>';
+   }
+
+   function renderSettlePage(container) {
+     const d = STATE.settleData;
+     const month = STATE.settleMonth || (d && d.targetMonth) || STATE.currentMonth || '';
+     const head = '<div class="page-header">' +
+         '<h2 class="page-title">🧾 이번 달 예상 정산서' +
+           (d && d.isMaster ? '' : '<small style="font-size:12px;color:var(--muted);font-weight:500;"> · 내 담당 거래처만</small>') +
+         '</h2>' +
+         '<span class="badge badge-blue">기준월 ' + esc(month || '-') + '</span>' +
+         '<span class="badge badge-muted">직납(확정) + 예상 처방</span>' +
+       '</div>';
+
+     if (STATE.settleError) {
+       container.innerHTML = head +
+         '<div class="card" style="border-color:#fecaca;">' +
+           '<p style="margin:0 0 8px;font-size:13px;color:var(--danger);line-height:1.6;">' + esc(STATE.settleError) + '</p>' +
+           '<button class="btn btn-outline btn-sm" onclick="loadSettleModule(true)">🔄 다시 시도</button>' +
+         '</div>';
+       return;
+     }
+     if (!d) {
+       container.innerHTML = head + '<div class="card"><div class="rx-empty">⏳ 이번 달 정산 내역을 계산하는 중입니다...</div></div>';
+       return;
+     }
+
+     const t = d.totals || { 직납: {}, 처방: {} };
+     const managerOptions = ['<option value="">전체 담당자</option>'].concat((d.managers || []).map(function (m) {
+       return '<option value="' + esc(m) + '"' + ((d.managerFilter || '') === m ? ' selected' : '') + '>' + esc(m) + '</option>';
+     })).join('');
+
+     const view = STATE.settleView === 'item' ? 'item' : 'client';
+     const clientRows = (d.clients || []).map(function (c) {
+       const open = Boolean(STATE.settleOpen[c.거래처코드]);
+       const base = '<tr' + (open ? ' style="background:#f8fbff;"' : '') + '>' +
+           '<td><button class="btn-link" onclick="settleToggleClient(\'' + esc(c.거래처코드) + '\')" style="font-weight:700;">' +
+             (open ? '▾ ' : '▸ ') + esc(c.거래처명) + '</button>' +
+             '<div class="st-rate">' + esc(c.거래처코드) + (c.담당자 ? ' · ' + esc(c.담당자) : '') + '</div></td>' +
+           '<td class="num">' + fmtNum(c.직납.공급가액) + '원</td>' +
+           '<td class="num">' + fmtNum(c.직납.수수료) + '원</td>' +
+           '<td class="num">' + fmtNum(c.처방.처방금액) + '원</td>' +
+           '<td class="num">' + fmtNum(c.처방.수수료) + '원</td>' +
+           '<td class="num"><strong style="color:var(--primary);">' + fmtNum(c.수수료합계) + '원</strong></td>' +
+         '</tr>';
+       return base + (open ? settleItemsTableHtml_(c) : '');
+     }).join('');
+
+     const itemRows = settleItemRows_(d).map(function (g) {
+       return '<tr>' +
+           '<td>' + esc(g.품목명) + '<div class="st-rate">' + esc(g.보험코드 || '-') + '</div></td>' +
+           '<td class="num">' + (g.직납수량 ? fmtNum(g.직납수량) : '-') + '</td>' +
+           '<td class="num">' + (g.직납금액 ? fmtNum(g.직납금액) + '원' : '-') + '</td>' +
+           '<td class="num">' + (g.처방수량 ? fmtNum(g.처방수량) : '-') + '</td>' +
+           '<td class="num">' + (g.처방금액 ? fmtNum(g.처방금액) + '원' : '-') + '</td>' +
+           '<td class="num"><strong>' + fmtNum(g.직납수수료 + g.처방수수료) + '원</strong></td>' +
+         '</tr>';
+     }).join('');
+
+     const missingRate = Number(d.요율없는품목) || 0;
+
+     container.innerHTML = head +
+       '<div class="card">' +
+         '<div class="toolbar" style="flex-wrap:wrap;gap:8px;">' +
+           '<input type="month" id="settle-month" style="max-width:155px;" value="' + esc(month) + '" onchange="settleChangeMonth(this.value)" />' +
+           (d.isMaster ? '<select style="max-width:150px;" onchange="settleChangeManager(this.value)">' + managerOptions + '</select>' : '') +
+           '<div class="subtabs" style="margin:0;border:none;">' +
+             '<button class="subtab ' + (view === 'client' ? 'active' : '') + '" onclick="settleSetView(\'client\')">거래처별</button>' +
+             '<button class="subtab ' + (view === 'item' ? 'active' : '') + '" onclick="settleSetView(\'item\')">품목별</button>' +
+           '</div>' +
+           '<div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">' +
+             '<button class="btn btn-outline btn-sm" onclick="exportSettleCsv()">⬇ CSV 내려받기</button>' +
+             '<button class="btn btn-outline btn-sm" onclick="settlePrint()">🖨️ 인쇄 / PDF</button>' +
+             '<button class="btn btn-outline btn-sm" onclick="loadSettleModule(true)">🔄 새로고침</button>' +
+           '</div>' +
+         '</div>' +
+         '<div class="kpi-grid st-kpi">' +
+           '<div class="kpi-card"><div class="kpi-label">이번 달 예상 수수료 합계</div>' +
+             '<div class="kpi-val primary">' + fmtNum(t.수수료합계) + '원</div>' +
+             '<div class="kpi-sub">직납 ' + fmtNum((t.직납 || {}).수수료) + '원 + 처방 ' + fmtNum((t.처방 || {}).수수료) + '원</div></div>' +
+           '<div class="kpi-card"><div class="kpi-label">직납(확정) 수수료</div>' +
+             '<div class="kpi-val">' + fmtNum((t.직납 || {}).수수료) + '원</div>' +
+             '<div class="kpi-sub">공급가액 ' + fmtNum((t.직납 || {}).금액) + '원 · ' + fmtNum((t.직납 || {}).품목수) + '품목</div></div>' +
+           '<div class="kpi-card"><div class="kpi-label">예상 처방 수수료</div>' +
+             '<div class="kpi-val">' + fmtNum((t.처방 || {}).수수료) + '원</div>' +
+             '<div class="kpi-sub">처방금액 ' + fmtNum((t.처방 || {}).금액) + '원 · ' + fmtNum((t.처방 || {}).품목수) + '품목</div></div>' +
+           '<div class="kpi-card"><div class="kpi-label">참고 — 이번 달 수금</div>' +
+             '<div class="kpi-val success">' + fmtNum(t.수금) + '원</div>' +
+             '<div class="kpi-sub">거래처 ' + fmtNum(t.거래처수) + '곳</div></div>' +
+         '</div>' +
+         '<p class="perf-note">※ ' + esc(d.rateNote || '') + ' ' + esc(d.직납기준 || '') + ' ' + esc(d.rxNote || '') +
+           ' 등급·차감률은 화면에 표시되지 않습니다.</p>' +
+         (missingRate
+           ? '<p class="perf-note" style="color:#b45309;">⚠️ 제품마스터에 수수료율이 없는 품목 ' + fmtNum(missingRate) +
+             '건은 수수료 0원으로 계산됐습니다. 제품마스터 수수료율을 채우면 다음 새로고침부터 반영됩니다.</p>'
+           : '') +
+       '</div>' +
+       '<div class="card">' +
+         '<div class="card-title"><span>' + (view === 'client' ? '🏥 거래처별 예상 정산' : '💊 품목별 예상 정산') + '</span>' +
+           '<small style="font-weight:500;font-size:12px;color:var(--muted);">거래처명을 누르면 품목 상세가 펼쳐집니다</small></div>' +
+         (view === 'client'
+           ? '<div class="table-wrap desktop-table"><table><thead><tr>' +
+               '<th>거래처</th><th class="num">직납 공급가액</th><th class="num">직납 수수료</th>' +
+               '<th class="num">처방금액</th><th class="num">예상 처방 수수료</th><th class="num">합계 수수료</th>' +
+             '</tr></thead><tbody>' +
+               (clientRows || '<tr><td colspan="6" class="center" style="padding:20px;color:var(--muted);">이번 달 정산 내역이 없습니다.</td></tr>') +
+               '<tr class="st-tot"><td>합계 (' + fmtNum(t.거래처수) + '곳)</td>' +
+                 '<td class="num">' + fmtNum((t.직납 || {}).금액) + '원</td>' +
+                 '<td class="num">' + fmtNum((t.직납 || {}).수수료) + '원</td>' +
+                 '<td class="num">' + fmtNum((t.처방 || {}).금액) + '원</td>' +
+                 '<td class="num">' + fmtNum((t.처방 || {}).수수료) + '원</td>' +
+                 '<td class="num">' + fmtNum(t.수수료합계) + '원</td></tr>' +
+             '</tbody></table></div>' +
+             '<div class="mobile-cards">' + (d.clients || []).map(settleClientCardHtml_).join('') + '</div>'
+           : '<div class="table-wrap"><table><thead><tr>' +
+               '<th>품목</th><th class="num">직납 수량</th><th class="num">직납 공급가액</th>' +
+               '<th class="num">처방 수량</th><th class="num">처방금액</th><th class="num">합계 수수료</th>' +
+             '</tr></thead><tbody>' + (itemRows || '<tr><td colspan="6" class="center" style="padding:20px;color:var(--muted);">이번 달 품목이 없습니다.</td></tr>') + '</tbody></table></div>') +
+       '</div>';
+   }
+
+   function settleClientCardHtml_(c) {
+     const open = Boolean(STATE.settleOpen[c.거래처코드]);
+     return '<div class="m-card">' +
+         '<div class="m-card-head"><span>' + esc(c.거래처명) + ' <small style="color:var(--muted);font-weight:400;">' + esc(c.거래처코드) + '</small></span>' +
+           '<button class="btn-link" onclick="settleToggleClient(\'' + esc(c.거래처코드) + '\')">' + (open ? '접기 ▲' : '품목 ▼') + '</button></div>' +
+         '<div class="m-card-row"><span class="k">합계 수수료</span><strong>' + fmtNum(c.수수료합계) + '원</strong></div>' +
+         '<div class="m-card-row"><span class="k">· 직납</span><span>' + fmtNum(c.직납.공급가액) + '원 → ' + fmtNum(c.직납.수수료) + '원</span></div>' +
+         '<div class="m-card-row"><span class="k">· 처방</span><span>' + fmtNum(c.처방.처방금액) + '원 → ' + fmtNum(c.처방.수수료) + '원</span></div>' +
+         (open ? '<div style="margin-top:6px;">' + (c.items || []).map(function (it) {
+           return '<div class="m-card-row" style="font-size:11.5px;"><span class="k">' + esc(it.품목명) + '</span>' +
+             '<span>' + fmtNum(it.수수료) + '원</span></div>';
+         }).join('') + '</div>' : '') +
+       '</div>';
+   }
+
+   /** 엑셀에서 바로 열리는 CSV (BOM 포함) — 품목 줄까지 내려받습니다 */
+   function settleCsvText_(d) {
+     const head = ['기준월', '거래처코드', '거래처명', '담당자', '구분', '품목명', '보험코드', '규격', '수량', '금액', '수수료율(%)', '예상수수료(원)'];
+     const lines = [head.join(',')];
+     const q = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
+     ((d && d.clients) || []).forEach(function (c) {
+       (c.items || []).forEach(function (it) {
+         lines.push([q(d.targetMonth), q(c.거래처코드), q(c.거래처명), q(c.담당자), q(it.구분), q(it.품목명),
+           q(it.보험코드), q(it.규격), it.수량, it.금액, it.수수료율, it.수수료].join(','));
+       });
+     });
+     const t = (d && d.totals) || { 직납: {}, 처방: {} };
+     lines.push([q(d ? d.targetMonth : ''), '', q('합계'), '', '', '', '', '', '', ((t.직납 || {}).금액 || 0) + ((t.처방 || {}).금액 || 0), '',
+       t.수수료합계 || 0].join(','));
+     return lines.join('\r\n');
+   }
+
+   function exportSettleCsv() {
+     const d = STATE.settleData;
+     if (!d) { showToast('내려받을 정산 내역이 없습니다.'); return; }
+     const blob = new Blob(['\uFEFF' + settleCsvText_(d)], { type: 'text/csv;charset=utf-8;' });
+     const url = URL.createObjectURL(blob);
+     const a = document.createElement('a');
+     a.href = url;
+     a.download = '예상정산서_' + (d.targetMonth || '') + (STATE.settleManager ? '_' + STATE.settleManager : '') + '.csv';
+     a.click();
+     URL.revokeObjectURL(url);
+   }
+
+   /** A4 인쇄/PDF — 거래처별 요약 1장 */
+   function settlePrintHtml_(d) {
+     const t = d.totals || { 직납: {}, 처방: {} };
+     const meta = [
+       ['기준월', d.targetMonth + ' (집계 ' + d.monthEnd + '까지)'],
+       ['담당자', d.managerFilter || (d.isMaster ? '전체' : '내 담당')],
+       ['거래처', fmtNum(t.거래처수) + '곳'],
+       ['예상 수수료 합계', fmtNum(t.수수료합계) + '원']
+     ];
+     const heads = ['거래처', '직납 공급가액', '직납 수수료', '처방금액', '예상 처방 수수료', '합계 수수료'];
+     const body = (d.clients || []).map(function (c) {
+       return '<tr><td>' + esc(c.거래처명) + '<div class="maker-tag">' + esc(c.거래처코드) + '</div></td>' +
+         '<td class="num">' + fmtNum(c.직납.공급가액) + '원</td>' +
+         '<td class="num">' + fmtNum(c.직납.수수료) + '원</td>' +
+         '<td class="num">' + fmtNum(c.처방.처방금액) + '원</td>' +
+         '<td class="num">' + fmtNum(c.처방.수수료) + '원</td>' +
+         '<td class="num">' + fmtNum(c.수수료합계) + '원</td></tr>';
+     }).join('') || '<tr><td colspan="6" class="center">내역 없음</td></tr>';
+     const totRow = '<tr class="tot"><td>합계 (' + fmtNum(t.거래처수) + '곳)</td>' +
+       '<td class="num">' + fmtNum((t.직납 || {}).금액) + '원</td>' +
+       '<td class="num">' + fmtNum((t.직납 || {}).수수료) + '원</td>' +
+       '<td class="num">' + fmtNum((t.처방 || {}).금액) + '원</td>' +
+       '<td class="num">' + fmtNum((t.처방 || {}).수수료) + '원</td>' +
+       '<td class="num">' + fmtNum(t.수수료합계) + '원</td></tr>';
+     const note = '※ ' + esc(d.rateNote || '') + ' ' + esc(d.직납기준 || '') + ' ' + esc(d.rxNote || '') +
+       ' 등급·차감률은 표시하지 않습니다.';
+     return printDocHtml_('이번 달 예상 정산서', meta, heads, body + totRow, note);
+   }
+
+   function settlePrint() {
+     if (!STATE.settleData) { showToast('인쇄할 정산 내역이 없습니다.'); return; }
+     printArea_(settlePrintHtml_(STATE.settleData));
    }
 
    // =========================================================================
@@ -15080,6 +15814,7 @@
    /** 메뉴 진입 — 화면을 먼저 그리고, 글 목록은 서버에서 받아 채웁니다 */
    async function loadBoardModule() {
      renderActiveMenu();
+     loadTodayCare();          // v1.45 — 첫 화면 '오늘 챙길 거래처' (화면을 막지 않고 뒤이어 채움)
      try {
        const data = await runServer('boardList', [{ limit: 500 }], { silent: true });
        if (data) { STATE.boardData = data; STATE.boardError = ''; }
@@ -15092,6 +15827,219 @@
    }
 
    function reloadBoard() { loadBoardModule(); }
+
+   // =========================================================================
+   // v1.45 — 🎯 오늘 챙길 거래처 (첫 화면 요약 카드 3~5건)
+   //   · 회전일이 도래·초과했는데 이번 달 주문이 없는 거래처
+   //   · 미수금이 남아 있는데 장기 미입금(마지막 수금 30일 이상)인 거래처
+   //   · 이번 주(±7일) 원장님 생일
+   //   · 누르면 그 거래처의 주문·수금·상세 화면으로 바로 갑니다.
+   //   · STAFF 는 본인 담당 거래처 기준입니다(getTurnoverDashboard 가 이미 거릅니다).
+   // =========================================================================
+   const CARE_SHOW_ = 5;          // 카드에 보여 줄 건수
+   const CARE_UNPAID_DAYS_ = 30;  // 장기 미입금 기준 — 마지막 수금 후 경과일
+   const CARE_BIRTH_DAYS_ = 7;    // 생일 미리 알림 범위 (이번 주)
+
+   /** 회전일 대시보드를 받아 STATE.todayCare 에 캐시하고 카드만 다시 그립니다 */
+   async function loadTodayCare(force) {
+     if (STATE.guestMode || !STATE.user) return;
+     if (STATE.todayCareBusy) return;
+     if (STATE.todayCare && !force) return;
+     STATE.todayCareBusy = true;
+     STATE.todayCareError = '';
+     try {
+       const month = STATE.currentMonth || String(STATE.today || '').slice(0, 7);
+       const d = await runServer('getTurnoverDashboard', [month, '', ''], { silent: true });
+       STATE.todayCare = d || null;
+       if (d && d.rows) STATE.turnoverData = STATE.turnoverData || d;
+     } catch (e) {
+       STATE.todayCareError = friendlyError_(e);
+     }
+     STATE.todayCareBusy = false;
+     refreshTodayCareSlot_();
+   }
+
+   /**
+    * 카드에 넣을 항목 계산 — 화면 없이 도는 순수 함수 (QuickJS 검사용)
+    * @param {Array} rows getTurnoverDashboard().rows
+    * @param {Array} clients STATE.clients (원장 생일)
+    * @param {string} todayStr 'YYYY-MM-DD'
+    * @param {number} limit 보여 줄 건수 (기본 5)
+    * @returns {{items: Array, counts: Object, total: number}}
+    */
+   function careBuild_(rows, clients, todayStr, limit) {
+     const list = Array.isArray(rows) ? rows : [];
+     const cs = Array.isArray(clients) ? clients : [];
+     const cap = Math.max(1, Number(limit) || CARE_SHOW_);
+     const byCode = {};
+     cs.forEach(function (c) { if (c && c.거래처코드) byCode[c.거래처코드] = c; });
+     const counts = { rotate: 0, unpaid: 0, birthday: 0 };
+     const buckets = { rotate: [], unpaid: [], birthday: [] };
+     const taken = {};
+
+     function push(kind, item, sort) {
+       counts[kind] += 1;
+       if (taken[item.code]) return;
+       taken[item.code] = kind;
+       item.sort = sort;
+       buckets[kind].push(item);
+     }
+
+     list.forEach(function (r) {
+       if (!r || !r.거래처코드) return;
+       const code = r.거래처코드;
+       const client = byCode[code] || {};
+       const name = String(r.거래처명 || client.거래처명 || code);
+       const bal = Number(r.현재잔고) || 0;
+       const thisMonth = Number(r.당월매출) || 0;
+       const collected = Number(r.당월수금) || 0;
+       const days = Number(r.회전일) || 0;
+       const warnBase = Number(r.회전일경고기준) || 0;
+       /* ① 회전일 도래·초과 + 이번 달 주문 없음 */
+       if (!thisMonth && (r.경고여부 === true || (warnBase > 0 && days >= warnBase))) {
+         const lastSale = String(r.마지막매출일 || '');
+         push('rotate', {
+           kind: 'rotate', code: code, name: name,
+           badge: '⏰ 주문 없음',
+           title: '이번 달 주문이 없습니다',
+           sub: (bal > 0 ? '미수 ' + fmtNum(bal) + '원' : '잔고 없음') +
+             (lastSale ? ' · 마지막 주문 ' + lastSale : ' · 주문 기록 없음') +
+             (days >= 999 ? '' : ' · 회전일 ' + fmtNum(days) + '일')
+         }, days);
+       }
+       /* ② 미수금이 남았는데 장기 미입금 (이번 달 수금 없음 + 마지막 수금 30일 이상/없음) */
+       const since = (r.수금경과일 === null || r.수금경과일 === undefined) ? null : Number(r.수금경과일);
+       if (bal > 0 && !collected && (since === null || since >= CARE_UNPAID_DAYS_)) {
+         push('unpaid', {
+           kind: 'unpaid', code: code, name: name,
+           badge: '💰 장기 미입금',
+           title: '미수금 ' + fmtNum(bal) + '원',
+           sub: (since === null ? '수금 기록 없음' : '마지막 수금 ' + fmtNum(since) + '일 전') +
+             ' · 이번 달 수금 0원'
+         }, bal);
+       }
+     });
+
+     /* ③ 이번 주 원장님 생일 (±7일, 지난 생일은 다음 해 기준) */
+     cs.forEach(function (c) {
+       if (!c || !c.원장생일) return;
+       const d = birthDday_(c.원장생일, todayStr);
+       if (d === null || d < 0 || d > CARE_BIRTH_DAYS_) return;
+       push('birthday', {
+         kind: 'birthday', code: c.거래처코드, name: String(c.거래처명 || c.거래처코드),
+         badge: d === 0 ? '🎂 오늘 생일' : '🎂 생일 D-' + d,
+         title: (c.원장성함 ? c.원장성함 + ' 원장님' : '원장님') + ' 생일' + (d === 0 ? ' (오늘)' : ''),
+         sub: String(c.원장생일 || '') + (c.취향 ? ' · ' + c.취향 : '') + (c.연락처 ? ' · ' + c.연락처 : '')
+       }, d);
+     });
+
+     buckets.rotate.sort(function (a, b) { return b.sort - a.sort; });
+     buckets.unpaid.sort(function (a, b) { return b.sort - a.sort; });
+     buckets.birthday.sort(function (a, b) { return a.sort - b.sort; });
+     const items = buckets.rotate.concat(buckets.unpaid).concat(buckets.birthday).slice(0, cap);
+     return {
+       items: items,
+       counts: counts,
+       total: counts.rotate + counts.unpaid + counts.birthday
+     };
+   }
+
+   function todayCareAction_(item) {
+     const code = String((item && item.code) || '').replace(/'/g, '');
+     if (item.kind === 'rotate') return "goCareOrder('" + code + "')";
+     if (item.kind === 'unpaid') return "goCareCollect('" + code + "')";
+     return "openClientDetail('" + code + "')";
+   }
+
+   function todayCareInnerHtml_() {
+     const head = function (counts) {
+       return '<div class="care-head">' +
+           '<span class="care-title">🎯 오늘 챙길 거래처</span>' +
+           (counts
+             ? '<span class="care-count">회전일 ' + fmtNum(counts.rotate) + ' · 장기 미입금 ' + fmtNum(counts.unpaid) +
+               ' · 생일 ' + fmtNum(counts.birthday) + '</span>'
+             : '') +
+           '<button class="care-close" onclick="hideTodayCare()" title="오늘은 접기" aria-label="닫기">✕</button>' +
+         '</div>';
+     };
+     if (STATE.todayCareError) {
+       return head(null) +
+         '<div class="care-empty">불러오지 못했습니다 — ' + esc(STATE.todayCareError) + '</div>' +
+         '<button class="btn btn-outline btn-sm" onclick="loadTodayCare(true)">🔄 다시 시도</button>';
+     }
+     if (!STATE.todayCare) {
+       return head(null) + '<div class="care-empty">⏳ 오늘 챙길 거래처를 확인하는 중입니다...</div>';
+     }
+     const built = careBuild_((STATE.todayCare || {}).rows || [], STATE.clients || [], STATE.today, CARE_SHOW_);
+     const items = built.items;
+     if (!items.length) {
+       return head(built.counts) +
+         '<div class="care-empty">오늘은 급히 챙길 거래처가 없습니다. 회전일·미수금·생일 모두 여유가 있어요. ' +
+         '<button class="btn-link" onclick="loadTodayCare(true)">🔄 새로고침</button></div>';
+     }
+     return head(built.counts) +
+       items.map(function (it) {
+         return '<button class="care-item ' + esc(it.kind) + '" onclick="' + todayCareAction_(it) + '">' +
+             '<span class="care-badge ' + esc(it.kind) + '">' + esc(it.badge) + '</span>' +
+             '<span class="care-name">' + esc(it.name) + '</span>' +
+             '<span class="care-sub">' + esc(it.sub) + '</span>' +
+             '<span class="care-go">›</span>' +
+           '</button>';
+       }).join('') +
+       (built.total > items.length
+         ? '<button class="btn-link" style="font-size:12px;" onclick="openCareAll()">전체 ' + fmtNum(built.total) + '건 보기 ›</button>'
+         : '') +
+       '<p class="tp-note" style="margin-top:6px;">누르면 그 거래처의 주문 등록 · 수금 등록 · 상세 화면으로 바로 갑니다.</p>';
+   }
+
+   function todayCareCardHtml_() {
+     if (STATE.guestMode || !STATE.user) return '';
+     if (STATE.todayCareHidden && STATE.todayCareHidden === STATE.today) return '';
+     return '<div class="card" id="today-care-slot">' + todayCareInnerHtml_() + '</div>';
+   }
+
+   /** 카드 안쪽만 다시 그리기 (게시판 검색어·스크롤을 건드리지 않음) */
+   function refreshTodayCareSlot_() {
+     const slot = document.getElementById('today-care-slot');
+     if (!slot) return;
+     slot.innerHTML = todayCareInnerHtml_();
+   }
+
+   function hideTodayCare() {
+     STATE.todayCareHidden = STATE.today || '';
+     const slot = document.getElementById('today-care-slot');
+     if (slot && slot.parentNode) slot.parentNode.removeChild(slot);
+   }
+
+   /** 회전일·미수금 카드의 '전체 보기' — 회전일 관리 화면의 경고 목록으로 */
+   function openCareAll() {
+     STATE.turnoverOnlyWarn = true;
+     switchMenu('turnover');
+   }
+
+   /** 오늘 챙길 거래처 → 주문(매출) 등록 화면으로 (거래처까지 채워서) */
+   function goCareOrder(code) {
+     const c = findClient(code);
+     if (!c) { showToast('거래처를 찾지 못했습니다.'); return; }
+     STATE.orderTab = 'entry';
+     STATE.orderClientCode = c.거래처코드;
+     switchMenu('order');
+     setTimeout(function () {
+       if (STATE.activeMenu === 'order') selectOrderClient(c.거래처코드);
+     }, 0);
+   }
+
+   /** 오늘 챙길 거래처 → 수금 등록 화면으로 (거래처·미수금까지 채워서) */
+   function goCareCollect(code) {
+     const c = findClient(code);
+     if (!c) { showToast('거래처를 찾지 못했습니다.'); return; }
+     STATE.collectionClientCode = c.거래처코드;
+     switchMenu('collection');
+     setTimeout(function () {
+       if (STATE.activeMenu === 'collection') selectCollectionClient(c.거래처코드);
+     }, 0);
+   }
+
 
    function boardErrorHtml_() {
      if (!STATE.boardError) return '';
@@ -15107,6 +16055,7 @@
            '<span class="badge badge-muted">한 화면 · 위 공지 / 아래 소통</span>' +
          '</span>' +
        '</div>' +
+       todayCareCardHtml_() +
        boardErrorHtml_() +
        boardNoticeCardHtml_() +
        boardFreeCardHtml_();

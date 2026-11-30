@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.44'" in js, 'APP_VERSION 이 v1.44 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.44</title>' in html, '브라우저 탭 제목의 버전이 v1.44 가 아닙니다')
-    check('ver-chip">v1.44' in html and 'ver-chip dark">v1.44' in html, '로그인 화면·상단 바의 버전 칩이 v1.44 가 아닙니다')
+    check("const APP_VERSION = 'v1.45'" in js, 'APP_VERSION 이 v1.45 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.45</title>' in html, '브라우저 탭 제목의 버전이 v1.45 가 아닙니다')
+    check('ver-chip">v1.45' in html and 'ver-chip dark">v1.45' in html, '로그인 화면·상단 바의 버전 칩이 v1.45 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -321,7 +321,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v37'" in _sw, '서비스워커 캐시가 v37 이 아닙니다')
+    check("'soomedipharm-crm-v38'" in _sw, '서비스워커 캐시가 v38 이 아닙니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
     check('soomedipharm-crm-v32' not in _sw, '서비스워커 캐시 이름이 v32 로 남아 있습니다')
@@ -384,7 +384,8 @@ def main():
     # 메뉴 순서 (v1.35): 공지사항·게시판 → 거래처 등록/관리 → 거래처 상세정보 → 월별 실적 → 약 검색 → 고시·삭감 자료실
     #   → 처방 셋팅 → 처방전 입력 → 주사제 주문 → 수금 등록 → 주문 → 원장 → (v1.44) 처방 증빙 사진함 → 설정
     order_ids = re.findall(r"\n       id: '([a-z]+)',", js)
-    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide', 'prescription', 'order', 'collection', 'turnover', 'ledger', 'proofs', 'docs']
+    expect_order = ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
+                    'prescription', 'order', 'collection', 'turnover', 'ledger', 'proofs', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
     check('loadHiraModule' in js and 'hiraBase' in js, '사전조회 초기 로딩이 없습니다')
@@ -1871,7 +1872,9 @@ def main():
                    'boardFiltered_', 'boardListHtml_', 'boardPreview_', 'boardItemHtml_',
                    'toggleBoardPost', 'boardComposerHtml_', 'focusBoardComposer',
                    'openBoardComposer', 'openBoardEdit', 'cancelBoardComposer', 'submitBoardPost',
-                   'renderBoardList_']
+                   'renderBoardList_',
+                   # v1.45 — 첫 화면 '오늘 챙길 거래처' 카드 (boardPageHtml_ 가 부릅니다)
+                   'todayCareCardHtml_', 'todayCareInnerHtml_', 'careBuild_', 'todayCareAction_', 'birthDday_']
         blocks13 = [extract_fn(js, n) for n in names13]
         missing13 = [n for n, b in zip(names13, blocks13) if b is None]
         check(not missing13, '게시판 렌더 함수를 추출하지 못했습니다: %s' % missing13)
@@ -1962,7 +1965,8 @@ def main():
                        'true' if is_master else 'false'))
                 c.eval("const BOARD_NOTICE_CATS = ['전체', '미지급 사유', '특별 수수료율', '일반 공지'];"
                        " const BOARD_FREE_CATS = ['전체', '소통', '특이사항', '정보공유', '질문'];"
-                       " const BOARD_NOTICE_SHOW = 4; const BOARD_CONTENT_MAX = 45000;")
+                       " const BOARD_NOTICE_SHOW = 4; const BOARD_CONTENT_MAX = 45000;"
+                       " const CARE_SHOW_ = 5; const CARE_UNPAID_DAYS_ = 30; const CARE_BIRTH_DAYS_ = 7;")
                 for b in blocks13:
                     c.eval(b)
                 return c
@@ -3255,7 +3259,7 @@ def main():
         _menu35 = js[js.index('const APP_MENUS = ['):]
         _menu35 = _menu35[:_menu35.index('\n   ];')]
         _ids35 = re.findall(r"\n       id: '([a-z]+)',", _menu35)
-        check(_ids35[:9] == ['board', 'clients', 'clientinfo', 'perf', 'drug', 'notice', 'guide',
+        check(_ids35[:10] == ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
                              'prescription', 'order'],
               '메뉴 순서(약 검색 → 고시·삭감 자료실 → 처방 셋팅)가 다릅니다: %s' % _ids35)
         _entry35 = re.search(r"\{\s*\n\s*id: 'notice',(.*?)\n     \}", _menu35, re.S)
@@ -4175,6 +4179,212 @@ def main():
         check('이 거래처에 등록된 삭감·고시 이력이 없습니다' in _empty, '이력 없음 안내가 없습니다')
     except ImportError:
         print('(quickjs 없음 — v1.43 기능 실행 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.45
+    #  🎯 첫 화면 '오늘 챙길 거래처' · 🧾 묶음 절감 견적서 · 🧾 이번 달 예상 정산서
+    check('v1.45 — 🎯 오늘 챙길 거래처' in js, 'APP_VERSION 주석(v1.45)이 없습니다')
+    for _n in ['loadTodayCare', 'careBuild_', 'todayCareAction_', 'todayCareInnerHtml_',
+               'todayCareCardHtml_', 'refreshTodayCareSlot_', 'hideTodayCare', 'openCareAll',
+               'goCareOrder', 'goCareCollect']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js,
+              'v1.45 오늘 챙길 거래처 함수가 없습니다: %s' % _n)
+    _board_html = extract_fn(js, 'boardPageHtml_') or ''
+    check('todayCareCardHtml_()' in _board_html, '첫 화면(공지 위)에 오늘 챙길 거래처 카드가 없습니다')
+    check(_board_html.index('todayCareCardHtml_') < _board_html.index('boardNoticeCardHtml_'),
+          '오늘 챙길 거래처 카드가 공지사항보다 아래에 있습니다')
+    _load_board = extract_fn(js, 'loadBoardModule') or ''
+    check('loadTodayCare()' in _load_board, '첫 화면 진입에서 오늘 챙길 거래처를 부르지 않습니다')
+    check("runServer('getTurnoverDashboard'" in (extract_fn(js, 'loadTodayCare') or ''),
+          '오늘 챙길 거래처가 회전일 대시보드를 쓰지 않습니다')
+    check('birthDday_' in (extract_fn(js, 'careBuild_') or ''),
+          '오늘 챙길 거래처가 원장 생일(birthDday_)을 쓰지 않습니다')
+    check("switchMenu('order')" in (extract_fn(js, 'goCareOrder') or '') and
+          'selectOrderClient' in (extract_fn(js, 'goCareOrder') or ''),
+          '회전일 항목 → 주문 화면 이동이 없습니다')
+    check("switchMenu('collection')" in (extract_fn(js, 'goCareCollect') or '') and
+          'selectCollectionClient' in (extract_fn(js, 'goCareCollect') or ''),
+          '미수금 항목 → 수금 화면 이동이 없습니다')
+    check(".care-item.rotate" in raw and ".care-item.unpaid" in raw and ".care-item.birthday" in raw,
+          '오늘 챙길 거래처 카드 색 구분(CSS)이 없습니다')
+    check(re.search(r'@media \(max-width: 768px\) \{\s*\.care-item \{ flex-wrap: wrap; \}', raw) is not None,
+          '폰에서 오늘 챙길 거래처 카드가 접히지 않습니다')
+
+    # 🧾 묶음 절감 견적서
+    for _n in ['tpQuoteKeyOf_', 'tpQuoteCandidates_', 'tpQuoteRows_', 'tpQuoteToggle', 'tpQuoteSetQty',
+               'tpQuoteClear', 'tpQuoteTotals_', 'tpQuoteSumHtml_', 'tpQuoteAmtHtml_', 'setTpMode',
+               'tpQuotePanelHtml_', 'tpQuotePrintHtml_', 'tpQuotePrint', 'tpQuoteToGuide', 'tpQuoteToOrder']:
+        check(('function %s(' % _n) in js, 'v1.45 묶음 견적 함수가 없습니다: %s' % _n)
+    _tprender = extract_fn(js, 'renderTpTab') or ''
+    check("STATE.tpMode === 'quote'" in _tprender and 'tpQuotePanelHtml_()' in _tprender,
+          '타사단가표 탭에 묶음 견적 모드가 없습니다')
+    _tpq = extract_fn(js, 'tpQuotePanelHtml_') or ''
+    check('tpQuotePrint()' in _tpq and 'tpQuoteToGuide()' in _tpq and 'tpQuoteToOrder()' in _tpq,
+          '견적 화면에 인쇄·셋팅·주문 연결 버튼이 없습니다')
+    check('tpMode' in extract_fn(js, 'setTpMode') or '', '견적 모드 전환이 없습니다')
+    _qtprint = extract_fn(js, 'tpQuotePrintHtml_') or ''
+    check('printDocHtml_' in _qtprint, '견적서가 기존 A4 인쇄 틀(printDocHtml_)을 쓰지 않습니다')
+    check('수수료' not in _qtprint, '견적 인쇄물에 수수료 표기가 들어 있습니다')
+    check('qt-save' in _qtprint and 'qt-loss' in _qtprint, '견적 인쇄물의 절감·증가 색 구분이 없습니다')
+    check('#print-area td.qt-save' in raw and '#print-area td.qt-loss' in raw,
+          '견적 인쇄물의 다크모드 대응 색 규칙이 없습니다')
+    check(re.search(r'@media \(max-width: 768px\) \{\s*\.qt-sum \{ grid-template-columns: repeat\(2,', raw) is not None,
+          '폰에서 견적 합계 칸이 2칸으로 접히지 않습니다')
+    check('guidePending' in (extract_fn(js, 'tpQuoteToGuide') or ''),
+          '견적 → 처방 셋팅 담기 연결이 없습니다')
+    check('pendingOrderProducts' in (extract_fn(js, 'tpQuoteToOrder') or ''),
+          '견적 → 주문 담기 연결이 없습니다')
+
+    # 🧾 이번 달 예상 정산서
+    _menu45 = js[js.index('const APP_MENUS = ['):]
+    _menu45 = _menu45[:_menu45.index('\n   ];')]
+    _settle_entry = re.search(r"\{\s*\n\s*id: 'settle',(.*?)\n     \}", _menu45, re.S)
+    check(bool(_settle_entry), 'APP_MENUS 에 이번 달 정산서 메뉴가 없습니다')
+    if _settle_entry:
+        for _needle in ["label: '이번 달 정산서'", "shortLabel: '정산'", "icon: '🧾'",
+                        'render: renderSettlePage', 'onEnter: loadSettleModule']:
+            check(_needle in _settle_entry.group(1), '정산서 메뉴에 %s 가 없습니다' % _needle)
+    for _n in ['loadSettleModule', 'settleChangeMonth', 'settleChangeManager', 'settleToggleClient',
+               'settleSetView', 'settleItemRows_', 'settleItemsTableHtml_', 'renderSettlePage',
+               'settleClientCardHtml_', 'settleCsvText_', 'exportSettleCsv', 'settlePrintHtml_', 'settlePrint']:
+        check(('function %s(' % _n) in js or ('async function %s(' % _n) in js,
+              'v1.45 정산서 함수가 없습니다: %s' % _n)
+    _setload = extract_fn(js, 'loadSettleModule') or ''
+    check("runServer('getMonthlySettlement'" in _setload, '정산서가 서버 getMonthlySettlement 를 부르지 않습니다')
+    _setconst = re.search(r"const SETTLE_SERVER_HINT = '([^']*)'", js)
+    check('SETTLE_SERVER_HINT' in _setload and bool(_setconst) and 'v1.45' in _setconst.group(1)
+          and 'Code.gs' in _setconst.group(1),
+          '서버가 구버전일 때 Code.gs v1.45 안내가 없습니다')
+    _setrender = extract_fn(js, 'renderSettlePage') or ''
+    check('요율등급' not in _setrender and '요율등급' not in (extract_fn(js, 'settleCsvText_') or ''),
+          '정산서 화면에 요율등급(내부값) 표기가 있습니다')
+    check('rateNote' in _setrender and '직납기준' in _setrender,
+          '정산서에 요율·직납 기준 안내가 없습니다')
+    check('settleToggleClient' in _setrender and 'settleSetView' in _setrender,
+          '정산서의 거래처 펼치기·품목별 전환이 없습니다')
+    check('exportSettleCsv' in _setrender and 'settlePrint' in _setrender,
+          '정산서의 CSV·인쇄 버튼이 없습니다')
+    _setprint = extract_fn(js, 'settlePrintHtml_') or ''
+    check('printDocHtml_' in _setprint, '정산서 인쇄가 기존 A4 인쇄 틀을 쓰지 않습니다')
+    _gbody45 = extract_fn(js, 'guestPreviewBody_') or ''
+    check("menuId === 'settle'" in _gbody45, '비회원 미리보기에 이번 달 정산서가 없습니다')
+
+    # ---------- 실행 검사 ----------
+    try:
+        import quickjs as _qjs45
+
+        def _v45(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        c45 = _qjs45.Context()
+        check(load_ing_ctx(c45, js), 'v1.45 실행 검사용 공통 함수를 넣지 못했습니다')
+        for _n in ['fmtNum', 'birthDday_', 'careBuild_', 'tpQuoteTotals_', 'tpQuoteAmtHtml_',
+                   'printStamp_', 'printDocHtml_', 'tpQuotePrintHtml_', 'settleCsvText_']:
+            _b45 = extract_fn(js, _n)
+            check(_b45 is not None, 'v1.45 실행 검사를 위한 함수를 찾지 못했습니다: %s' % _n)
+            if _b45:
+                c45.eval(_b45)
+        c45.eval("""
+        const CARE_SHOW_ = 5; const CARE_UNPAID_DAYS_ = 30; const CARE_BIRTH_DAYS_ = 7;
+        var STATE = { settings: { 회사명: '수메디팜', 담당자명: '홍길동', 담당자연락처: '010-0000-0000' },
+                      today: '2026-11-30', tpQuoteClient: '' };
+        function findClient(code) { return null; }
+        """)
+
+        # (1) 오늘 챙길 거래처 — 세 갈래 + 중복 제거 + 5건 제한
+        _today = '2026-11-30'
+        _rows = [
+            {'거래처코드': 'S001', '거래처명': '가내과', '당월매출': 0, '당월수금': 0, '현재잔고': 500000,
+             '회전일': 999, '회전일경고기준': 100, '경고여부': True, '마지막매출일': '2026-09-20', '수금경과일': 71},
+            {'거래처코드': 'S002', '거래처명': '나의원', '당월매출': 300000, '당월수금': 0, '현재잔고': 900000,
+             '회전일': 90, '회전일경고기준': 100, '경고여부': False, '마지막매출일': '2026-11-05', '수금경과일': 45},
+            {'거래처코드': 'S003', '거래처명': '다병원', '당월매출': 0, '당월수금': 100000, '현재잔고': 0,
+             '회전일': 0, '회전일경고기준': 100, '경고여부': False, '마지막매출일': '2026-10-30', '수금경과일': 3},
+        ]
+        _clients = [
+            {'거래처코드': 'S001', '거래처명': '가내과', '원장성함': '김가', '원장생일': '12-03', '취향': '커피'},
+            {'거래처코드': 'S009', '거래처명': '라한의원', '원장성함': '이하', '원장생일': '12-02', '취향': ''},
+            {'거래처코드': 'S010', '거래처명': '마요양병원', '원장성함': '박마', '원장생일': '12-20', '취향': ''},
+        ]
+        c45.eval('var __rows = %s; var __clients = %s;' % (
+            json.dumps(_rows, ensure_ascii=False), json.dumps(_clients, ensure_ascii=False)))
+        _built = json.loads(_v45(c45.eval('JSON.stringify(careBuild_(__rows, __clients, "%s", 5))' % _today)))
+        _kinds = [it['kind'] for it in _built['items']]
+        check(_built['counts']['rotate'] == 1, '회전일 도래(주문 없음) 집계가 틀렸습니다: %s' % _built['counts'])
+        check(_built['counts']['unpaid'] == 2, '장기 미입금 집계가 틀렸습니다: %s' % _built['counts'])
+        check(_built['counts']['birthday'] == 2, '생일(±7일) 집계가 틀렸습니다: %s' % _built['counts'])
+        check(_kinds.count('rotate') == 1 and _kinds[0] == 'rotate', '회전일 항목이 맨 앞에 오지 않았습니다: %s' % _kinds)
+        check(_kinds.count('unpaid') == 1, '미수금 항목이 중복 거래처와 함께 중복 표시됩니다: %s' % _kinds)
+        check('birthday' in _kinds, '생일 항목이 없습니다: %s' % _kinds)
+        _codes = [it['code'] for it in _built['items']]
+        check(len(_codes) == len(set(_codes)), '한 거래처가 두 번 들어갔습니다: %s' % _codes)
+        check(_codes[0] == 'S001' and _kinds[0] == 'rotate', '회전일(주문 없음)이 우선순위 1순위가 아닙니다')
+        _birth = [it for it in _built['items'] if it['kind'] == 'birthday']
+        check(len(_birth) == 1 and _birth[0]['code'] == 'S009' and _birth[0]['badge'] == '🎂 생일 D-2',
+              '생일 D-day 표기·중복 제거가 틀렸습니다: %s' % _birth)
+        check('12-20' not in json.dumps(_built, ensure_ascii=False), '8일 뒤 생일이 이번 주 알림에 들어갔습니다')
+        check('미수 500,000원' in next(it for it in _built['items'] if it['code'] == 'S001')['sub'],
+              '미수금 표기가 항목에 없습니다')
+
+        # 5건 제한 + 전체 건수
+        c45.eval("""
+        var __many = [];
+        for (var i = 1; i <= 7; i++) {
+          __many.push({ 거래처코드: 'X' + i, 거래처명: '병원' + i, 당월매출: 0, 당월수금: 1000, 현재잔고: 1000 * i,
+                        회전일: 900 + i, 회전일경고기준: 100, 경고여부: true, 마지막매출일: '2026-09-01',
+                        수금경과일: 5 });
+        }
+        """)
+        _lim = json.loads(_v45(c45.eval('JSON.stringify(careBuild_(__many, [], "2026-11-30", 5))')))
+        check(len(_lim['items']) == 5, '카드가 5건으로 제한되지 않았습니다: %d' % len(_lim['items']))
+        check(_lim['counts']['rotate'] == 7 and _lim['total'] == 7, '전체 건수 집계가 틀렸습니다: %s' % _lim['counts'])
+        check([it['code'] for it in _lim['items']] == ['X7', 'X6', 'X5', 'X4', 'X3'],
+              '회전일이 큰 순서로 정렬되지 않았습니다: %s' % [it['code'] for it in _lim['items']])
+
+        # (2) 묶음 견적 — 월 절감·증가·순절감 합산
+        c45.eval("""
+        var __q = [
+          { key: 'a', our: { 보험코드: '1', 제품명: '우리주' }, tp: { 제품명: '타사주' }, ourUnit: 800, tpUnit: 1000, 수량: 30 },
+          { key: 'b', our: { 보험코드: '2', 제품명: '우리정' }, tp: { 제품명: '타사정' }, ourUnit: 700, tpUnit: 500, 수량: 10 },
+          { key: 'c', our: { 보험코드: '3', 제품명: '같은값' }, tp: { 제품명: '같은값타사' }, ourUnit: 300, tpUnit: 300, 수량: 5 }
+        ];
+        """)
+        _t = json.loads(_v45(c45.eval('JSON.stringify(tpQuoteTotals_(__q))')))
+        check(_t['품목수'] == 3 and _t['수량'] == 45, '견적 품목·수량 합계가 틀렸습니다: %s' % _t)
+        check(_t['절감'] == 6000, '월 절감 합계가 틀렸습니다: %s' % _t['절감'])
+        check(_t['증가'] == 2000, '우리가 더 비싼 금액이 틀렸습니다: %s' % _t['증가'])
+        check(_t['순절감'] == 4000, '월 순절감이 틀렸습니다: %s' % _t['순절감'])
+        check(_t['타사월합계'] == 36500 and _t['우리월합계'] == 32500,
+              '월 총액(타사/우리)이 틀렸습니다: %s / %s' % (_t['타사월합계'], _t['우리월합계']))
+        check(_t['절감품목'] == 1 and _t['증가품목'] == 1, '절감·증가 품목 수가 틀렸습니다')
+        check('월 6,000원 절감' in _v45(c45.eval('tpQuoteAmtHtml_(__q[0])')), '줄별 절감 표기가 없습니다')
+        check('더 비쌈' in _v45(c45.eval('tpQuoteAmtHtml_(__q[1])')), '줄별 증가 표기가 없습니다')
+        check('차액 없음' in _v45(c45.eval('tpQuoteAmtHtml_(__q[2])')), '같은 가격 표기가 없습니다')
+
+        # (3) 견적 인쇄물 — 1장 표 구성 · 수수료 없음 · 절감 열
+        _pm = _v45(c45.eval('tpQuotePrintHtml_(__q, tpQuoteTotals_(__q))'))
+        for _need in ['<h1>타사 → 당사 전환 월 절감 견적서</h1>', '성분', '현재 사용(타사)', '당사 제품',
+                      '월 사용량', '월 차액', '합계 (3품목)', '-6,000원', '+2,000원', '수메디팜',
+                      'qt-save', 'qt-loss', 'qt-pnote']:
+            check(_need in _pm, '견적 인쇄물에 %s 가 없습니다' % _need)
+        check('수수료' not in _pm and '요율' not in _pm, '견적 인쇄물에 수수료·요율 표기가 있습니다')
+
+        # (4) 정산서 CSV — 품목 줄 + 합계 줄
+        _csv = _v45(c45.eval("""settleCsvText_({
+          targetMonth: '2026-11', clients: [
+            { 거래처코드: 'S001', 거래처명: '가내과', 담당자: '최충의', 수수료합계: 9000,
+              items: [ { 구분: '직납', 품목명: '세프트리악손주', 보험코드: '647202372', 규격: '10V', 수량: 10, 금액: 10000, 수수료율: 55, 수수료: 5500 },
+                       { 구분: '처방', 품목명: '건피드정', 보험코드: '073001620', 규격: '', 수량: 10, 금액: 10000, 수수료율: 50, 수수료: 5000 } ] }
+          ],
+          totals: { 직납: { 금액: 10000 }, 처방: { 금액: 10000 }, 수수료합계: 9000 }
+        })"""))
+        _csv_lines = _csv.split('\r\n')
+        check(_csv_lines[0].startswith('기준월,거래처코드,거래처명,담당자,구분,품목명'), 'CSV 머리글이 없습니다')
+        check(len(_csv_lines) == 4, 'CSV 줄 수가 틀렸습니다(머리+2품목+합계): %d' % len(_csv_lines))
+        check('"세프트리악손주"' in _csv_lines[1] and '"647202372"' in _csv_lines[1], 'CSV 품목 줄이 없습니다')
+        check(_csv_lines[3].find('9000') != -1, 'CSV 합계 줄에 수수료 합계가 없습니다')
+        check('""가내과""' in _csv or '"가내과"' in _csv, 'CSV 따옴표 처리가 틀렸습니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.45 실행 검사 생략: pip install quickjs)')
 
 
     print('=' * 62)
