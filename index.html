@@ -1169,6 +1169,11 @@
    .qt-diff.loss { color: #b91c1c; }
    .qt-qty input { width: 100%; text-align: right; }
    .qt-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 6px 0 0; }
+   /* 폰에서는 제목과 버튼을 위아래로 — 버튼이 옆으로 넘쳐 가로 스크롤이 생기지않게 */
+   @media (max-width: 768px) {
+     .card-title.qt-head { flex-direction: column; align-items: stretch; gap: 6px; }
+     .card-title.qt-head > span:last-child { justify-content: flex-start; }
+   }
    @media (max-width: 768px) {
      .qt-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
      .qt-row { grid-template-columns: 24px minmax(0, 1fr) 82px; row-gap: 5px; }
@@ -8415,7 +8420,7 @@
        return '<div class="card"><div class="tp-empty">⏳ 타사단가표를 불러오는 중입니다...</div></div>';
      }
      return '<div class="card">' +
-         '<div class="card-title" style="flex-wrap:wrap;gap:6px 8px;">' +
+         '<div class="card-title qt-head">' +
            '<span style="flex:0 0 auto;white-space:nowrap;">🧾 묶음 절감 견적서 <span class="badge badge-success">' + fmtNum(t.품목수) + '품목</span></span>' +
            '<span style="display:flex;gap:6px;flex-wrap:wrap;min-width:0;">' +
              '<button class="btn btn-primary btn-sm" id="qt-print-btn" onclick="tpQuotePrint()"' + (t.품목수 ? '' : ' disabled') + '>🖨️ 원장님 안내용 견적서 (A4 1장)</button>' +
