@@ -4412,7 +4412,7 @@ def main():
     for _n in ['settleSetTab', 'settleTabsHtml_', 'renderReconPage', 'reconReadFile_', 'reconReadXlsx_',
                'rcZipOpen_', 'rcInflateRaw_', 'rcUtf8_', 'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_',
                'reconParseCsv_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
-               'reconGuessMonth_', 'reconClientKey_', 'reconCodeKey_', 'reconNameKey_', 'reconNameStem_',
+               'reconGuessMonth_', 'reconExtraRateNote_', 'reconClientKey_', 'reconCodeKey_', 'reconNameKey_', 'reconNameStem_',
                'reconNum_', 'reconRate_', 'reconCrmItems_', 'reconMatch_', 'reconSummary_',
                'reconTextReport_', 'reconCsvText_', 'reconUseFile_', 'reconRun_', 'reconCopyText',
                'reconExportCsv', 'reconSetMap', 'reconDropFile']:
@@ -4512,7 +4512,7 @@ def main():
         for _n in ['fmtNum', 'rcUtf8_', 'rcXmlUnescape_', 'rcInflateRaw_', 'rcZipOpen_', 'rcColIndex_',
                    'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_', 'reconReadXlsx_', 'reconParseCsv_',
                    'reconCleanHeader_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
-                   'reconGuessMonth_', 'reconNum_', 'reconRate_', 'reconClientKey_', 'reconCodeKey_',
+                   'reconGuessMonth_', 'reconExtraRateNote_', 'reconNum_', 'reconRate_', 'reconClientKey_', 'reconCodeKey_',
                    'reconNameKey_', 'reconNameStem_', 'reconCrmItems_', 'reconClientResolver_',
                    'reconCompareRow_', 'reconMatch_', 'reconSummary_', 'reconTextReport_', 'reconCsvText_',
                    'tpPackQty_', 'tpIngKey_', 'kcBaseOf_', 'kcCandidatesFor_', 'kcPriceCmp_',
@@ -4564,6 +4564,12 @@ def main():
               '정산서 열 자동 매핑이 틀렸습니다: %s' % _map46)
         check(_v46(c46.eval('reconGuessMonth_(__R46.rows, __D46.index, __D46.map)')) == '2026-11',
               '정산서 처방월을 읽지 못했습니다')
+        check(_v46(c46.eval('reconExtraRateNote_(__R46.rows, __D46.index)')) == '',
+              '추가수수료율이 없는 정산서에 안내가 붙었습니다')
+        _extra46 = json.loads(_v46(c46.eval("""JSON.stringify(reconExtraRateNote_([
+          ['거래처명', '품목명', '수수료율', '추가수수료율'],
+          ['가의원', '약정', '50%', '5%']], 0))""")))
+        check(bool(_extra46), '추가수수료율이 있으면 기준 안내가 있어야 합니다')
 
         # (2) CRM 처방내역 ↔ 정산서 1:1 대조 (일치·차이·누락·정산서만·제외)
         c46.eval("""
@@ -4608,6 +4614,19 @@ def main():
         _csv46 = _v46(c46.eval('reconCsvText_({ month: "2026-11", items: __last46.items, summary: __last46.summary })'))
         check(_csv46.split('\r\n')[0].startswith('"기준월","상태","거래처코드"'), '대조 CSV 머리글이 없습니다')
         check('"누락"' in _csv46 and '"일치"' in _csv46, '대조 CSV 에 상태 값이 없습니다')
+
+        # (2-b) 추가수수료율·인센티브율이 붙은 줄은 비고에 남기기
+        c46.eval("""
+        var __st2 = reconApplyMap_([
+          ['거래처명', '품목명', '수수료율', '추가수수료율', '인센티브율', '처방액', '지급액'],
+          ['가의원', '약정 1mg', '50%', '5%', '10%', 10000, 6500]
+        ], 0, { 거래처명: 0, 품목명: 1, 수수료율: 2, 처방액: 5, 지급액: 6 });
+        var __m2 = reconMatch_([{ 거래처코드: 'S100', 거래처명: '가의원', 품목명: '약정 1mg', 보험코드: '',
+          수량: 1, 처방금액: 10000, 수수료율: 50, 예상수수료: 5000 }], __st2);
+        """)
+        _note2 = json.loads(_v46(c46.eval("JSON.stringify(__m2.map(function (x) { return { s: x.status, b: x.비고 }; }))")))
+        check(_note2 and '추가·인센티브' in (_note2[0]['b'] or ''),
+              '추가수수료·인센티브 반영이 비고에 없습니다: %s' % _note2)
 
         # (3) CSV 올리기 (한글 헤더 줄 · 요율 0.55 표기)
         _csvin = ('거래처명,품목명,보험코드,수량,수수료율,매출액,지급액\n'

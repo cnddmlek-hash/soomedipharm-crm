@@ -16763,9 +16763,14 @@
      return { index: best, map: bestMap, weak: false };
    }
 
-   /** 매핑대로 정산서 줄을 뽑아냅니다 */
+   /** 매핑대로 정산서 줄을 뽑아냅니다 (추가수수료율·인센티브율 열은 자동으로 찾아 함께 읽습니다) */
    function reconApplyMap_(rows, headerIndex, map) {
      const m = map || {};
+     const head = (rows && rows[Number(headerIndex) || 0]) || [];
+     const extraIdx = [];
+     (head || []).forEach(function (h, i) {
+       if (/추가수수료|인센티브/.test(String(h || '').replace(/\s/g, ''))) extraIdx.push(i);
+     });
      const out = [];
      const get = function (r, k) {
        const idx = m[k];
@@ -16783,13 +16788,31 @@
          수량: reconNum_(get(r, '수량')),
          처방액: reconNum_(get(r, '처방액')),
          수수료율: reconRate_(get(r, '수수료율')),
-         지급액: reconNum_(get(r, '지급액'))
+         지급액: reconNum_(get(r, '지급액')),
+         추가율: extraIdx.reduce(function (a, i) { return a + reconRate_(r[i]); }, 0)
        };
        if (!item.품목명 && !item.보험코드) continue;                 // 빈 줄·합계 줄
        if (!item.거래처명 && !item.처방액 && !item.지급액) continue;
        out.push(item);
      }
      return out;
+   }
+
+   /** 정산서에 «추가수수료율·인센티브율» 이 실제로 붙은 줄이 있는지 — 요율 대조 기준 안내용 */
+   function reconExtraRateNote_(rows, headerIndex) {
+     const head = (rows && rows[Number(headerIndex) || 0]) || [];
+     const idx = [];
+     (head || []).forEach(function (h, i) {
+       const s = String(h || '').replace(/\s/g, '');
+       if (/추가수수료|인센티브/.test(s)) idx.push(i);
+     });
+     if (!idx.length) return '';
+     let hit = 0;
+     for (let i = (Number(headerIndex) || 0) + 1; i < (rows || []).length; i++) {
+       const r = rows[i] || [];
+       if (idx.some(function (c) { return reconRate_(r[c]) > 0; })) { hit++; if (hit >= 3) break; }
+     }
+     return hit ? '정산서에 추가수수료율·인센티브율이 붙은 줄이 있습니다 — 요율 대조는 기본 수수료율만 봅니다.' : '';
    }
 
    /** 정산서 처방월 열이 한 달로 모이면 그 달을 기준월로 제안 */
@@ -16891,10 +16914,11 @@
          (code || ('n:' + reconNameKey_(r.품목명)));
        if (!groups[key]) {
          groups[key] = { key: key, code: res.code, note: res.note, 거래처명: r.거래처명, 품목명: r.품목명,
-           보험코드: r.보험코드, 수량: 0, 처방액: 0, 지급액: 0, rateSum: 0, rateWeight: 0, 줄수: 0 };
+           보험코드: r.보험코드, 수량: 0, 처방액: 0, 지급액: 0, rateSum: 0, rateWeight: 0, 줄수: 0, 추가율: 0 };
          order.push(key);
        }
        const g = groups[key];
+       g.추가율 = Math.max(g.추가율 || 0, Number(r.추가율) || 0);
        g.수량 += Number(r.수량) || 0;
        g.처방액 += Number(r.처방액) || 0;
        g.지급액 += Number(r.지급액) || 0;
@@ -16952,7 +16976,8 @@
          요율: c.수수료율, 정산요율: stmt.요율, 지급액: c.지급액, 정산지급액: stmt.지급액,
          차액: cmp.feeDiff, 요율차: cmp.rateDiff, 처방액차: cmp.amountDiff,
          사유: cmp.reasons.length ? cmp.reasons.join('·') + ' 차이' : '일치',
-         비고: [g.note, g.줄수 > 1 ? '정산서 ' + g.줄수 + '줄 합산' : ''].filter(Boolean).join(' · ')
+         비고: [g.note, g.줄수 > 1 ? '정산서 ' + g.줄수 + '줄 합산' : '',
+           g.추가율 > 0 ? '추가·인센티브 +' + g.추가율 + '%p 반영' : ''].filter(Boolean).join(' · ')
        });
      });
 
@@ -17587,6 +17612,8 @@
          STATE.reconMonth = guess;
          STATE.reconNote = (STATE.reconNote ? STATE.reconNote + ' ' : '') + '정산서의 처방월 ' + guess + ' 로 기준월을 맞췄습니다.';
        }
+       const extraNote = reconExtraRateNote_(rows, det.index);
+       if (extraNote) STATE.reconNote = (STATE.reconNote ? STATE.reconNote + ' ' : '') + extraNote;
      } catch (e) {
        STATE.reconError = String((e && e.message) || e);
        STATE.reconBusy = false;
