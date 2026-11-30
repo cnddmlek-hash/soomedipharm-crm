@@ -8189,6 +8189,15 @@
    //   · 인쇄물(원장님 안내용 A4 1장)에는 수수료율·수수료액을 넣지 않습니다.
    //   · 담은 품목은 🧭 처방 셋팅(경구) 또는 💳 주문 등록(주사)으로 그대로 넘길 수 있습니다.
    // =========================================================================
+   /** 성분 표기 — 영문 약어(PDRN 등)는 그대로, 나머지는 한글 발음 병기 (tpGroupName_ 과 같은 규칙) */
+   function tpQuoteIngHtml_(name) {
+     const raw = String(name || '').trim();
+     if (!raw) return '';
+     const latin = raw.replace(/[^A-Za-z]/g, '');
+     const acronym = latin.length >= 2 && latin === latin.toUpperCase();
+     return acronym ? esc(raw) : ingLabel_(raw);
+   }
+
    function tpQuoteKeyOf_(our, tp) {
      const code = rxCodeNorm_((our && our.보험코드) || '');
      return (code || String((our && our.제품명) || '')) + '|' + String((tp && tp.제품명) || '');
@@ -8345,7 +8354,7 @@
          '</label>' +
          '<div style="min-width:0;">' +
            '<div class="qt-name">' + esc(c.tp.제품명) +
-             ' <small>' + esc(c.성분 ? ingText_(c.성분) : '') + (spec ? ' · ' + esc(spec) : '') + '</small></div>' +
+             ' <small>' + tpQuoteIngHtml_(c.성분) + (spec ? ' · ' + esc(spec) : '') + '</small></div>' +
            '<div class="qt-sub">→ 우리 ' + esc(c.our.제품명) + ' <span class="tp-meta">(낱개 ' + fmtNum(c.ourUnit) + '원)</span></div>' +
          '</div>' +
          '<div class="qt-price">타사 <b>' + fmtNum(c.tpUnit) + '원</b>' +
@@ -8433,7 +8442,7 @@
        const diff = (Number(r.tpUnit) || 0) - (Number(r.ourUnit) || 0);
        const amount = diff * qty;
        return '<tr>' +
-           '<td class="sw-ing">' + esc(r.성분 ? ingText_(r.성분) : '-') + '</td>' +
+           '<td class="sw-ing">' + (tpQuoteIngHtml_(r.성분) || '-') + '</td>' +
            '<td>' + esc(r.tp.제품명) + '<div class="maker-tag">' + esc(r.tp.제약사 || '') + '</div></td>' +
            '<td class="center">' + esc(r.tp.규격 || r.our.규격 || '-') + '</td>' +
            '<td class="num">' + fmtNum(qty) + '</td>' +
