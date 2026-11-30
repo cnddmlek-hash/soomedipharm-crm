@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.46</title>
+ <title>수메디팜 미니 CRM v1.47</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -121,6 +121,20 @@
    }
    .nav-btn:hover { background: rgba(255,255,255,0.1); }
    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 700; }
+   /* v1.47 — 사이드바 대분류 섹션: 묶음 머리 + 그 안의 중분류 메뉴 */
+   .nav-group { margin-bottom: 7px; }
+   .nav-group:last-child { margin-bottom: 0; }
+   .nav-group-head {
+     width: 100%; display: flex; align-items: center; gap: 6px;
+     padding: 5px 10px 2px; margin: 0;
+     border: none; background: transparent; cursor: pointer; text-align: left;
+     color: #94a3b8; font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
+   }
+   .nav-group-head:hover { color: #e2e8f0; }
+   .nav-group-head.active { color: #7dd3fc; }
+   .nav-group-head .ng-ico { font-size: 12px; line-height: 1; }
+   .nav-btn.nav-sub { padding: 6px 12px 6px 22px; font-size: 12.5px; margin-bottom: 1px; gap: 8px; }
+   .nav-btn.nav-sub > span:first-child { font-size: 14px; line-height: 1; }
    .sidebar-footer {
      padding: 12px 14px;
      border-top: 1px solid rgba(255,255,255,0.12);
@@ -150,21 +164,20 @@
      background: var(--surface);
      border-top: 1px solid var(--border);
      z-index: 30;
-     /* 메뉴가 11개라 한 화면에 다 안 들어감 — 가로 스크롤로 밀어서 봄 (v1.10) */
-     justify-content: flex-start;
-     align-items: center;
-     overflow-x: auto;
-     overflow-y: hidden;
-     -webkit-overflow-scrolling: touch;
-     scrollbar-width: none;
-     overscroll-behavior-x: contain;
+     /* v1.47 — 대분류만 놓고 화면 폭을 딱 나눕니다 (MASTER 5칸 · STAFF 4칸).
+        가로 스크롤 없음: 칸은 flex:1 1 0 으로 균등 분할, 넘치면 글자만 줄입니다. */
+     justify-content: space-between;
+     align-items: stretch;
+     overflow: hidden;
+     overscroll-behavior-x: none;
    }
    .mobile-nav::-webkit-scrollbar { display: none; height: 0; }
    .mnav-btn {
-     /* 글씨가 짜부라지지 않게: 최소폭 62px는 지키고, 자리는 남으면 넓힘 */
-     flex: 1 0 auto;
-     min-width: 62px;
-     padding: 0 4px;
+     /* v1.47 — 다섯 칸(네 칸)을 정확히 똑같이 나눕니다: flex:1 1 0 + min-width:0 */
+     flex: 1 1 0;
+     width: 0;
+     min-width: 0;
+     padding: 0 2px;
      height: 100%;
      border: none;
      background: transparent;
@@ -177,13 +190,13 @@
      gap: 3px;
      cursor: pointer;
      white-space: nowrap;
+     overflow: hidden;
    }
-   .mnav-btn .ico { font-size: 18px; line-height: 1; }
-   .mnav-btn { min-width: 62px; }
+   .mnav-btn .ico { font-size: 19px; line-height: 1; }
    .mnav-btn > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
    @media (max-width: 768px) {
-     .mnav-btn { font-size: 9.5px; gap: 2px; }
-     .mnav-btn .ico { font-size: 17px; }
+     .mnav-btn { font-size: 10.5px; gap: 3px; letter-spacing: -0.2px; }
+     .mnav-btn .ico { font-size: 19px; }
    }
    .mnav-btn.active { color: var(--primary); font-weight: 700; }
 
@@ -355,6 +368,44 @@
      white-space: nowrap;
    }
    .subtab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+   /* ---------------- v1.47: 화면 위 중분류 알약 탭 ---------------- */
+   .group-tabs {
+     position: sticky; top: 0; z-index: 24;
+     margin: 0 0 14px; padding: 8px 0 9px;
+     background: var(--bg);
+     border-bottom: 1px solid var(--border);
+   }
+   .gt-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 7px; }
+   .gt-group { font-size: 12.5px; font-weight: 800; color: var(--primary); }
+   .gt-now { font-size: 11.5px; color: var(--muted); }
+   .gt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+   .gt-pill {
+     display: inline-flex; align-items: center; gap: 5px;
+     border: 1px solid var(--border); background: var(--surface);
+     color: #334155; border-radius: 999px;
+     padding: 7px 13px; font-size: 13px; font-weight: 600;
+     cursor: pointer; white-space: nowrap; line-height: 1.2;
+     transition: background .12s, color .12s, border-color .12s;
+   }
+   .gt-pill:hover { border-color: #cbd5e1; }
+   .gt-pill.active {
+     background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700;
+     box-shadow: 0 1px 4px rgba(30, 58, 95, 0.22);
+   }
+   .gt-ico { font-size: 14px; line-height: 1; }
+   .gt-subs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+   .gt-sub {
+     border: 1px dashed var(--border); background: #f8fafc; color: #475569;
+     border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+   }
+   .gt-sub.active { border-style: solid; border-color: var(--accent); color: var(--primary); background: #eff6ff; }
+   @media (max-width: 768px) {
+     .group-tabs { top: 52px; margin-bottom: 12px; padding: 7px 0 8px; }
+     .gt-head { display: none; }
+     .gt-pill { font-size: 12.5px; padding: 6px 11px; }
+     .gt-pill .gt-ico { font-size: 13px; }
+   }
    /* v1.42 — 탭이 3개(회전일·제품마스터·타사단가표)가 되어 폰에서는 줄바꿈해서 가로 스크롤이 생기지 않게 */
    @media (max-width: 768px) {
      .subtabs { flex-wrap: wrap; overflow-x: visible; row-gap: 2px; }
@@ -394,6 +445,10 @@
      font-size: 11.5px;
      font-weight: 700;
      white-space: nowrap;
+   }
+   /* v1.47 — 폰에서는 긴 안내 배지가 화면 밖으로 밀려 가로 스크롤을 만들지 않게 줄바꿈 허용 */
+   @media (max-width: 768px) {
+     .badge { white-space: normal; max-width: 100%; line-height: 1.35; }
    }
    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
@@ -1350,7 +1405,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.46</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.47</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1806,7 +1861,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.46</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.47</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1823,7 +1878,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.46</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.47</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1844,7 +1899,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.46';   // v1.46 — 🧾 정산서 자동 대조(MASTER) · 💬 카톡 스위칭 카드
+   const APP_VERSION = 'v1.47';   // v1.47 — 🏠💊💉📊⚙️ 대분류 5 + 중분류 알약 탭 · 폰 하단 바 5칸(MASTER)/4칸(STAFF) 고정
 
    const STATE = {
      // 로그인/권한
@@ -1857,6 +1912,7 @@
      exitArmedAt: 0,          // 첫 메뉴에서 뒤로 가기를 한 번 누른 시각 (한 번 더 누르면 앱 종료)
      // 공통 마스터 데이터
      activeMenu: 'board',
+     groupLeaf: {},           // v1.47 — 대분류별로 마지막에 보던 중분류 화면 (하단 바에서 돌아올 때)
      settings: {},
      clients: [],
      products: [],
@@ -3385,10 +3441,68 @@
    ];
    /* GUEST_RX_END */
 
+   // =========================================================================
+   // 3. 메뉴 레지스트리 / 내비게이션 — v1.47 대분류 5 + 중분류 알약 탭
+   // =========================================================================
+   //  🏠 홈 · 거래처   → 공지·게시판 / 거래처 관리 / 거래처 상세
+   //  💊 경구 · 처방   → 경구 셋팅 / 약 검색·고시(안에서 서브 토글) / 처방 입력 / 증빙 사진함
+   //  💉 주사 · 직납   → 주사 셋팅 / 단가·견적 / 주사 주문 / 수금 등록 / 회전일
+   //  📊 실적 · 정산   → 월별 실적 / 정산서·대조 / 거래원장
+   //  ⚙️ 설정(MASTER) → 발송이력·설정   ← STAFF 에게는 하단 바·사이드바 모두 비노출
+  //
+   //  · 화면 하나하나(leaf)는 지금까지의 APP_MENUS id 를 그대로 씁니다.
+   //    switchMenu('order') · switchMenu('collection') · switchMenu('guide') ·
+   //    switchMenu('prescription') · switchMenu('clientinfo') · switchMenu('turnover') 등
+   //    기존 호출은 resolveMenuId_ 가 알맞은 화면으로 옮겨 주므로 코드는 그대로 동작합니다.
+   // =========================================================================
+   const APP_GROUPS = [
+     {
+       id: 'home', label: '홈 · 거래처', shortLabel: '홈', icon: '🏠',
+       tabs: [
+         { id: 'board', label: '공지·게시판', icon: '📢' },
+         { id: 'clients', label: '거래처 관리', icon: '🏥' },
+         { id: 'clientinfo', label: '거래처 상세', icon: '👤' }
+       ]
+     },
+     {
+       id: 'oral', label: '경구 · 처방', shortLabel: '경구', icon: '💊',
+       tabs: [
+         { id: 'guide', label: '경구 셋팅', icon: '🧭' },
+         { id: 'drug', label: '약 검색·고시', icon: '🔎', subs: ['drug', 'notice'] },
+         { id: 'prescription', label: '처방 입력', icon: '💊' },
+         { id: 'proofs', label: '증빙 사진함', icon: '📸' }
+       ]
+     },
+     {
+       id: 'inject', label: '주사 · 직납', shortLabel: '주사', icon: '💉',
+       tabs: [
+         { id: 'injectset', label: '주사 셋팅', icon: '💉' },
+         { id: 'price', label: '단가·견적', icon: '📊' },
+         { id: 'order', label: '주사 주문', icon: '🛒' },
+         { id: 'collection', label: '수금 등록', icon: '💰' },
+         { id: 'turnover', label: '회전일', icon: '📅' }
+       ]
+     },
+     {
+       id: 'result', label: '실적 · 정산', shortLabel: '실적', icon: '📊',
+       tabs: [
+         { id: 'perf', label: '월별 실적', icon: '📈' },
+         { id: 'settle', label: '정산서·대조', icon: '🧾' },
+         { id: 'ledger', label: '거래원장', icon: '📑' }
+       ]
+     },
+     {
+       id: 'setting', label: '설정', shortLabel: '설정', icon: '⚙️', masterOnly: true,
+       tabs: [
+         { id: 'docs', label: '발송이력·설정', icon: '✉️' }
+       ]
+     }
+   ];
+
    const APP_MENUS = [
      {
        id: 'board',
-       label: '공지사항 · 게시판',
+       label: '공지 · 게시판',
        shortLabel: '공지',
        icon: '📢',
        render: renderBoardPage,
@@ -3396,7 +3510,7 @@
      },
      {
        id: 'clients',
-       label: '거래처 등록/관리',
+       label: '거래처 관리',
        shortLabel: '거래처',
        icon: '🏥',
        render: renderClientsPage,
@@ -3404,9 +3518,9 @@
      },
      {
        id: 'clientinfo',
-       label: '거래처 상세정보',
+       label: '거래처 상세',
        shortLabel: '상세',
-       icon: '🏥',
+       icon: '👤',
        render: renderClientInfoPage,
        onEnter: function () { renderActiveMenu(); }
      },
@@ -3419,8 +3533,8 @@
        onEnter: loadPerfModule
      },
      {
-       id: 'settle',                 // v1.45 — 회원용 이번 달 예상 정산서 (직납 + 예상 처방)
-       label: '이번 달 정산서',
+       id: 'settle',                 // v1.45 — 회원용 이번 달 예상 정산서 + v1.46 MASTER 정산서 대조
+       label: '정산서 · 대조',
        shortLabel: '정산',
        icon: '🧾',
        render: renderSettlePage,
@@ -3435,7 +3549,7 @@
        onEnter: loadDrugModule
      },
      {
-       id: 'notice',                  // v1.35 — 🧭 처방 셋팅 아래에 있던 두 카드를 따로 뺀 단독 메뉴
+       id: 'notice',                  // v1.35 — 고시·삭감 자료실. v1.47 부터는 '약 검색·고시' 탭 안의 서브 토글
        label: '고시 · 삭감 자료실',
        shortLabel: '고시',
        icon: '📑',
@@ -3444,7 +3558,7 @@
      },
      {
        id: 'guide',
-       label: '처방 셋팅',
+       label: '경구 셋팅',
        shortLabel: '셋팅',
        icon: '🧭',
        render: renderGuidePage,
@@ -3452,39 +3566,55 @@
      },
      {
        id: 'prescription',
-       label: '처방전 입력',
-       shortLabel: '처방전',
+       label: '처방 입력',
+       shortLabel: '처방',
        icon: '💊',
        render: renderPrescriptionPage,
        onEnter: loadPrescriptionModule
      },
      {
-       id: 'order',
-       label: '주사제 주문',          // 매출 전용 — 구분 선택 없이 항상 '매출'로 저장
-       shortLabel: '주사주문',
+       id: 'injectset',               // v1.47 — 💉 주사제 주문 안 탭에서 '주사 셋팅' 중분류로 분리
+       label: '주사 셋팅',
+       shortLabel: '주사셋팅',
        icon: '💉',
+       render: renderInjectSetPage,
+       onEnter: loadInjectSetModule
+     },
+     {
+       id: 'price',                   // v1.47 — 제품마스터 · 타사단가표 · 묶음 절감 견적
+       label: '단가 · 견적',
+       shortLabel: '단가',
+       icon: '📊',
+       render: renderPricePage,
+       onEnter: loadPriceModule
+     },
+     {
+       id: 'order',
+       label: '주사 주문',             // 매출 전용 — 구분 선택 없이 항상 '매출'로 저장
+       shortLabel: '주문',
+       icon: '🛒',
        render: renderOrderPage,
        onEnter: loadOrderModule
      },
      {
        id: 'collection',
-       label: '수금 등록',            // 수금(입금) 전용 — 품목·수량·부가세 없이 금액만
+       label: '수금 등록',             // 수금(입금) 전용 — 품목·수량·부가세 없이 금액만
        shortLabel: '수금',
        icon: '💰',
        render: renderCollectionPage,
        onEnter: loadCollectionModule
      },
      {
-       id: 'turnover',
-       label: '주문 · 회전일 관리',
-       shortLabel: '주문',
-       icon: '📊',
+       id: 'turnover',                 // v1.47 — 회전일 관리만 (제품마스터·타사단가표는 '단가·견적'으로)
+       label: '회전일',
+       shortLabel: '회전일',
+       icon: '📅',
        render: renderTurnoverPage,
        onEnter: loadTurnoverModule
      },
      {
        id: 'ledger',
-       label: '거래원장 · 명세서',
+       label: '거래원장',
        shortLabel: '원장',
        icon: '📑',
        render: renderLedgerPage,
@@ -3492,7 +3622,7 @@
      },
      {
        id: 'proofs',
-       label: '처방 증빙 사진함',
+       label: '증빙 사진함',
        shortLabel: '증빙',
        icon: '📸',
        render: renderProofPage,
@@ -3514,6 +3644,182 @@
      return Boolean(menu) && (!menu.masterOnly || STATE.isMaster);
    }
 
+   // ---- v1.47 메뉴 묶음 도우미 -------------------------------------------
+   function menuById_(id) {
+     const key = String(id == null ? '' : id);
+     for (let i = 0; i < APP_MENUS.length; i += 1) {
+       if (APP_MENUS[i].id === key) return APP_MENUS[i];
+     }
+     return null;
+   }
+
+   function groupById_(id) {
+     const key = String(id == null ? '' : id);
+     for (let i = 0; i < APP_GROUPS.length; i += 1) {
+       if (APP_GROUPS[i].id === key) return APP_GROUPS[i];
+     }
+     return null;
+   }
+
+   /** 대분류를 볼 수 있는지 — 설정(MASTER 전용)은 STAFF·비회원에게 통째로 숨깁니다 */
+   function canUseGroup_(group) {
+     return Boolean(group) && (!group.masterOnly || STATE.isMaster);
+   }
+
+   /** 중분류 탭이 품고 있는 화면 id (합쳐 놓은 탭은 subs, 보통은 자기 id 하나) */
+   function tabLeaves_(tab) {
+     if (!tab) return [];
+     return (tab.subs && tab.subs.length) ? tab.subs.slice() : [tab.id];
+   }
+
+   /** 중분류 탭 안에서 지금 쓸 수 있는 화면들 */
+   function tabMenus_(tab) {
+     return tabLeaves_(tab).map(menuById_).filter(function (m) { return Boolean(m) && canUseMenu(m); });
+   }
+
+   /** 대분류의 중분류 탭 (권한 없는 탭은 빼고) */
+   function groupTabs_(group) {
+     if (!group || !group.tabs) return [];
+     return group.tabs.filter(function (t) { return tabMenus_(t).length > 0; });
+   }
+
+   /** 지금 계정이 보는 대분류 목록 (MASTER 5개 · STAFF 4개) */
+   function groupsFor_() {
+     return APP_GROUPS.filter(canUseGroup_);
+   }
+
+   /** 화면 id 가 속한 대분류 */
+   function groupOfMenu_(menuId) {
+     const key = String(menuId == null ? '' : menuId);
+     for (let i = 0; i < APP_GROUPS.length; i += 1) {
+       const tabs = APP_GROUPS[i].tabs || [];
+       for (let j = 0; j < tabs.length; j += 1) {
+         if (tabLeaves_(tabs[j]).indexOf(key) !== -1) return APP_GROUPS[i];
+       }
+     }
+     return null;
+   }
+
+   /** 화면 id 가 속한 중분류 탭 */
+   function tabOfMenu_(menuId) {
+     const key = String(menuId == null ? '' : menuId);
+   const group = groupOfMenu_(key);
+     if (!group) return null;
+     const tabs = group.tabs || [];
+     for (let j = 0; j < tabs.length; j += 1) {
+       if (tabLeaves_(tabs[j]).indexOf(key) !== -1) return tabs[j];
+     }
+     return null;
+   }
+
+   /** 지금 화면이 속한 대분류 — 비회원 '내과 순위' 화면은 어느 대분류도 아닙니다 */
+   function activeGroup_() {
+     const g = groupOfMenu_(STATE.activeMenu);
+     if (g) return g;
+     if (STATE.guestMode && STATE.activeMenu === GUEST_MENU_ID) return null;
+     const list = groupsFor_();
+     return list.length ? list[0] : null;
+   }
+
+   /** 대분류별로 마지막에 보던 화면을 기억 (하단 바에서 돌아올 때 그 화면으로) */
+   function rememberGroupLeaf_(menuId) {
+     const g = groupOfMenu_(menuId);
+     if (!g) return;
+     STATE.groupLeaf = STATE.groupLeaf || {};
+     STATE.groupLeaf[g.id] = String(menuId);
+   }
+
+   /** 대분류를 눌렀을 때 열 화면 — 그 대분류에서 마지막에 보던 화면, 처음이면 첫 탭 */
+   function groupHomeLeaf_(group) {
+     const tabs = groupTabs_(group);
+     if (!tabs.length) return '';
+     const saved = (STATE.groupLeaf || {})[group.id];
+     if (saved) {
+       for (let i = 0; i < tabs.length; i += 1) {
+         if (tabLeaves_(tabs[i]).indexOf(saved) !== -1) return saved;
+       }
+     }
+     const first = tabMenus_(tabs[0]);
+     return first.length ? first[0].id : '';
+   }
+
+   /** 하단 바·사이드바에서 대분류를 눌렀을 때 */
+   function openGroup(groupId) {
+     const g = groupById_(groupId);
+     if (!g) return;
+     if (!canUseGroup_(g)) { showToast(GUEST_MASTER_MSG); return; }
+     const leaf = groupHomeLeaf_(g);
+     if (!leaf) return;
+     if (leaf === 'order') STATE.orderTab = 'entry';
+     if (leaf === 'injectset') STATE.orderTab = 'inject';
+     switchMenu(leaf);
+   }
+
+   /** 화면 위 중분류 알약 탭을 눌렀을 때 — 그 탭의 첫 화면으로 (내부 상태도 맞춤) */
+   function switchMenuTab(leafId) {
+     const id = String(leafId == null ? '' : leafId);
+     if (id === 'order') STATE.orderTab = 'entry';
+     if (id === 'injectset') STATE.orderTab = 'inject';
+     if (id === 'turnover') STATE.turnoverOnlyWarn = false;
+     if (id === 'price' && STATE.turnoverSubtab !== 'tp') STATE.turnoverSubtab = 'products';
+     switchMenu(id);
+   }
+
+   /**
+    * 예전 메뉴 id → 지금 화면 id (v1.47 완전 호환)
+    *  · switchMenu('order') 는 원래 '주사제 주문' 화면이었고, 그 안에 '💉 주사제 셋팅' 탭이 있었습니다.
+    *    주사제 셋팅에서 부르는 openInjectSetting() 처럼 STATE.orderTab = 'inject' 를 먼저 켜 두면
+    *    새 '주사 셋팅' 중분류로, 아니면 '주사 주문'(매출 등록) 화면으로 갑니다.
+    */
+   function resolveMenuId_(menuId) {
+     const id = String(menuId == null ? '' : menuId);
+     if (id === 'order' && STATE.orderTab === 'inject') return 'injectset';
+     return id;
+   }
+
+   /** 화면 위에 까는 중분류 알약 탭 바 (지금 대분류의 탭들) */
+   function groupTabsHtml_() {
+     const g = activeGroup_();
+     if (!g) return '';
+     const tabs = groupTabs_(g);
+     if (!tabs.length) return '';
+     const actTab = tabOfMenu_(STATE.activeMenu) || tabs[0];
+     const pills = tabs.map(function (t) {
+       const on = Boolean(actTab) && actTab.id === t.id;
+       return '<button class="gt-pill' + (on ? ' active' : '') + '" onclick="switchMenuTab(\'' + t.id + '\')">' +
+         '<span class="gt-ico">' + (t.icon || '') + '</span><span>' + esc(t.label) + '</span></button>';
+     }).join('');
+     /* 합쳐 놓은 탭(약 검색 + 고시·삭감 자료실)은 탭 안에서 한 번 더 고르는 서브 토글 */
+     const leaves = actTab ? tabMenus_(actTab) : [];
+     const subs = leaves.length > 1
+       ? '<div class="gt-subs">' + leaves.map(function (m) {
+           return '<button class="gt-sub' + (STATE.activeMenu === m.id ? ' active' : '') +
+             '" onclick="switchMenu(\'' + m.id + '\')">' + m.icon + ' ' + esc(m.label) + '</button>';
+         }).join('') + '</div>'
+       : '';
+     return '<div class="group-tabs no-print" id="group-tabs">' +
+         '<div class="gt-head">' +
+           '<span class="gt-group">' + g.icon + ' ' + esc(g.label) + '</span>' +
+           '<span class="gt-now">' + esc(actTab ? actTab.label : '') + '</span>' +
+         '</div>' +
+         '<div class="gt-pills">' + pills + '</div>' + subs +
+       '</div>';
+   }
+
+   /** 화면 맨 위에 중분류 탭 바를 붙입니다 (각 화면이 innerHTML 을 갈아도 다시 붙임) */
+   function mountGroupTabs_(container) {
+     const el = container || document.getElementById('main-content');
+     if (!el) return;
+     const old = document.getElementById('group-tabs');
+     if (old && old.parentNode) old.parentNode.removeChild(old);
+     const html = groupTabsHtml_();
+     if (!html) return;
+     if (el.insertAdjacentHTML) {
+       try { el.insertAdjacentHTML('afterbegin', html); return; } catch (e) { /* 아래 방식으로 */ }
+     }
+     el.innerHTML = html + el.innerHTML;
+   }
+
    function buildNavMenus() {
      const side = document.getElementById('sidebar-nav');
      const mob = document.getElementById('mobile-nav');
@@ -3522,20 +3828,36 @@
        if (mob) mob.innerHTML = guestNavHtml_(true);
        return;
      }
-     const menus = APP_MENUS.filter(canUseMenu);
-     side.innerHTML = menus.map(function (m) {
-       return '<button class="nav-btn ' + (STATE.activeMenu === m.id ? 'active' : '') +
-         '" onclick="switchMenu(\'' + m.id + '\')"><span>' + m.icon + '</span><span>' + esc(m.label) + '</span></button>';
-     }).join('');
-     mob.innerHTML = menus.map(function (m) {
-       return '<button class="mnav-btn ' + (STATE.activeMenu === m.id ? 'active' : '') +
-         '" data-menu="' + m.id + '" onclick="switchMenu(\'' + m.id + '\')"><span class="ico">' + m.icon + '</span><span>' + esc(m.shortLabel) + '</span></button>';
-     }).join('');
-     /* 가로 스크롤 하단 바 — 지금 보고 있는 메뉴가 화면 안에 보이게 맞춤 */
-     try {
-       const act = mob.querySelector('.mnav-btn.active');
-       if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
-     } catch (e) { /* 스크롤 맞춤은 부가 기능 */ }
+     const groups = groupsFor_();
+     const actG = activeGroup_();
+     const actGid = actG ? actG.id : '';
+     /* PC 사이드바 — 대분류 머리 아래에 그 대분류의 중분류 메뉴를 묶어서 */
+     if (side) {
+       side.innerHTML = groups.map(function (g) {
+         const tabs = groupTabs_(g);
+         const items = tabs.map(function (t) {
+           return tabMenus_(t).map(function (m) {
+             return '<button class="nav-btn nav-sub' + (STATE.activeMenu === m.id ? ' active' : '') +
+               '" onclick="switchMenu(\'' + m.id + '\')"><span>' + m.icon + '</span><span>' + esc(m.label) + '</span></button>';
+           }).join('');
+         }).join('');
+         return '<div class="nav-group">' +
+             '<button class="nav-group-head' + (g.id === actGid ? ' active' : '') +
+               '" onclick="openGroup(\'' + g.id + '\')">' +
+               '<span class="ng-ico">' + g.icon + '</span><span class="ng-label">' + esc(g.label) + '</span>' +
+             '</button>' + items +
+           '</div>';
+       }).join('');
+     }
+     /* 폰 하단 바 — 대분류만 균등 분할 (MASTER 5칸 · STAFF 4칸), 가로 스크롤 없음 */
+     if (mob) {
+       mob.innerHTML = groups.map(function (g) {
+         const leaf = groupHomeLeaf_(g);
+         return '<button class="mnav-btn' + (g.id === actGid ? ' active' : '') + '" data-group="' + g.id +
+           '" data-menu="' + esc(leaf) + '" onclick="openGroup(\'' + g.id + '\')">' +
+           '<span class="ico">' + g.icon + '</span><span>' + esc(g.shortLabel) + '</span></button>';
+       }).join('');
+     }
    }
 
    // =========================================================================
@@ -3611,16 +3933,31 @@
      const preview = '<button class="' + cls + ' guest-preview-nav' + (STATE.activeMenu === GUEST_MENU_ID ? ' active' : '') +
        '" onclick="switchMenu(\'' + GUEST_MENU_ID + '\')">' +
        icon({ icon: '👀' }) + '<span>' + (mobile ? '내과 순위' : '내과 다처방 순위') + '</span></button>';
-     const head = mobile ? '' : '<div class="guest-nav-head">👀 메뉴 미리보기 — 들어가 볼 수 있고 기능은 잠깁니다</div>';
-     const items = APP_MENUS.map(function (m) {
-       /* MASTER 전용(설정·발송이력)은 맛보기에서도 열지 않고 잠금 표시만 */
-       if (!canUseMenu(m)) {
-         return '<button class="' + cls + ' guest-locked" title="' + esc(GUEST_MASTER_MSG) + '" onclick="guestLockedNotice(GUEST_MASTER_MSG)">' +
-           icon(m) + '<span>🔒 ' + esc(mobile ? m.shortLabel : m.label) + '</span></button>';
-       }
-       return '<button class="' + cls + ' guest-preview-nav' + (STATE.activeMenu === m.id ? ' active' : '') +
-         '" title="미리보기 — 실제 기능은 회원 전용" onclick="switchMenu(\'' + m.id + '\')">' +
-         icon(m) + '<span>' + esc(mobile ? m.shortLabel : m.label) + '</span><span class="g-lock">🔒</span></button>';
+     /* v1.47 — 맛보기도 실제와 같은 구조: 하단 바는 대분류, 사이드바는 대분류 안의 화면들 */
+     const groups = groupsFor_();
+     if (mobile) {
+       const actG = activeGroup_();
+       return preview + groups.map(function (g) {
+         const on = Boolean(actG) && actG.id === g.id;
+         return '<button class="' + cls + ' guest-preview-nav' + (on ? ' active' : '') + '" data-group="' + g.id +
+           '" title="미리보기 — 실제 기능은 회원 전용" onclick="openGroup(\'' + g.id + '\')">' +
+           '<span class="ico">' + g.icon + '</span><span>' + esc(g.shortLabel) + '</span></button>';
+       }).join('');
+     }
+     const head = '<div class="guest-nav-head">👀 메뉴 미리보기 — 들어가 볼 수 있고 기능은 잠깁니다</div>';
+     const items = groups.map(function (g) {
+       return '<div class="nav-group">' +
+           '<button class="nav-group-head" onclick="openGroup(\'' + g.id + '\')">' +
+             '<span class="ng-ico">' + g.icon + '</span><span class="ng-label">' + esc(g.label) + '</span>' +
+           '</button>' +
+           groupTabs_(g).map(function (t) {
+             return tabMenus_(t).map(function (m) {
+               return '<button class="' + cls + ' nav-sub guest-preview-nav' + (STATE.activeMenu === m.id ? ' active' : '') +
+                 '" title="미리보기 — 실제 기능은 회원 전용" onclick="switchMenu(\'' + m.id + '\')">' +
+                 icon(m) + '<span>' + esc(m.label) + '</span><span class="g-lock">🔒</span></button>';
+             }).join('');
+           }).join('') +
+         '</div>';
      }).join('');
      return preview + head + items;
    }
@@ -3777,6 +4114,20 @@
            '<div style="margin-top:10px;">' + gpTable_(['거래일', '거래처', '품목', '수량', '합계']) + '</div>' +
            '<p class="guest-note" style="margin:8px 0 0;">목적별 프로토콜·배합금기·추천 요율은 회원 승인 후 표시됩니다.</p>');
      }
+     if (menuId === 'injectset') {
+       return gpCard_('💉 주사 셋팅', '목적별 프로토콜 · 배합금기 · 추천 조합',
+           '<div class="gp-toolbar">' + gpSelect_('목적 (수액·영양·통증 등)') + gpInput_('성분 · 품목 검색', 200) +
+             gpBtn_('🔍 찾기') + gpBtn_('🛒 선택 항목 매출 등록', true) + '</div>' +
+           gpTable_(['성분', '품목명', '제약사', '규격', '급여구분']) +
+           '<p class="guest-note" style="margin:8px 0 0;">프로토콜·배합금기·추천 요율은 승인된 회원 계정에서 볼 수 있습니다.</p>');
+     }
+     if (menuId === 'price') {
+       return gpCard_('📊 단가 · 견적', '제품마스터 · 타사단가표 · 🧾 묶음 절감 견적서',
+           '<div class="gp-toolbar">' + gpInput_('제품명 · 성분명 · 제약사', 240) +
+             gpBtn_('전체') + gpBtn_('타사가 저렴') + gpBtn_('우리가 저렴') + gpBtn_('🧾 묶음 절감 견적서') + '</div>' +
+           gpTable_(['성분', '제품명', '제약사', '규격', '수량조건', '낱개가']) +
+           '<p class="guest-note" style="margin:8px 0 0;">타사 단가와 동일 성분 가격 비교·견적서는 승인된 회원 계정에서 만들 수 있습니다.</p>');
+     }
      if (menuId === 'collection') {
        return gpCard_('💰 수금 등록', '입금 날짜 · 거래처 · 수금유형 · 입금액',
            gpForm_([['입금 날짜', gpInput_('YYYY-MM-DD')], ['거래처', gpSelect_('거래처 선택')],
@@ -3851,6 +4202,7 @@
      const el = document.getElementById('main-content');
      if (!el) return;
      el.innerHTML = guestPreviewPageHtml_(menuId);
+     mountGroupTabs_(el);
      try { document.title = '수메디팜 미니 CRM · 비회원 미리보기 ' + APP_VERSION; } catch (e) {}
      return el;
    }
@@ -3860,6 +4212,7 @@
      const el = container || document.getElementById('main-content');
      if (!el) return;
      el.innerHTML = guestBannerHtml_() + guestRankHtml_();
+     mountGroupTabs_(el);
      try { document.title = '수메디팜 미니 CRM · 비회원 맛보기 ' + APP_VERSION; } catch (e) {}
      return el;
    }
@@ -3932,6 +4285,7 @@
            '<small style="color:var(--muted);">이메일 발송이력 · 시스템 설정은 마스터 계정에서만 열 수 있습니다.<br />필요한 설정 변경은 마스터에게 요청해 주세요.</small>' +
          '</div>' +
        '</div>';
+     mountGroupTabs_(el);
    }
 
    /** 메뉴 전환 — 화면을 바꾸고 히스토리에도 한 칸 남깁니다(v1.24). */
@@ -3950,20 +4304,29 @@
          try { window.scrollTo(0, 0); } catch (e) {}
          return;
        }
-       const guestMenu = APP_MENUS.filter(function (m) { return m.id === menuId; })[0];
+       const guestMenu = menuById_(resolveMenuId_(menuId));
        if (!guestMenu) { guestLockedNotice(); return; }
        if (!canUseMenu(guestMenu)) {
          guestLockedNotice(GUEST_MASTER_MSG);
          return;
        }
-       STATE.activeMenu = menuId;
+       STATE.activeMenu = guestMenu.id;
+       rememberGroupLeaf_(guestMenu.id);
        buildNavMenus();
-       renderGuestMenuPage(menuId);
+       renderGuestMenuPage(guestMenu.id);
        try { window.scrollTo(0, 0); } catch (e) {}
        return;
      }
-     const menu = APP_MENUS.filter(function (m) { return m.id === menuId; })[0];
-     STATE.activeMenu = menuId;
+     const targetId = resolveMenuId_(menuId);
+     const menu = menuById_(targetId);
+     STATE.activeMenu = targetId;
+     /* 중분류 안의 내부 탭 상태를 화면에 맞춥니다 —
+        주사 화면을 옮길 때마다 orderTab 도 같이 맞춰 두어야, 다음 switchMenu('order') 가
+        엉뚱하게 주사 셋팅으로 새지 않습니다 (openInjectSetting 만 직전에 'inject' 를 켭니다). */
+     STATE.orderTab = (targetId === 'injectset') ? 'inject' : 'entry';
+     if (targetId === 'turnover') STATE.turnoverSubtab = 'dashboard';
+     if (targetId === 'price' && STATE.turnoverSubtab !== 'tp') STATE.turnoverSubtab = 'products';
+     rememberGroupLeaf_(targetId);
      buildNavMenus();
      /* MASTER 전용 메뉴: STAFF 에게는 화면을 그리지도, 서버에서 자료를 가져오지도 않음 */
      if (menu && !canUseMenu(menu)) {
@@ -3982,11 +4345,13 @@
      if (STATE.guestMode) {
        if (STATE.activeMenu === GUEST_MENU_ID) renderGuestPreview(container);
        else renderGuestMenuPage(STATE.activeMenu);
+       mountGroupTabs_(container);
        return;
      }
-     const menu = APP_MENUS.filter(function (m) { return m.id === STATE.activeMenu; })[0];
+     const menu = menuById_(STATE.activeMenu);
      if (menu && !canUseMenu(menu)) { renderMasterOnlyNotice(container); return; }
      if (menu && menu.render) menu.render(container);
+     mountGroupTabs_(container);
      renderBirthdayBanner();
    }
 
@@ -6817,56 +7182,70 @@
      renderActiveMenu();
    }
 
+   /** 📅 회전일 관리 — 거래처별 회전일·미수금·경고 (v1.47: 제품마스터·타사단가표는 '단가·견적' 중분류로 이동) */
    function renderTurnoverPage(container) {
-     const sub = STATE.turnoverSubtab === 'products' ? 'products' : (STATE.turnoverSubtab === 'tp' ? 'tp' : 'dashboard');
+     STATE.turnoverSubtab = 'dashboard';
+     container.innerHTML =
+       '<div class="page-header">' +
+         '<h2 class="page-title">📅 회전일 관리</h2>' +
+         '<span class="badge badge-blue">거래처별 회전일 · 미수금</span>' +
+         '<button class="btn btn-outline btn-sm" onclick="switchMenuTab(\'price\')">📊 단가 · 견적</button>' +
+       '</div>' +
+       '<div id="turnover-body"></div>';
+     const body = document.getElementById('turnover-body');
+     if (body) renderTurnoverDashboard(body);
+   }
+
+   /** 회전일 관리 화면의 세 탭 전환 — 타사단가표는 처음 열 때만 서버에서 받아 옵니다 (v1.42) */
+   /** v1.47 — 회전일은 '회전일' 중분류, 제품마스터·타사단가표는 '단가·견적' 중분류로 */
+   function switchTurnoverTab(tab) {
+     if (tab === 'products' || tab === 'tp') {
+       STATE.turnoverSubtab = tab;
+       switchMenu('price');
+       if (tab === 'tp') loadTpModule();
+       return;
+     }
+     STATE.turnoverSubtab = 'dashboard';
+     if (STATE.activeMenu === 'price') switchMenu('turnover');
+     else renderActiveMenu();
+   }
+
+   /** 💰 단가 · 견적 — 제품마스터 · 타사단가표(안에서 🧾 묶음 절감 견적) */
+   function renderPricePage(container) {
+     const sub = STATE.turnoverSubtab === 'tp' ? 'tp' : 'products';
      STATE.turnoverSubtab = sub;
      container.innerHTML =
        '<div class="page-header">' +
-         '<h2 class="page-title">📊 주문 등록 및 회전일 관리</h2>' +
-         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-           '<button class="btn btn-outline btn-sm" onclick="switchMenu(\'order\')">💉 주사제 주문</button>' +
-           '<button class="btn btn-outline btn-sm" onclick="switchMenu(\'collection\')">💰 수금 등록</button>' +
-         '</div>' +
+         '<h2 class="page-title">📊 단가 · 견적</h2>' +
+         '<span class="badge badge-blue">제품마스터 · 타사단가표 · 묶음 절감 견적</span>' +
        '</div>' +
        '<div class="subtabs">' +
-         '<button class="subtab ' + (sub === 'dashboard' ? 'active' : '') + '" onclick="switchTurnoverTab(\'dashboard\')">회전일 대시보드</button>' +
          '<button class="subtab ' + (sub === 'products' ? 'active' : '') + '" onclick="switchTurnoverTab(\'products\')">제품마스터 (' + STATE.products.length + ')</button>' +
          '<button class="subtab ' + (sub === 'tp' ? 'active' : '') + '" onclick="switchTurnoverTab(\'tp\')">타사단가표' + (STATE.tpData ? ' (' + tpProductCount_() + ')' : '') + '</button>' +
        '</div>' +
        '<div id="turnover-body"></div>';
-
      const body = document.getElementById('turnover-body');
-     if (sub === 'products') renderProductsTab(body);
-     else if (sub === 'tp') renderTpTab(body);
-     else renderTurnoverDashboard(body);
+     if (!body) return;
+     if (sub === 'tp') renderTpTab(body);
+     else renderProductsTab(body);
    }
 
-   /** 회전일 관리 화면의 세 탭 전환 — 타사단가표는 처음 열 때만 서버에서 받아 옵니다 (v1.42) */
-   function switchTurnoverTab(tab) {
-     STATE.turnoverSubtab = tab === 'products' ? 'products' : (tab === 'tp' ? 'tp' : 'dashboard');
+   /** 단가·견적 진입 — 타사단가표는 처음 열 때만 서버에서 받아 옵니다 */
+   function loadPriceModule() {
+     if (STATE.turnoverSubtab !== 'tp') STATE.turnoverSubtab = 'products';
      renderActiveMenu();
-     if (STATE.turnoverSubtab === 'tp') loadTpModule();
+     if (STATE.turnoverSubtab === 'tp' && !STATE.tpData) loadTpModule();
    }
 
    // ------------------------------------------------ 💉 주사제 주문(매출) · 💰 수금 등록(수금) — v1.10 완전 분리
    //    v1.11 — 💉 주사제 주문 메뉴 안에 '💳 주문(매출) 등록' + '💉 주사제 셋팅(프로토콜·배합금기)' 두 탭
-   /** 주사제 주문 메뉴 두 탭 (v1.11) */
-   function orderTabBar_() {
-     const t = STATE.orderTab === 'inject' ? 'inject' : 'entry';
-     return '<div class="subtabs">' +
-       '<button class="subtab ' + (t === 'entry' ? 'active' : '') + '" onclick="switchOrderTab(\'entry\')">💳 주문(매출) 등록</button>' +
-       '<button class="subtab ' + (t === 'inject' ? 'active' : '') + '" onclick="switchOrderTab(\'inject\')">💉 주사제 셋팅 (프로토콜·배합금기)</button>' +
-     '</div>';
-   }
 
    /** 탭 전환 — 주사제 셋팅 탭은 자료가 없을 때만 서버에서 받아 옵니다 */
+   /** v1.47 — 예전 '주사제 주문' 두 탭 호출도 각 중분류로 이어 줍니다 */
    function switchOrderTab(tab) {
-     STATE.orderTab = tab === 'inject' ? 'inject' : 'entry';
-     renderActiveMenu();
-     if (STATE.orderTab === 'inject') {
-       if (!STATE.injData) loadInjectGuide();
-       if (!STATE.injProto) loadInjectProtocols();
-     }
+     if (tab === 'inject') { STATE.orderTab = 'inject'; switchMenu('injectset'); return; }
+     STATE.orderTab = 'entry';
+     switchMenu('order');
    }
 
    /** 다른 화면에서 💉 주사제 셋팅 탭으로 바로 이동 (경구제 셋팅의 '주사·수액 N개 보기' 등) */
@@ -6876,25 +7255,17 @@
    }
 
    /** 💉 주사제 주문 — 매출 전용 입력 + 최근 등록 매출 내역 / 주사제 셋팅 두 탭 */
+   /** 🛒 주사 주문 — 매출 전용 입력 + 최근 등록 매출 내역 (v1.47: 주사 셋팅은 따로 떼어 냄) */
    function renderOrderPage(container) {
-     const tab = STATE.orderTab === 'inject' ? 'inject' : 'entry';
-     STATE.orderTab = tab;
+     STATE.orderTab = 'entry';
      container.innerHTML =
        '<div class="page-header">' +
-         '<h2 class="page-title">💉 주사제 주문</h2>' +
-         '<span class="badge badge-blue">' + (tab === 'inject' ? '💉 주사제 셋팅' : '매출 전용') + '</span>' +
+         '<h2 class="page-title">🛒 주사 주문</h2>' +
+         '<span class="badge badge-blue">매출 전용</span>' +
          '<span class="badge badge-amber">직납 기준</span>' +
+         '<button class="btn btn-outline btn-sm" onclick="switchMenuTab(\'injectset\')">💉 주사 셋팅</button>' +
        '</div>' +
-       orderTabBar_() +
-       (tab === 'inject'
-         ? orderInjectStripHtml_() + renderInjectPanelHtml_()
-         : '<div id="turnover-body"></div>');
-     if (tab === 'inject') {
-       renderInjectBody();
-       renderInjectRecommend();
-       if (STATE.injProto) renderInjectProtocols();
-       return;
-     }
+       '<div id="turnover-body"></div>';
      const body = document.getElementById('turnover-body');
      if (body) renderOrderEntry(body);
    }
@@ -6911,20 +7282,41 @@
      '</div>';
    }
 
+   /** 💉 주사 셋팅 — 프로토콜 · 배합금기 · 추천 (v1.47 주사·직납 대분류의 첫 탭) */
+   function renderInjectSetPage(container) {
+     STATE.orderTab = 'inject';
+     container.innerHTML =
+       '<div class="page-header">' +
+         '<h2 class="page-title">💉 주사 셋팅</h2>' +
+         '<span class="badge badge-blue">프로토콜 · 배합금기</span>' +
+         '<span class="badge badge-amber">직납 기준</span>' +
+       '</div>' +
+       orderInjectStripHtml_() + renderInjectPanelHtml_();
+     renderInjectBody();
+     renderInjectRecommend();
+     if (STATE.injProto) renderInjectProtocols();
+   }
+
+   /** 주사 셋팅 진입 — 화면은 바로 그리고, 자료는 없을 때만 서버에서 받아 옵니다 */
+   function loadInjectSetModule() {
+     STATE.orderTab = 'inject';
+     renderActiveMenu();
+     if (!STATE.injData) loadInjectGuide();
+     if (!STATE.injProto) loadInjectProtocols();
+   }
+
+   /** 메뉴 진입 — 화면은 바로 그리고, 최근 등록 매출만 나중에 채운다 */
    /** 메뉴 진입 — 화면은 바로 그리고, 최근 등록 매출만 나중에 채운다 */
    async function loadOrderModule() {
+     STATE.orderTab = 'entry';
      renderActiveMenu();
-     if (STATE.orderTab === 'inject') {
-       if (!STATE.injData) loadInjectGuide();
-       if (!STATE.injProto) loadInjectProtocols();
-     }
      try {
        const rows = await runServer('getRecentTransactions', [200]);
        if (rows) STATE.recentTxs = rows;
      } catch (e) {
        /* 최근 내역은 카드의 [↻ 새로고침]으로 다시 부를 수 있습니다 */
      }
-     if (STATE.activeMenu !== 'order' || STATE.orderTab === 'inject') return;
+     if (STATE.activeMenu !== 'order') return;
      renderRecentTxBox_('매출');
    }
 
