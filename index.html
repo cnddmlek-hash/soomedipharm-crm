@@ -19275,9 +19275,13 @@
      return { ok: true, goals: goals, message: '목표 ' + goals.length + '건을 읽었습니다.' };
    }
 
+   /** 목표 추가 폼의 담당자 기본값 — STAFF 는 본인 이름(그래야 본인 목표가 본인에게 보임), MASTER 는 회사 담당자명 */
    function swbDefaultManager_() {
-     return String((STATE.settings && STATE.settings['담당자명']) ||
-       (STATE.user && (STATE.user.담당자명 || STATE.user.아이디)) || '').trim();
+     const u = STATE.user || {};
+     const me = String(u.담당자명 || u.아이디 || '').trim();
+     const set = String((STATE.settings && STATE.settings['담당자명']) || '').trim();
+     if (!STATE.isMaster && me) return me;
+     return set || me;
    }
 
    function swbBlankForm_(month, manager) {
