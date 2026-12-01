@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.47</title>
+ <title>수메디팜 미니 CRM v1.48</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1391,6 +1391,60 @@
      .proof-thumb-wrap, .proof-thumb { height: 96px; }
      .proof-actions .btn { padding: 4px 7px; font-size: 11.5px; }
    }
+
+   /* ---------------- v1.48: 🎯 거래처별 스위칭 목표 보드 ---------------- */
+   .swb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+   .swb-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+     padding: 12px; box-shadow: var(--shadow); min-width: 0; }
+   .swb-kpi .kpi-val { font-size: 18px; }
+   .swb-kpi .swb-bar { margin: 6px 0 0; }
+   .swb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(292px, 1fr)); gap: 10px; }
+   .swb-card { margin-bottom: 0; min-width: 0; }
+   .swb-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 6px;
+     flex-wrap: wrap; }
+   .swb-client { font-size: 14px; font-weight: 700; line-height: 1.4; min-width: 0;
+     word-break: keep-all; overflow-wrap: anywhere; }
+   .swb-client small { color: var(--muted); font-weight: 500; font-size: 11px; }
+   .swb-item { font-size: 13px; font-weight: 700; line-height: 1.45; margin: 5px 0 2px; color: #0f172a;
+     word-break: keep-all; overflow-wrap: anywhere; }
+   .swb-item small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+   .swb-note { font-size: 11.5px; line-height: 1.55; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+   .swb-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 7px 0 3px; }
+   .swb-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+   .swb-bar.done > i { background: #16a34a; }
+   .swb-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+   .swb-mgr { padding: 7px 0; border-bottom: 1px dashed var(--border); }
+   .swb-mgr:last-child { border-bottom: 0; padding-bottom: 0; }
+   .swb-mgr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+     font-size: 13px; line-height: 1.5; }
+   .swb-picked { font-size: 12.5px; line-height: 1.5; color: #0f172a; background: #f8fafc;
+     border: 1px dashed #cbd5e1; border-radius: 8px; padding: 7px 9px; word-break: keep-all; overflow-wrap: anywhere; }
+   .swb-picked.empty { color: var(--muted); }
+   .swb-results { border: 1px solid var(--border); border-radius: 8px; max-height: 210px; overflow-y: auto; margin-top: 6px; }
+   .swb-result { padding: 7px 9px; border-bottom: 1px solid #eef2f7; cursor: pointer; font-size: 12.5px; line-height: 1.45; }
+   .swb-result:last-child { border-bottom: 0; }
+   .swb-result:hover { background: #e0f2fe; }
+   .swb-result small { color: var(--muted); }
+   .swb-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+   .swb-seg button { border: 0; background: #fff; padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+     color: #475569; cursor: pointer; }
+   .swb-seg button + button { border-left: 1px solid var(--border); }
+   .swb-seg button.on { background: var(--primary); color: #fff; }
+   .swb-month-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+   .swb-month-bar input[type="month"] { max-width: 150px; min-width: 0; flex: 0 1 auto; }
+   @media (max-width: 768px) {
+     .swb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+     .swb-kpi { padding: 10px; }
+     .swb-kpi .kpi-val { font-size: 16px; }
+     .swb-grid { grid-template-columns: minmax(0, 1fr); }
+     .swb-seg button { padding: 5px 9px; font-size: 12px; }
+     .swb-month-bar input[type="month"] { max-width: 132px; }
+     /* 폰에서는 카드 머리 설명을 아랫줄로 내려 제목이 글자 단위로 끊기지 않게 */
+     .swb-title { flex-wrap: wrap; align-items: flex-start; }
+     .swb-title > span { word-break: keep-all; }
+     .swb-title > small { flex: 1 1 100%; margin-top: 2px; }
+     .swb-ptitle small { display: block; margin-top: 4px; }
+   }
 </style>
 </head>
 <body>
@@ -1405,7 +1459,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.47</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.48</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -1770,6 +1824,27 @@
    </div>
  </div>
 
+ <!-- v1.48 — 🎯 스위칭 목표 JSON 붙여넣기 -->
+ <div id="swb-json-modal" class="modal-backdrop">
+   <div class="modal" style="max-width:560px;">
+     <div class="modal-header">
+       <span>📥 스위칭 목표 JSON 붙여넣기</span>
+       <button class="btn btn-outline btn-sm" onclick="closeModal('swb-json-modal')">✕</button>
+     </div>
+     <div class="modal-body">
+       <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 8px;">
+         다른 기기에서 [📋 JSON 복사]한 내용을 그대로 붙여넣으세요. 같은 목표는 중복되지 않고 새 목표만 추가됩니다.
+       </p>
+       <textarea id="swb-json-text" rows="8" placeholder='{ "goals": [ ... ] }' style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.5;"></textarea>
+       <div id="swb-json-msg" style="margin-top:8px;font-size:12.5px;line-height:1.5;"></div>
+     </div>
+     <div class="modal-footer" style="flex-wrap:wrap;gap:6px;">
+       <button class="btn btn-primary btn-sm" onclick="swbImportJson()">📥 불러오기</button>
+       <button class="btn btn-outline btn-sm" onclick="closeModal('swb-json-modal')">닫기</button>
+     </div>
+   </div>
+ </div>
+
  <!-- 제품 등록 모달 -->
  <div id="product-modal" class="modal-backdrop">
    <div class="modal" style="max-width:480px;">
@@ -1861,7 +1936,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.47</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.48</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -1878,7 +1953,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.47</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.48</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -1899,7 +1974,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.47';   // v1.47 — 🏠💊💉📊⚙️ 대분류 5 + 중분류 알약 탭 · 폰 하단 바 5칸(MASTER)/4칸(STAFF) 고정
+   const APP_VERSION = 'v1.48';   // v1.48 — 🎯 거래처별 스위칭 목표 보드 (localStorage 목표 + 처방내역 자동 달성 판정 · 직원별 진행률)
 
    const STATE = {
      // 로그인/권한
@@ -2027,6 +2102,17 @@
      rxPhotoEngine: '',           // 마지막 판독 엔진 (Gemini AI / 드라이브 OCR)
      rxPhotoReadCount: 0,
      elpharmaCount: 0,
+     // v1.48 — 🎯 스위칭 목표 보드 (목표는 localStorage, 달성 판정은 기준월 처방내역)
+     swbMonth: '',
+     swbGoals: [],
+     swbRx: null,                 // { month, rows } — 기준월 처방내역
+     swbForm: null,               // 목표 추가 폼 값
+     swbFilter: 'all',
+     swbQuery: '',
+     swbProdQ: '',
+     swbProdItems: [],
+     swbBusy: false,
+     swbErr: '',
      // v1.4 — 약 검색·가이드·생일
      drugQuery: '',
      drugScope: 'all',
@@ -3471,6 +3557,7 @@
          { id: 'guide', label: '경구 셋팅', icon: '🧭' },
          { id: 'drug', label: '약 검색·고시', icon: '🔎', subs: ['drug', 'notice'] },
          { id: 'prescription', label: '처방 입력', icon: '💊' },
+         { id: 'switchboard', label: '스위칭 목표', icon: '🎯' },
          { id: 'proofs', label: '증빙 사진함', icon: '📸' }
        ]
      },
@@ -3572,6 +3659,14 @@
        icon: '💊',
        render: renderPrescriptionPage,
        onEnter: loadPrescriptionModule
+     },
+     {
+       id: 'switchboard',             // v1.48 — 거래처별 스위칭 목표 보드 (목표 localStorage + 처방내역 자동 달성 판정)
+       label: '스위칭 목표',
+       shortLabel: '스위칭',
+       icon: '🎯',
+       render: renderSwitchBoardPage,
+       onEnter: loadSwitchBoardModule
      },
      {
        id: 'injectset',               // v1.47 — 💉 주사제 주문 안 탭에서 '주사 셋팅' 중분류로 분리
@@ -3766,6 +3861,14 @@
      switchMenu(id);
    }
 
+   /** v1.48 — 예전·줄임 메뉴 이름 호환표 (switchMenu('switch'/'goal'/'goals') → 'switchboard') */
+   const MENU_ALIASES = {
+     switch: 'switchboard',
+     switching: 'switchboard',
+     goal: 'switchboard',
+     goals: 'switchboard'
+   };
+
    /**
     * 예전 메뉴 id → 지금 화면 id (v1.47 완전 호환)
     *  · switchMenu('order') 는 원래 '주사제 주문' 화면이었고, 그 안에 '💉 주사제 셋팅' 탭이 있었습니다.
@@ -3776,6 +3879,8 @@
     */
    function resolveMenuId_(menuId) {
      const id = String(menuId == null ? '' : menuId);
+     /* v1.48 — 스위칭 목표 보드의 예전·줄임 호출도 같은 화면으로 (MENU_ALIASES 호환) */
+     if (typeof MENU_ALIASES !== 'undefined' && MENU_ALIASES && MENU_ALIASES[id]) return MENU_ALIASES[id];
      if (id === 'order' && STATE.orderJump === 'injectset') return 'injectset';
      return id;
    }
@@ -4096,6 +4201,15 @@
            gpTable_(['품목명', '보험코드', '수량', '처방금액']) +
            '<p class="guest-note" style="margin:8px 0 0;">이엘파마 경구 품목 서버 검색과 빠른 수량 입력은 회원 전용입니다.</p>');
      }
+     if (menuId === 'switchboard') {
+       return gpCard_('🎯 스위칭 목표 보드', '거래처별 이번 달 전환 목표 · 처방이 들어오면 자동 달성',
+           '<div class="gp-toolbar">' + gpBtn_('◀ 이전 달') + gpInput_('YYYY-MM') + gpBtn_('다음 달 ▶') +
+             gpSelect_('전체 / 진행중 / 달성') + gpInput_('거래처·품목·담당자 검색', 180) + '</div>' +
+           gpKpi_([['전체 목표', '—'], ['달성', '—'], ['달성률', '—'], ['달성 처방금액', '—']]) +
+           '<div style="margin-top:10px;">' + gpTable_(['담당자', '목표', '달성', '달성률']) + '</div>' +
+           '<div style="margin-top:10px;">' + gpTable_(['거래처', '전환할 품목', '기존 약', '목표', '상태']) + '</div>' +
+           '<p class="guest-note" style="margin:8px 0 0;">목표 등록·처방내역 자동 달성 판정·직원별 진행률·카톡 카드는 승인된 회원 계정에서 쓸 수 있습니다.</p>');
+     }
      if (menuId === 'proofs') {
        return gpCard_('📸 처방 증빙 사진함', '이엘파마 정산 제출용 · 회원이 올린 처방 사진',
            '<div class="gp-toolbar">' + gpInput_('YYYY-MM') + gpSelect_('병원(거래처) — 전체') +
@@ -4415,6 +4529,10 @@
      STATE.activeMenu = 'board';   // 로그아웃 후에는 MASTER 전용 메뉴에 머무르지 않음
      STATE.clients = [];
      STATE.products = [];
+     STATE.swbGoals = [];          // v1.48 — 다른 계정이 로그인하면 앞 사람 목표가 화면에 남지 않게
+     STATE.swbRx = null;
+     STATE.swbForm = null;
+     STATE.swbProdItems = [];
      STATE.turnoverData = null;
      STATE.ledgerData = null;
      STATE.detailData = null;
@@ -18899,6 +19017,779 @@
      } catch (e) {
        showToast('공유를 열지 못했습니다: ' + String((e && e.message) || e));
      }
+   }
+
+   // =========================================================================
+   // 8-B. v1.48 — 🎯 거래처별 스위칭 목표 보드
+   // =========================================================================
+   //  · 목표는 이 기기(localStorage)에만 저장합니다 — 시트·서버에 쓰지 않습니다.
+   //    그래서 Code.gs 재배포 없이 index.html + sw.js 만으로 바로 동작합니다.
+   //  · 달성 판정은 기준월 처방내역(getPrescriptions)을 화면에서 대조해 계산합니다.
+   //    거래처가 같고, 보험코드가 같거나 품목명이 서로 들어 있으면 그 목표의 처방으로 봅니다.
+   //  · 폰·PC 이동은 상단 [📋 JSON 복사] → [📥 JSON 붙여넣기] 로 합니다.
+   // =========================================================================
+   const SWB_KEY = 'soomedipharm_switch_goals_v1';
+   const SWB_FILTERS = ['all', 'doing', 'done'];
+   const SWB = { prodTimer: null };
+
+   /** 이번 달 'YYYY-MM' */
+   function swbMonthNow_() {
+     const a = String(STATE.currentMonth || '').slice(0, 7);
+     if (/^\d{4}-\d{2}$/.test(a)) return a;
+     const b = String(STATE.today || '').slice(0, 7);
+     if (/^\d{4}-\d{2}$/.test(b)) return b;
+     return new Date().toISOString().slice(0, 7);
+   }
+
+   /** 'YYYY-MM' 로 맞춤 — 202610 같은 숫자도 받습니다 */
+   function swbMonthNorm_(v) {
+     let s = String(v === null || v === undefined ? '' : v).trim();
+     const m = /^(\d{4})[-./]?(\d{1,2})/.exec(s);
+     if (m) {
+       const mo = Number(m[2]);
+       if (mo >= 1 && mo <= 12) return m[1] + '-' + (mo < 10 ? '0' : '') + mo;
+     }
+     return swbMonthNow_();
+   }
+
+   /** ◀ ▶ — 달을 delta 만큼 옴깁니다 (연도 넘김 포함) */
+   function swbMonthShift_(month, delta) {
+     const m = /^(\d{4})-(\d{2})$/.exec(String(month || ''));
+     if (!m) return swbMonthNow_();
+     let y = Number(m[1]);
+     let mo = Number(m[2]) + (Number(delta) || 0);
+     y += Math.floor((mo - 1) / 12);
+     mo = ((mo - 1) % 12 + 12) % 12 + 1;
+     return y + '-' + (mo < 10 ? '0' : '') + mo;
+   }
+
+   function swbNewId_() {
+     return 'sg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+   }
+
+   /** 저장된 목표 배열을 읽기 좋은 모양으로 다듬습니다 (깨진 줄은 버림) */
+   function swbGoalsClean_(arr) {
+     const out = [];
+     (Array.isArray(arr) ? arr : []).forEach(function (raw, i) {
+       const g = raw || {};
+       const 품목명 = String(g.품목명 || g.품목 || '').trim();
+       const 보험코드 = rxCodeNorm_(g.보험코드 || '');
+       if (!품목명 && !보험코드) return;
+       let id = String(g.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+       if (!id) id = 'sg' + i;
+       out.push({
+         id: id,
+         기준월: swbMonthNorm_(g.기준월 || g.month),
+         거래처코드: String(g.거래처코드 || '').trim(),
+         거래처명: String(g.거래처명 || '').trim(),
+         담당자: String(g.담당자 || '').trim(),
+         보험코드: 보험코드,
+         품목명: 품목명,
+         제약사: String(g.제약사 || '').trim(),
+         기존약메모: String(g.기존약메모 || '').trim(),
+         목표금액: Math.max(0, Math.round(Number(g.목표금액) || 0)),
+         메모: String(g.메모 || '').trim(),
+         등록일: String(g.등록일 || '').trim()
+       });
+     });
+     return out;
+   }
+
+   function swbGoalsParse_(raw) {
+     const s = String(raw === null || raw === undefined ? '' : raw).trim();
+     if (!s) return [];
+     let data = null;
+     try { data = JSON.parse(s); } catch (e) { return []; }
+     const arr = Array.isArray(data) ? data : (data && Array.isArray(data.goals) ? data.goals : []);
+     return swbGoalsClean_(arr);
+   }
+
+   function swbGoalsRead_() {
+     let raw = '';
+     try { raw = localStorage.getItem(SWB_KEY) || ''; } catch (e) { raw = ''; }
+     return swbGoalsParse_(raw);
+   }
+
+   function swbGoalsWrite_(list) {
+     const clean = swbGoalsClean_(list);
+     try { localStorage.setItem(SWB_KEY, JSON.stringify(clean)); } catch (e) { /* 저장 공간이 막혀도 화면은 계속 */ }
+     return clean;
+   }
+
+   /** 목표 추가 폼에서 저장할 목표 객체를 만듭니다 (화면 없이도 돌도록 순수 함수로) */
+   function swbGoalFromForm_(form, today, clients) {
+     const f = form || {};
+     const code = String(f.clientCode || '').trim();
+     const found = (clients || []).filter(function (c) {
+       return String((c && c.거래처코드) || '').trim() === code;
+     })[0];
+     return {
+       id: String(f.id || '') || swbNewId_(),
+       기준월: swbMonthNorm_(f.month),
+       거래처코드: code,
+       거래처명: String(f.clientName || (found && found.거래처명) || '').trim(),
+       담당자: String(f.manager || (found && found.담당자) || '').trim(),
+       보험코드: rxCodeNorm_(f.code),
+       품목명: String(f.name || '').trim(),
+       제약사: String(f.maker || '').trim(),
+       기존약메모: String(f.note || '').trim(),
+       목표금액: Math.max(0, Math.round(Number(f.amount) || 0)),
+       메모: String(f.memo || '').trim(),
+       등록일: String(today || '').trim()
+     };
+   }
+
+   /** 같은 목표인지 — 달·거래처·품목이 모두 같으면 중복 */
+   function swbGoalSame_(a, b) {
+     const x = a || {}, y = b || {};
+     if (swbMonthNorm_(x.기준월) !== swbMonthNorm_(y.기준월)) return false;
+     const xc = String(x.거래처코드 || '').trim(), yc = String(y.거래처코드 || '').trim();
+     const xn = reconNameKey_(x.거래처명), yn = reconNameKey_(y.거래처명);
+     if (xc || yc) { if (xc !== yc) return false; }
+     else if (xn !== yn) return false;
+     const xk = rxCodeKey_(x.보험코드), yk = rxCodeKey_(y.보험코드);
+     if (xk && yk) return xk === yk;
+     return reconNameKey_(x.품목명) === reconNameKey_(y.품목명);
+   }
+
+   /**
+    * 자동 달성 판정 — 기준월 처방내역(rows)에서 이 목표의 처방을 모아 계산합니다.
+    *  · 거래처: 거래처코드 일치(없으면 거래처명)
+    *  · 품목: 보험코드 일치 또는 품목명이 서로 들어 있음(정규화)
+    *  · 목표금액이 있으면 처방금액 합계가 그 이상, 없으면 수량 1개 이상이면 달성
+    */
+   function swbGoalJudge_(goal, rxRows) {
+     const g = goal || {};
+     const codeKey = rxCodeKey_(g.보험코드);
+     const nameKey = reconNameKey_(g.품목명);
+     const clientCode = String(g.거래처코드 || '').trim();
+     const clientName = reconNameKey_(g.거래처명);
+     const out = { 달성: false, 수량: 0, 처방금액: 0, 예상수수료: 0, 건수: 0, 목표금액: Math.max(0, Number(g.목표금액) || 0), 달성률: 0, 매칭: [] };
+     (rxRows || []).forEach(function (r) {
+       const row = r || {};
+       const rc = String(row.거래처코드 || '').trim();
+       let clientHit = clientCode ? rc === clientCode : false;
+       if (!clientHit && clientName) clientHit = reconNameKey_(row.거래처명) === clientName;
+       if (!clientHit) return;
+       let itemHit = false;
+       /* 보험코드가 있는 목표는 코드로만 판정합니다 — 같은 이름줄기(아모잘탄정 5/50 ↔ 10/50)의
+          다른 함량을 이 목표의 처방으로 세면 달성률이 부풀려집니다. 줄에 코드가 없을 때만 이름으로. */
+       const rowCode = rxCodeKey_(row.보험코드);
+       if (codeKey && rowCode) itemHit = rowCode === codeKey;
+       else if (nameKey) {
+         const rn = reconNameKey_(row.품목명);
+         if (rn && rn.length >= 2 && (rn.indexOf(nameKey) !== -1 || nameKey.indexOf(rn) !== -1)) itemHit = true;
+       }
+       if (!itemHit) return;
+       const qty = Number(row.수량) || 0;
+       const amount = Number(row.처방금액) || Math.round(qty * (Number(row.약가) || 0));
+       const fee = (row.예상수수료 === null || row.예상수수료 === undefined || row.예상수수료 === '')
+         ? Math.round(amount * (Number(row.수수료율) || 0) / 100)
+         : (Number(row.예상수수료) || 0);
+       out.수량 += qty;
+       out.처방금액 += amount;
+       out.예상수수료 += fee;
+       out.건수 += 1;
+       out.매칭.push({ 품목명: row.품목명 || '', 수량: qty, 처방금액: amount, 예상수수료: fee, 처방일: row.처방일 || '' });
+     });
+     out.달성 = out.목표금액 > 0 ? out.처방금액 >= out.목표금액 : out.수량 > 0;
+     out.달성률 = out.목표금액 > 0
+       ? Math.max(0, Math.min(100, Math.round((out.처방금액 / out.목표금액) * 100)))
+       : (out.수량 > 0 ? 100 : 0);
+     return out;
+   }
+
+   /** 보드 전체 계산 — 목표별 판정 + 상단 KPI + 담당자별 집계 */
+   function swbBoardCompute_(goals, rxRows) {
+     const items = (goals || []).map(function (g) {
+       const 판정 = swbGoalJudge_(g, rxRows);
+       return { goal: g, 판정: 판정, 달성: 판정.달성 };
+     });
+     const done = items.filter(function (it) { return it.달성; });
+     const kpi = {
+       전체: items.length,
+       달성: done.length,
+       진행중: items.length - done.length,
+       달성률: items.length ? Math.round((done.length / items.length) * 100) : 0,
+       달성금액: done.reduce(function (a, it) { return a + (Number(it.판정.처방금액) || 0); }, 0)
+     };
+     const map = {};
+     items.forEach(function (it) {
+       const name = String(it.goal.담당자 || '').trim() || '미지정';
+       if (!map[name]) map[name] = { 담당자: name, 목표: 0, 달성: 0, 달성률: 0, 처방금액: 0 };
+       map[name].목표 += 1;
+       if (it.달성) map[name].달성 += 1;
+       map[name].처방금액 += Number(it.판정.처방금액) || 0;
+     });
+     const managers = Object.keys(map).map(function (k) {
+       const m = map[k];
+       m.달성률 = m.목표 ? Math.round((m.달성 / m.목표) * 100) : 0;
+       return m;
+     }).sort(function (a, b) {
+       if (b.달성률 !== a.달성률) return b.달성률 - a.달성률;
+       if (b.목표 !== a.목표) return b.목표 - a.목표;
+       return String(a.담당자) < String(b.담당자) ? -1 : 1;
+     });
+     return { items: items, kpi: kpi, managers: managers };
+   }
+
+   /** STAFF 는 본인 담당 목표만 봅니다 (MASTER 는 전체) */
+   function swbVisibleGoals_(goals, user, isMaster) {
+     const list = Array.isArray(goals) ? goals.slice() : [];
+     if (isMaster) return list;
+     const me = String((user && (user.담당자명 || user.아이디)) || '').trim();
+     if (!me) return list;
+     return list.filter(function (g) { return String(g.담당자 || '').trim() === me; });
+   }
+
+   function swbMonthGoals_(goals, month) {
+     const m = swbMonthNorm_(month);
+     return (goals || []).filter(function (g) { return swbMonthNorm_(g.기준월) === m; });
+   }
+
+   /** 상태(전체/진행중/달성) · 검색어로 목표를 거릅니다 */
+   function swbFilterGoals_(items, status, query) {
+     const st = SWB_FILTERS.indexOf(String(status || '')) === -1 ? 'all' : String(status);
+     const q = String(query || '').trim().toLowerCase();
+     return (items || []).filter(function (it) {
+       if (st === 'done' && !it.달성) return false;
+       if (st === 'doing' && it.달성) return false;
+       if (!q) return true;
+       const g = it.goal || {};
+       const hay = [g.거래처명, g.거래처코드, g.품목명, g.보험코드, g.제약사, g.담당자, g.기존약메모, g.메모]
+         .join(' ').toLowerCase();
+       return hay.indexOf(q) !== -1;
+     });
+   }
+
+   /** JSON 붙여넣기 내용 읽기 — {ok, goals, message} */
+   function swbJsonParse_(raw) {
+     const s = String(raw === null || raw === undefined ? '' : raw).trim();
+     if (!s) return { ok: false, goals: [], message: '붙여넣은 내용이 없습니다.' };
+     let data = null;
+     try { data = JSON.parse(s); } catch (e) { return { ok: false, goals: [], message: 'JSON 형식이 아닙니다 — 복사한 내용을 그대로 붙여넣어 주세요.' }; }
+     const arr = Array.isArray(data) ? data : (data && Array.isArray(data.goals) ? data.goals : null);
+     if (!arr) return { ok: false, goals: [], message: '목표 목록(배열)을 찾지 못했습니다.' };
+     const goals = swbGoalsClean_(arr);
+     if (!goals.length) return { ok: false, goals: [], message: '읽을 수 있는 목표가 없습니다.' };
+     return { ok: true, goals: goals, message: '목표 ' + goals.length + '건을 읽었습니다.' };
+   }
+
+   function swbDefaultManager_() {
+     return String((STATE.settings && STATE.settings['담당자명']) ||
+       (STATE.user && (STATE.user.담당자명 || STATE.user.아이디)) || '').trim();
+   }
+
+   function swbBlankForm_(month, manager) {
+     return {
+       id: '', month: swbMonthNorm_(month), clientCode: '', clientName: '',
+       manager: String(manager || '').trim(), code: '', name: '', maker: '',
+       note: '', amount: 0, memo: '', prodQuery: ''
+     };
+   }
+
+   /** 지금 보드 상태 — 화면·부분 새로고침이 같은 숫자를 쓰도록 한 곳에서 계산 */
+   function swbBoardNow_() {
+     const month = STATE.swbMonth || swbMonthNow_();
+     const visible = swbVisibleGoals_(STATE.swbGoals || [], STATE.user, STATE.isMaster);
+     const monthGoals = swbMonthGoals_(visible, month);
+     const rx = STATE.swbRx;
+     const rows = (rx && rx.month === month && Array.isArray(rx.rows)) ? rx.rows : [];
+     const board = swbBoardCompute_(monthGoals, rows);
+     board.month = month;
+     board.other = visible.length - monthGoals.length;
+     board.rxCount = rows.length;
+     board.view = swbFilterGoals_(board.items, STATE.swbFilter, STATE.swbQuery).slice().sort(function (a, b) {
+       if (a.달성 !== b.달성) return a.달성 ? 1 : -1;            // 진행중 먼저
+       return String(a.goal.거래처명 || '') < String(b.goal.거래처명 || '') ? -1 : 1;
+     });
+     return board;
+   }
+
+   async function loadSwitchBoardModule() {
+     if (!STATE.swbMonth) STATE.swbMonth = swbMonthNow_();
+     if (!STATE.swbForm) STATE.swbForm = swbBlankForm_(STATE.swbMonth, swbDefaultManager_());
+     STATE.swbGoals = swbGoalsRead_();
+     STATE.swbBusy = true;
+     STATE.swbErr = '';
+     STATE.swbRx = null;
+     renderActiveMenu();
+     const month = STATE.swbMonth;
+     try {
+       const d = await runServer('getPrescriptions', [month, ''], { silent: true });
+       if (month !== STATE.swbMonth) return;          // 그 사이 달을 바꿨으면 이 응답은 버립니다
+       const rows = Array.isArray(d) ? d : ((d && d.rows) || []);
+       STATE.swbRx = { month: month, rows: rows };
+     } catch (e) {
+       if (month !== STATE.swbMonth) return;
+       STATE.swbRx = null;
+       STATE.swbErr = friendlyError_(e) || String((e && e.message) || e);
+     }
+     STATE.swbBusy = false;
+     renderActiveMenu();
+   }
+
+   function renderSwitchBoardPage(container) {
+     const board = swbBoardNow_();
+     const month = board.month;
+     container.innerHTML =
+       '<div class="page-header">' +
+         '<h2 class="page-title swb-ptitle">🎯 스위칭 목표 보드 <small style="font-size:12px;color:var(--muted);font-weight:500;">거래처별 전환 목표 · 처방이 들어오면 자동 달성 판정</small></h2>' +
+         '<span class="badge badge-blue">' + esc(month) + ' 기준</span>' +
+       '</div>' +
+       '<div class="card" style="padding:10px 12px;">' +
+         '<div class="swb-month-bar">' +
+           '<button class="btn btn-outline btn-sm" onclick="swbShiftMonth(-1)" title="이전 달">◀</button>' +
+           '<input type="month" id="swb-month" value="' + esc(month) + '" onchange="swbChangeMonth(this.value)" />' +
+           '<button class="btn btn-outline btn-sm" onclick="swbShiftMonth(1)" title="다음 달">▶</button>' +
+           '<span style="flex:1"></span>' +
+           '<span style="font-size:12px;color:var(--muted);">' +
+             (STATE.swbBusy ? '⏳ 처방내역을 불러오는 중...' : '📄 이 달 처방내역 ' + fmtNum(board.rxCount) + '건과 대조') +
+           '</span>' +
+         '</div>' +
+       '</div>' +
+       (STATE.swbErr
+         ? '<div class="card" style="border-color:#fecaca;background:#fef2f2;color:#b91c1c;font-size:12.5px;line-height:1.6;">' +
+             '⚠️ ' + esc(month) + ' 처방내역을 불러오지 못했습니다 — 걸어 둔 목표는 그대로 보이고, 달성 판정만 잠시 멈춥니다.<br /><span style="font-size:11.5px;">' + esc(STATE.swbErr) + '</span></div>'
+         : '') +
+       (board.other > 0
+         ? '<div class="swb-note" style="margin:-2px 0 8px 2px;">다른 달에 걸어 둔 목표 ' + fmtNum(board.other) + '건은 그 달로 달을 옴기면 보입니다.</div>'
+         : '') +
+       swbKpiHtml_(board.kpi) +
+       swbManagerHtml_(board.managers) +
+       '<div class="card">' + swbFiltersHtml_() + '<div id="swb-list">' + swbListHtml_(board) + '</div></div>' +
+       swbAddCardHtml_(month);
+     swbInitFormParts_();
+   }
+
+   function swbKpiHtml_(k) {
+     const x = k || {};
+     const pct = Math.max(0, Math.min(100, Number(x.달성률) || 0));
+     return '<div class="swb-kpis">' +
+       '<div class="swb-kpi"><div class="kpi-label">전체 목표</div><div class="kpi-val">' + fmtNum(x.전체) + '건</div>' +
+         '<div class="kpi-sub">진행중 ' + fmtNum(x.진행중) + '건</div></div>' +
+       '<div class="swb-kpi"><div class="kpi-label">달성</div><div class="kpi-val success">' + fmtNum(x.달성) + '건</div>' +
+         '<div class="kpi-sub">✅ 처방내역 자동 판정</div></div>' +
+       '<div class="swb-kpi"><div class="kpi-label">달성률</div><div class="kpi-val primary">' + fmtNum(pct) + '%</div>' +
+         '<div class="swb-bar' + (pct >= 100 ? ' done' : '') + '"><i style="width:' + pct + '%;"></i></div></div>' +
+       '<div class="swb-kpi"><div class="kpi-label">달성 처방금액</div><div class="kpi-val">' + fmtNum(x.달성금액) + '원</div>' +
+         '<div class="kpi-sub">달성한 목표의 실제 처방 합계</div></div>' +
+     '</div>';
+   }
+
+   function swbManagerHtml_(managers) {
+     const rows = (managers || []).map(function (m) {
+       const pct = Math.max(0, Math.min(100, Number(m.달성률) || 0));
+       return '<div class="swb-mgr">' +
+         '<div class="swb-mgr-head"><b>' + esc(m.담당자) + '</b>' +
+           '<span>목표 ' + fmtNum(m.목표) + ' · 달성 ' + fmtNum(m.달성) + ' · <b style="color:' + (pct >= 100 ? '#15803d' : 'var(--primary)') + ';">' + fmtNum(pct) + '%</b></span></div>' +
+         '<div class="swb-bar' + (pct >= 100 ? ' done' : '') + '"><i style="width:' + pct + '%;"></i></div>' +
+       '</div>';
+     }).join('');
+     return '<div class="card">' +
+       '<div class="card-title swb-title"><span>👥 ' + (STATE.isMaster ? '직원별 진행률' : '내 진행률') + '</span>' +
+         '<small style="font-weight:500;font-size:12px;color:var(--muted);">' +
+           (STATE.isMaster ? '담당자별 목표 대비 달성 — 이 달 목표 기준' : '본인 담당 목표 — 이 달 기준') + '</small></div>' +
+       (rows || '<div class="rx-empty" style="padding:10px;">이 달에 걸어 둔 목표가 없습니다 — 아래 [➕ 목표 추가]에서 첫 목표를 걸어 보세요.</div>') +
+     '</div>';
+   }
+
+   function swbFiltersHtml_() {
+     const st = SWB_FILTERS.indexOf(String(STATE.swbFilter || '')) === -1 ? 'all' : String(STATE.swbFilter);
+     const btn = function (id, label) {
+       return '<button type="button" class="' + (st === id ? 'on' : '') + '" onclick="swbSetFilter(\'' + id + '\')">' + label + '</button>';
+     };
+     return '<div class="card-title swb-title"><span>📋 목표 목록</span>' +
+         '<small style="font-weight:500;font-size:12px;color:var(--muted);">카드의 [📝 처방 입력]으로 바로 기록할 수 있습니다</small></div>' +
+       '<div class="toolbar" style="gap:8px;margin-bottom:10px;">' +
+         '<div class="swb-seg">' + btn('all', '전체') + btn('doing', '⏳ 진행중') + btn('done', '✅ 달성') + '</div>' +
+         '<input type="text" id="swb-q" placeholder="거래처 · 품목 · 담당자 검색" value="' + esc(STATE.swbQuery || '') + '" oninput="swbOnQuery(this.value)" autocomplete="off" style="flex:1 1 160px;min-width:0;max-width:260px;" />' +
+       '</div>';
+   }
+
+   function swbListHtml_(board) {
+     const b = board || swbBoardNow_();
+     if (!b.items.length) {
+       return '<div class="rx-empty">' + esc(b.month) + ' 에 걸어 둔 목표가 없습니다.<br />' +
+         '아래 <strong>[➕ 목표 추가]</strong>에서 거래처와 전환할 품목을 고르면,<br />' +
+         '그 달 처방이 들어올 때 <strong>자동으로 ✅ 달성</strong> 표시가 바뀝니다.</div>';
+     }
+     if (!b.view.length) {
+       return '<div class="rx-empty">조건에 맞는 목표가 없습니다 — 위 상태·검색어를 바꿔 보세요.</div>';
+     }
+     return '<div class="swb-grid">' + b.view.map(swbGoalCardHtml_).join('') + '</div>';
+   }
+
+   function swbGoalCardHtml_(it) {
+     const g = it.goal || {};
+     const j = it.판정 || {};
+     const done = Boolean(it.달성);
+     const target = Number(g.목표금액) || 0;
+     const pct = Math.max(0, Math.min(100, Number(j.달성률) || 0));
+     const targetTxt = target > 0 ? '처방금액 ' + fmtNum(target) + '원 이상' : '처방 1건 이상';
+     return '<div class="m-card swb-card">' +
+       '<div class="swb-card-head">' +
+         '<div class="swb-client">🏥 ' + esc(g.거래처명 || g.거래처코드 || '거래처 미지정') +
+           (g.거래처코드 ? ' <small>' + esc(g.거래처코드) + '</small>' : '') + '</div>' +
+         '<span class="badge ' + (done ? 'badge-success' : 'badge-amber') + '">' + (done ? '✅ 달성' : '⏳ 진행중') + '</span>' +
+       '</div>' +
+       '<div class="swb-item">🎯 ' + esc(g.품목명 || g.보험코드 || '-') +
+         (g.보험코드 ? ' <small>' + esc(g.보험코드) + '</small>' : '') +
+         (g.제약사 ? ' <small>· ' + esc(g.제약사) + '</small>' : '') + '</div>' +
+       (g.기존약메모 ? '<div class="swb-note">🔁 ' + esc(g.기존약메모) + '</div>' : '') +
+       '<div class="swb-note">🎯 목표 ' + esc(targetTxt) + ' · 담당 ' + esc(g.담당자 || '미지정') + '</div>' +
+       (done
+         ? '<div class="m-card-row"><span class="k">실제 처방</span><span><b>' + fmtNum(j.수량) + '개 · ' + fmtNum(j.처방금액) + '원</b></span></div>' +
+           '<div class="m-card-row"><span class="k">예상 수수료</span><span>' + fmtNum(j.예상수수료) + '원</span></div>'
+         : '<div class="m-card-row"><span class="k">이 달 처방</span><span>' +
+             (j.수량 ? fmtNum(j.수량) + '개 · ' + fmtNum(j.처방금액) + '원' : '아직 없음') + '</span></div>') +
+       '<div class="swb-bar' + (done ? ' done' : '') + '"><i style="width:' + pct + '%;"></i></div>' +
+       '<div class="swb-acts">' +
+         '<button class="btn btn-outline btn-sm" onclick="swbGoPrescription(\'' + esc(g.id) + '\')">📝 처방 입력</button>' +
+         '<button class="btn btn-outline btn-sm" onclick="swbOpenKakao(\'' + esc(g.id) + '\')">💬 카톡 카드</button>' +
+         '<button class="btn btn-outline btn-sm" onclick="swbDeleteGoal(\'' + esc(g.id) + '\')">🗑 삭제</button>' +
+       '</div>' +
+       (g.메모 ? '<div class="swb-note" style="margin-top:6px;">📝 ' + esc(g.메모) + '</div>' : '') +
+     '</div>';
+   }
+
+   function swbAddCardHtml_(month) {
+     const f = STATE.swbForm || swbBlankForm_(month, swbDefaultManager_());
+     const amountTxt = Number(f.amount) > 0 ? String(Math.round(Number(f.amount))) : '';
+     return '<div class="card" id="swb-add-card">' +
+       '<div class="card-title swb-title"><span>➕ 목표 추가</span>' +
+         '<small style="font-weight:500;font-size:12px;color:var(--muted);">' + esc(month) + ' 목표 — 처방이 들어오면 자동으로 달성 표시가 바뀝니다</small></div>' +
+       '<div class="form-grid">' +
+         '<div class="form-group"><label>기준월</label>' +
+           '<input type="month" id="swb-f-month" value="' + esc(month) + '" onchange="swbChangeMonth(this.value)" /></div>' +
+         '<div class="form-group span-2"><label>거래처</label>' +
+           '<input type="text" id="swb-f-client" placeholder="병원명 또는 거래처코드로 타이핑" autocomplete="off" value="' + esc(f.clientName || '') + '" />' +
+           '<input type="hidden" id="swb-f-client-code" value="' + esc(f.clientCode || '') + '" /></div>' +
+         '<div class="form-group"><label>담당자</label>' +
+           '<input type="text" id="swb-f-manager" value="' + esc(f.manager || '') + '" oninput="swbFormSet(\'manager\', this.value)" /></div>' +
+         '<div class="form-group span-2"><label>전환할 품목</label>' +
+           '<input type="text" id="swb-f-prod" placeholder="품목명 · 보험코드 · 제약사 (직접 입력도 됩니다)" autocomplete="off" value="' + esc(f.prodQuery || '') + '" oninput="swbProductSearch(this.value)" /></div>' +
+         '<div class="form-group"><label>기존 약 / 메모</label>' +
+           '<input type="text" id="swb-f-note" placeholder="예: 오리지널 → 스위칭" value="' + esc(f.note || '') + '" oninput="swbFormSet(\'note\', this.value)" /></div>' +
+         '<div class="form-group"><label>목표 처방금액 (선택)</label>' +
+           '<input type="number" id="swb-f-amount" inputmode="numeric" min="0" step="1000" placeholder="비우면 처방 1건 이상" value="' + esc(amountTxt) + '" oninput="swbFormSet(\'amount\', this.value)" /></div>' +
+         '<div class="form-group span-4"><label>메모 (선택)</label>' +
+           '<input type="text" id="swb-f-memo" placeholder="예: 원장님 미팅 약속 · 2품목 중 1품목 먼저" value="' + esc(f.memo || '') + '" oninput="swbFormSet(\'memo\', this.value)" /></div>' +
+       '</div>' +
+       '<div class="swb-picked' + ((f.name || f.code) ? '' : ' empty') + '" id="swb-picked" style="margin-top:9px;">' + swbPickedHtml_(f) + '</div>' +
+       '<div id="swb-prod-results"></div>' +
+       '<div class="toolbar" style="margin:10px 0 0;gap:6px;">' +
+         '<button class="btn btn-primary" onclick="swbAddGoal()">➕ 목표 등록</button>' +
+         '<button class="btn btn-outline btn-sm" onclick="swbResetForm()">초기화</button>' +
+         '<span style="flex:1"></span>' +
+         '<button class="btn btn-outline btn-sm" onclick="swbCopyJson()">📋 JSON 복사</button>' +
+         '<button class="btn btn-outline btn-sm" onclick="swbOpenImport()">📥 JSON 붙여넣기</button>' +
+       '</div>' +
+     '</div>';
+   }
+
+   function swbPickedHtml_(f) {
+     const x = f || {};
+     if (!x.name && !x.code) {
+       return '아직 품목을 고르지 않았습니다 — 위 검색창에서 찾거나, 이름을 직접 적어도 됩니다.';
+     }
+     return '🎯 <b>' + esc(x.name || x.code) + '</b>' +
+       (x.code ? ' <small style="color:var(--muted);">' + esc(x.code) + '</small>' : '') +
+       (x.maker ? ' <small style="color:var(--muted);">· ' + esc(x.maker) + '</small>' : '') +
+       ' <button class="btn-link" onclick="swbClearPicked()" style="margin-left:6px;">지우기</button>';
+   }
+
+   function swbInitFormParts_() {
+     const ac = document.getElementById('swb-f-client');
+     if (ac) {
+       createAutocomplete(ac, {
+         items: clientAcItems(),
+         emptyText: '거래처가 없습니다.',
+         onSelect: function (item) { swbPickClient(item.key); }
+       });
+     }
+     if ((STATE.swbForm || {}).prodQuery) swbRenderProductResults_();
+   }
+
+   function swbRefreshBoard_() {
+     if (STATE.activeMenu !== 'switchboard') return;
+     renderActiveMenu();
+   }
+
+   function swbRenderList_() {
+     const el = document.getElementById('swb-list');
+     if (!el) return;
+     el.innerHTML = swbListHtml_(swbBoardNow_());
+   }
+
+   function swbSetFilter(f) {
+     STATE.swbFilter = SWB_FILTERS.indexOf(String(f || '')) === -1 ? 'all' : String(f);
+     const box = document.getElementById('swb-list');
+     if (box && box.parentNode) {
+       const bar = box.parentNode.querySelector('.toolbar .swb-seg');
+       if (bar) {
+         [].forEach.call(bar.querySelectorAll('button'), function (b) {
+           b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + STATE.swbFilter + "'") !== -1);
+         });
+       }
+     }
+     swbRenderList_();
+   }
+
+   function swbOnQuery(v) {
+     STATE.swbQuery = String(v || '');
+     swbRenderList_();
+   }
+
+   function swbChangeMonth(v) {
+     const m = swbMonthNorm_(v);
+     if (m === STATE.swbMonth) return;
+     STATE.swbMonth = m;
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(m), { month: m });
+     STATE.swbRx = null;
+     STATE.swbErr = '';
+     loadSwitchBoardModule();
+   }
+
+   function swbShiftMonth(d) {
+     swbChangeMonth(swbMonthShift_(STATE.swbMonth || swbMonthNow_(), Number(d) || 0));
+   }
+
+   function swbFormSet(k, v) {
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(STATE.swbMonth, swbDefaultManager_()));
+     STATE.swbForm[String(k)] = v;
+   }
+
+   function swbResetForm() {
+     STATE.swbForm = swbBlankForm_(STATE.swbMonth, swbDefaultManager_());
+     STATE.swbProdItems = [];
+     swbRefreshBoard_();
+   }
+
+   function swbPickClient(code) {
+     const c = findClient(code);
+     if (!c) return;
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(STATE.swbMonth), {
+       clientCode: c.거래처코드, clientName: c.거래처명
+     });
+     const hid = document.getElementById('swb-f-client-code');
+     if (hid) hid.value = c.거래처코드;
+     const ac = document.getElementById('swb-f-client');
+     if (ac) ac.value = c.거래처명;
+     if (!String(STATE.swbForm.manager || '').trim() && c.담당자) {
+       STATE.swbForm.manager = c.담당자;
+       const mg = document.getElementById('swb-f-manager');
+       if (mg) mg.value = c.담당자;
+     }
+   }
+
+   /** 품목 검색 — 제품마스터 · 빠른 품목 · 사이트 캐시 안에서 먼저 찾습니다 */
+   function swbProductItems_(q) {
+     const query = String(q || '').trim().toLowerCase();
+     if (!query) return [];
+     const cache = rxCacheRead();
+     const pool = [];
+     const seen = {};
+     Object.keys(cache.products || {}).forEach(function (k) {
+       const p = cache.products[k] || {};
+       const key = rxCodeKey_(p.보험코드) || k;
+       if (key && seen[key]) return;
+       if (key) seen[key] = 1;
+       pool.push({ 보험코드: rxCodeNorm_(p.보험코드), 품목명: p.품목명 || '', 규격: p.규격 || '', 제약사: p.제약사 || '', 약가: Number(p.약가) || 0 });
+     });
+     (STATE.rxFrequent || []).forEach(function (p) {
+       const key = rxCodeKey_(p.보험코드);
+       if (key && seen[key]) return;
+       if (key) seen[key] = 1;
+       pool.push({ 보험코드: rxCodeNorm_(p.보험코드), 품목명: p.품목명 || '', 규격: p.규격 || '', 제약사: p.제약사 || '', 약가: Number(p.약가) || 0 });
+     });
+     (STATE.products || []).forEach(function (p) {
+       const code = rxCodeNorm_(p.보험코드);
+       const key = rxCodeKey_(code) || reconNameKey_(p.제품명);
+       if (key && seen[key]) return;
+       if (key) seen[key] = 1;
+       pool.push({ 보험코드: code, 품목명: String(p.제품명 || p.품목명 || ''), 규격: p.규격 || '', 제약사: p.제약사 || '', 약가: Number(p.기준단가 || p.약가) || 0 });
+     });
+     return pool.filter(function (p) {
+       const hay = [p.품목명, p.보험코드, p.제약사].join(' ').toLowerCase();
+       return hay.indexOf(query) !== -1;
+     }).sort(function (a, b) {
+       const an = String(a.품목명).toLowerCase(), bn = String(b.품목명).toLowerCase();
+       const ap = an.indexOf(query) === 0 ? 0 : 1;
+       const bp = bn.indexOf(query) === 0 ? 0 : 1;
+       if (ap !== bp) return ap - bp;
+       return an.length - bn.length;
+     }).slice(0, 20);
+   }
+
+   function swbProductSearch(v) {
+     const q = String(v === null || v === undefined ? ((STATE.swbForm || {}).prodQuery || '') : v).trim();
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(STATE.swbMonth), { prodQuery: q });
+     STATE.swbProdQ = q;
+     STATE.swbProdItems = swbProductItems_(q);
+     swbRenderProductResults_();
+     clearTimeout(SWB.prodTimer);
+     if (q.replace(/\s/g, '').length < 2) return;
+     SWB.prodTimer = setTimeout(function () { swbServerProductSearch_(q); }, 350);
+   }
+
+   function swbServerProductSearch_(q) {
+     if (q !== ((STATE.swbForm || {}).prodQuery || '')) return;
+     runServer('searchElpharmaProducts', [q, 20], { silent: true }).then(function (res) {
+       if (q !== ((STATE.swbForm || {}).prodQuery || '')) return;
+       const merged = (STATE.swbProdItems || []).slice();
+       const seen = {};
+       merged.forEach(function (x) { const k = rxCodeKey_(x.보험코드); if (k) seen[k] = 1; });
+       ((res && res.items) || []).forEach(function (it) {
+         const k = rxCodeKey_(it.보험코드);
+         if (k && seen[k]) return;
+         if (k) seen[k] = 1;
+         merged.push({ 보험코드: rxCodeNorm_(it.보험코드), 품목명: it.품목명 || '', 규격: it.규격 || '', 제약사: it.제약사 || '', 약가: Number(it.약가) || 0 });
+       });
+       STATE.swbProdItems = merged.slice(0, 30);
+       swbRenderProductResults_();
+     }).catch(function () { /* 검색 실패는 조용히 — 직접 입력으로 계속 */ });
+   }
+
+   function swbRenderProductResults_() {
+     const box = document.getElementById('swb-prod-results');
+     if (!box) return;
+     const items = STATE.swbProdItems || [];
+     const q = String((STATE.swbForm || {}).prodQuery || '').trim();
+     if (!q || !items.length) { box.innerHTML = ''; return; }
+     box.innerHTML = '<div class="swb-results">' + items.map(function (p) {
+       return '<div class="swb-result" onclick="swbPickProduct(\'' + esc(kcArgSafe_(p.보험코드 || p.품목명)) + '\')">' +
+         '<b>' + esc(p.품목명 || p.보험코드) + '</b>' +
+         ' <small>' + esc(p.보험코드 || '-') + (p.규격 ? ' · ' + esc(p.규격) : '') + (p.제약사 ? ' · ' + esc(p.제약사) : '') + '</small></div>';
+     }).join('') + '</div>' +
+     '<div class="swb-note" style="margin-top:4px;">목록에 없으면 검색창의 이름을 그대로 두고 [➕ 목표 등록]을 누르면 직접 입력한 이름으로 목표가 걸립니다.</div>';
+   }
+
+   function swbPickProduct(code) {
+     const want = rxCodeKey_(code);
+     const nameWant = String(code || '').trim();
+     const it = (STATE.swbProdItems || []).filter(function (x) {
+       return (want && rxCodeKey_(x.보험코드) === want) || String(x.품목명 || '') === nameWant;
+     })[0];
+     if (!it) return;
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(STATE.swbMonth), {
+       code: rxCodeNorm_(it.보험코드), name: it.품목명 || it.보험코드, maker: it.제약사 || '', prodQuery: ''
+     });
+     STATE.swbProdItems = [];
+     const inp = document.getElementById('swb-f-prod');
+     if (inp) inp.value = '';
+     const pr = document.getElementById('swb-picked');
+     if (pr) { pr.className = 'swb-picked'; pr.style.marginTop = '9px'; pr.innerHTML = swbPickedHtml_(STATE.swbForm); }
+     swbRenderProductResults_();
+   }
+
+   function swbClearPicked() {
+     STATE.swbForm = Object.assign({}, STATE.swbForm || swbBlankForm_(STATE.swbMonth), { code: '', name: '', maker: '' });
+     const pr = document.getElementById('swb-picked');
+     if (pr) { pr.className = 'swb-picked empty'; pr.innerHTML = swbPickedHtml_(STATE.swbForm); }
+   }
+
+   /** 목표 등록 — 폼 값을 읽어 저장하고 보드를 다시 그립니다 */
+   function swbAddGoal() {
+     const f = STATE.swbForm || {};
+     /* 검색 결과에서 고르지 않았으면 검색창의 이름을 직접 입력한 품목명으로 씁니다 */
+     const typed = String(f.prodQuery || '').trim();
+     if (!f.name && !f.code && typed) f.name = typed;
+     const goal = swbGoalFromForm_(f, STATE.today || '', STATE.clients || []);
+     if (!goal.거래처코드 && !goal.거래처명) {
+       showToast('거래처를 먼저 골라 주세요 — 병원명을 타이핑하고 목록에서 선택하세요.');
+       return;
+     }
+     if (!goal.품목명 && !goal.보험코드) {
+       showToast('전환할 품목을 검색해 고르거나 품목명을 적어 주세요.');
+       return;
+     }
+     if (!goal.담당자) goal.담당자 = swbDefaultManager_();
+     if ((STATE.swbGoals || []).some(function (g) { return swbGoalSame_(g, goal); })) {
+       showToast('이미 같은 목표가 있습니다 — 아래 목록에서 확인해 주세요.');
+       return;
+     }
+     STATE.swbGoals = swbGoalsWrite_((STATE.swbGoals || []).concat([goal]));
+     STATE.swbMonth = goal.기준월;
+     STATE.swbForm = swbBlankForm_(goal.기준월, goal.담당자);
+     STATE.swbProdItems = [];
+     STATE.swbFilter = 'all';
+     swbRefreshBoard_();
+     showToast('목표를 추가했습니다 — ' + goal.기준월 + ' 처방이 들어오면 자동으로 ✅ 달성이 됩니다.');
+   }
+
+   function swbDeleteGoal(id) {
+     const g = (STATE.swbGoals || []).filter(function (x) { return x.id === id; })[0];
+     if (!g) return;
+     if (!confirm('이 목표를 삭제할까요?\n' + (g.거래처명 || g.거래처코드) + ' · ' + (g.품목명 || g.보험코드))) return;
+     STATE.swbGoals = swbGoalsWrite_((STATE.swbGoals || []).filter(function (x) { return x.id !== id; }));
+     swbRefreshBoard_();
+     showToast('목표를 삭제했습니다.');
+   }
+
+   /** 📝 처방 입력 — 그 거래처를 그대로 골라 처방 화면으로 */
+   function swbGoPrescription(id) {
+     const g = (STATE.swbGoals || []).filter(function (x) { return x.id === id; })[0];
+     if (!g) return;
+     if (g.거래처코드) STATE.rxClient = g.거래처코드;
+     STATE.rxMonth = swbMonthNorm_(g.기준월 || STATE.swbMonth);
+     if (!STATE.rxDate) STATE.rxDate = STATE.today || '';
+     switchMenu('prescription');
+     showToast((g.거래처명 || g.거래처코드) + ' 처방 입력으로 이동했습니다 — 저장하면 목표 달성 판정이 바뀝니다.');
+   }
+
+   /** 💬 카톡 카드 — 이 품목의 기존 약을 기준으로 스위칭 카드를 엽니다 */
+   function swbOpenKakao(id) {
+     const g = (STATE.swbGoals || []).filter(function (x) { return x.id === id; })[0];
+     if (!g) return;
+     const key = rxCodeKey_(g.보험코드);
+     const p = key ? (STATE.products || []).filter(function (x) { return rxCodeKey_(x.보험코드) === key; })[0] : null;
+     if (p) { kcOpenFromProduct(p.보험코드); return; }
+     const base = kcBaseOf_({ 품목명: g.품목명, 제약사: g.제약사, 약가: 0 }, '스위칭 목표', '약가');
+     kcOpenCard_(base, '목표의 품목을 기존 약으로 잡았습니다 — 약가는 [기존 약 찾기]로 바꿔 주세요.');
+   }
+
+   /** 📋 JSON 복사 · 📥 붙여넣기 — 폰·PC 사이 목표 옴기기·백업 */
+   function swbCopyJson() {
+     const list = STATE.swbGoals || swbGoalsRead_();
+     if (!list.length) { showToast('내보낼 목표가 없습니다.'); return; }
+     const payload = { kind: 'soomedipharm_switch_goals', ver: 1, exportedAt: STATE.today || '', goals: list };
+     copyText(JSON.stringify(payload, null, 2), '목표 ' + list.length + '건을 JSON으로 복사했습니다 — 다른 기기에서 [📥 JSON 붙여넣기]에 그대로 붙여넣으세요.');
+   }
+
+   function swbOpenImport() {
+     const ta = document.getElementById('swb-json-text');
+     if (ta) ta.value = '';
+     const msg = document.getElementById('swb-json-msg');
+     if (msg) { msg.textContent = ''; msg.style.color = ''; }
+     openModal('swb-json-modal');
+   }
+
+   function swbImportJson() {
+     const ta = document.getElementById('swb-json-text');
+     const res = swbJsonParse_(ta ? ta.value : '');
+     const msg = document.getElementById('swb-json-msg');
+     if (!res.ok) {
+       if (msg) { msg.style.color = '#b91c1c'; msg.textContent = '⚠️ ' + res.message; }
+       showToast(res.message);
+       return;
+     }
+     const list = (STATE.swbGoals || []).slice();
+     let added = 0, updated = 0, skipped = 0;
+     res.goals.forEach(function (g) {
+       const i = list.map(function (x) { return x.id; }).indexOf(g.id);
+       if (i !== -1) { list[i] = g; updated += 1; return; }
+       if (list.some(function (x) { return swbGoalSame_(x, g); })) { skipped += 1; return; }
+       list.push(g);
+       added += 1;
+     });
+     STATE.swbGoals = swbGoalsWrite_(list);
+     closeModal('swb-json-modal');
+     const m = res.goals[0] ? swbMonthNorm_(res.goals[0].기준월) : '';
+     if (m && m !== STATE.swbMonth) STATE.swbMonth = m;
+     loadSwitchBoardModule();
+     showToast('목표 ' + added + '건 추가' + (updated ? ' · ' + updated + '건 갱신' : '') +
+       (skipped ? ' · ' + skipped + '건은 이미 있어 건너뜀' : '') + '했습니다.');
    }
 
    // =========================================================================
