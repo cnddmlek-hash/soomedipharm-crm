@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.47'" in js, 'APP_VERSION 이 v1.47 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.47</title>' in html, '브라우저 탭 제목의 버전이 v1.47 가 아닙니다')
-    check('ver-chip">v1.47' in html and 'ver-chip dark">v1.47' in html, '로그인 화면·상단 바의 버전 칩이 v1.47 가 아닙니다')
+    check("const APP_VERSION = 'v1.48'" in js, 'APP_VERSION 이 v1.48 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.48</title>' in html, '브라우저 탭 제목의 버전이 v1.48 가 아닙니다')
+    check('ver-chip">v1.48' in html and 'ver-chip dark">v1.48' in html, '로그인 화면·상단 바의 버전 칩이 v1.48 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -322,7 +322,8 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v40'" in _sw, '서비스워커 캐시가 v40 이 아닙니다')
+    check("'soomedipharm-crm-v41'" in _sw, '서비스워커 캐시가 v41 이 아닙니다')
+    check('soomedipharm-crm-v40' not in _sw, '서비스워커 캐시 이름이 v40 으로 남아 있습니다')
     check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
     check('soomedipharm-crm-v34' not in _sw, '서비스워커 캐시 이름이 v34 로 남아 있습니다')
@@ -389,7 +390,7 @@ def main():
     _menu_only = _menu_only[:_menu_only.index('\n   ];')]
     order_ids = re.findall(r"\n       id: '([a-z]+)',", _menu_only)
     expect_order = ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
-                    'prescription', 'injectset', 'price', 'order', 'collection', 'turnover',
+                    'prescription', 'switchboard', 'injectset', 'price', 'order', 'collection', 'turnover',
                     'ledger', 'proofs', 'docs']
     check(order_ids[:len(expect_order)] == expect_order, '사이드바 메뉴 순서가 다릅니다: %s' % order_ids)
     check(not re.search(r"label: '\s*\d+\.", js), '메뉴 이름 앞에 숫자가 붙었습니다')
@@ -3325,8 +3326,8 @@ def main():
         _menu35 = js[js.index('const APP_MENUS = ['):]
         _menu35 = _menu35[:_menu35.index('\n   ];')]
         _ids35 = re.findall(r"\n       id: '([a-z]+)',", _menu35)
-        check(_ids35[:10] == ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
-                             'prescription', 'injectset'],
+        check(_ids35[:11] == ['board', 'clients', 'clientinfo', 'perf', 'settle', 'drug', 'notice', 'guide',
+                              'prescription', 'switchboard', 'injectset'],
               '메뉴 순서(약 검색 → 고시·삭감 자료실 → 처방 셋팅)가 다릅니다: %s' % _ids35)
         _entry35 = re.search(r"\{\s*\n\s*id: 'notice',(.*?)\n     \}", _menu35, re.S)
         check(bool(_entry35), 'APP_MENUS 에 고시 · 삭감 자료실 메뉴가 없습니다')
@@ -4475,7 +4476,7 @@ def main():
 
     # ================================================================ v1.46
     #  🧾 정산서 자동 대조(MASTER 전용) · 💬 원장님 카톡 스위칭 카드
-    check('v1.47 — 🏠💊💉📊⚙️ 대분류 5' in js, 'APP_VERSION 주석(v1.47)이 없습니다')
+    check('v1.48 — 🎯 거래처별 스위칭 목표 보드' in js, 'APP_VERSION 주석(v1.48)이 없습니다')
     for _n in ['settleSetTab', 'settleTabsHtml_', 'renderReconPage', 'reconReadFile_', 'reconReadXlsx_',
                'rcZipOpen_', 'rcInflateRaw_', 'rcUtf8_', 'rcSharedStrings_', 'rcSheetRows_', 'rcXlsxSheets_',
                'reconParseCsv_', 'reconHeaderGuess_', 'reconDetectHeaderRow_', 'reconApplyMap_',
@@ -4778,8 +4779,8 @@ def main():
         check(set(_leaves47) <= (set(_tabs47) | _subs47),
               '대분류 탭 어디에도 없는 화면이 있습니다: %s'
               % sorted(set(_leaves47) - (set(_tabs47) | _subs47)))
-        check(len(_leaves47) == 17 and len(set(_tabs47)) == 16,
-              '화면 17개 · 알약 탭 16개(약 검색·고시에 2개) 구성이 다릅니다: 화면 %d · 탭 %d'
+        check(len(_leaves47) == 18 and len(set(_tabs47)) == 17,
+              '화면 18개 · 알약 탭 17개(약 검색·고시에 2개) 구성이 다릅니다: 화면 %d · 탭 %d'
               % (len(_leaves47), len(set(_tabs47))))
         for _fn in ['menuById_', 'groupById_', 'canUseGroup_', 'tabLeaves_', 'tabMenus_', 'groupTabs_',
                     'groupsFor_', 'groupOfMenu_', 'tabOfMenu_', 'activeGroup_', 'rememberGroupLeaf_',
@@ -4843,7 +4844,7 @@ def main():
         check(c47.eval("resolveMenuId_('order')") == 'order', "switchMenu('order') 가 주사 주문으로 가지 않습니다")
         # 알약 탭 → 그 탭의 첫 화면이 APP_MENUS 에 실제로 있어야 합니다
         _leaf_ids47 = set(re.findall(r"\n       id: '([a-z]+)',", js[js.index('const APP_MENUS = ['):][:9000]))
-        check(set(_leaf_ids47) <= (set(_tabs47) | _subs47) and len(_leaf_ids47) == 17,
+        check(set(_leaf_ids47) <= (set(_tabs47) | _subs47) and len(_leaf_ids47) == 18,
               '알약 탭과 화면 목록이 맞지 않습니다 (탭 %d · 화면 %d)'
               % (len(_tabs47), len(_leaf_ids47)))
         check(c47.eval("groupOfMenu_('notice').id") == 'oral' and c47.eval("tabOfMenu_('notice').id") == 'drug',
@@ -4862,6 +4863,192 @@ def main():
               "switchMenuTab('" in _pill47, '알약 탭이 화면 전환을 부르지 않습니다')
     except ImportError:
         print('(quickjs 없음 — v1.47 메뉴 검사 생략: pip install quickjs)')
+
+    # ================================================================ v1.48
+    #  🎯 거래처별 스위칭 목표 보드 — 메뉴 · 저장소 · 자동 달성 판정 · 직원별 집계
+    _swb_entry = re.search(r"\{\s*\n\s*id: 'switchboard',(.*?)\n     \}", js, re.S)
+    check(bool(_swb_entry), 'APP_MENUS 에 🎯 스위칭 목표 메뉴가 없습니다')
+    if _swb_entry:
+        for _needle in ["label: '스위칭 목표'", "shortLabel: '스위칭'", "icon: '🎯'",
+                        'render: renderSwitchBoardPage', 'onEnter: loadSwitchBoardModule']:
+            check(_needle in _swb_entry.group(1), '스위칭 목표 메뉴에 %s 가 없습니다' % _needle)
+        check('masterOnly' not in _swb_entry.group(1), '스위칭 목표가 MASTER 전용으로 잠겨 있습니다')
+    _oral48 = re.search(r"id: 'oral'.*?\n     \},", js[js.index('const APP_GROUPS = ['):], re.S)
+    check(bool(_oral48) and "{ id: 'switchboard', label: '스위칭 목표', icon: '🎯' }" in _oral48.group(0),
+          '💊 경구·처방 대분류 안에 스위칭 목표 중분류 탭이 없습니다')
+    for _fn in ['renderSwitchBoardPage', 'loadSwitchBoardModule', 'swbGoalJudge_', 'swbBoardCompute_',
+                'swbGoalFromForm_', 'swbGoalsClean_', 'swbGoalsRead_', 'swbGoalsWrite_', 'swbGoalsParse_',
+                'swbFilterGoals_', 'swbVisibleGoals_', 'swbMonthGoals_', 'swbJsonParse_', 'swbMonthNorm_',
+                'swbMonthShift_', 'swbGoalSame_', 'swbAddGoal', 'swbDeleteGoal', 'swbGoPrescription',
+                'swbOpenKakao', 'swbCopyJson', 'swbOpenImport', 'swbImportJson', 'swbProductSearch',
+                'swbPickProduct', 'swbRenderList_', 'swbSetFilter', 'swbChangeMonth', 'swbShiftMonth']:
+        check('function %s' % _fn in js, 'v1.48 스위칭 목표 함수가 없습니다: %s' % _fn)
+    check("const SWB_KEY = 'soomedipharm_switch_goals_v1'" in js,
+          '스위칭 목표 localStorage 키가 없습니다')
+    check('localStorage.setItem(SWB_KEY' in js and 'localStorage.getItem(SWB_KEY' in js,
+          '스위칭 목표가 localStorage 에 저장·복원되지 않습니다')
+    check('MENU_ALIASES' in js and "switch: 'switchboard'" in js,
+          '스위칭 목표 메뉴 별칭(MENU_ALIASES) 호환이 없습니다')
+    check("menuId === 'switchboard'" in (extract_fn(js, 'guestPreviewBody_') or ''),
+          '스위칭 목표의 비회원 미리보기 화면이 없습니다')
+    _doc48 = open(INDEX, encoding='utf-8').read()
+    check('id="swb-json-modal"' in _doc48 and 'id="swb-json-text"' in _doc48,
+          '스위칭 목표 JSON 붙여넣기 창이 없습니다')
+    check("runServer('getPrescriptions', [month, '']" in (extract_fn(js, 'loadSwitchBoardModule') or ''),
+          '스위칭 목표가 기준월 처방내역(getPrescriptions)을 조회하지 않습니다')
+    _swb_go = extract_fn(js, 'swbGoPrescription') or ''
+    check("switchMenu('prescription')" in _swb_go and 'STATE.rxClient' in _swb_go,
+          '스위칭 목표의 [처방 입력]이 거래처를 골라 처방 화면으로 가지 않습니다')
+    _swb_kc = extract_fn(js, 'swbOpenKakao') or ''
+    check('kcOpenFromProduct' in _swb_kc and 'kcOpenCard_' in _swb_kc,
+          '스위칭 목표의 [카톡 카드]가 스위칭 카드를 열지 않습니다')
+
+    try:
+        import quickjs as _q48
+        c48 = _q48.Context()
+        c48.eval('''
+          var STATE = { currentMonth: '2026-12', today: '2026-12-01', settings: {}, user: null, isMaster: false };
+          var SWB_FILTERS = ['all', 'doing', 'done'];
+          var SWB = { prodTimer: null };
+          function showToast(m) {}
+          function esc(s) { return String(s == null ? '' : s); }
+          function fmtNum(n) { return String(Number(n) || 0); }
+          var MENU_ALIASES = { switch: 'switchboard', switching: 'switchboard', goal: 'switchboard', goals: 'switchboard' };
+        ''')
+        for _n in ['rxCodeNorm_', 'rxCodeKey_', 'reconCodeKey_', 'reconNameKey_',
+                   'swbMonthNow_', 'swbMonthNorm_', 'swbMonthShift_', 'swbNewId_', 'swbGoalsClean_',
+                   'swbGoalsParse_', 'swbGoalFromForm_', 'swbGoalSame_', 'swbGoalJudge_',
+                   'swbBoardCompute_', 'swbVisibleGoals_', 'swbMonthGoals_', 'swbFilterGoals_',
+                   'swbJsonParse_', 'resolveMenuId_']:
+            _src = extract_fn(js, _n)
+            check(_src is not None, 'v1.48 실행 검사용 함수를 찾지 못했습니다: %s' % _n)
+            if _src:
+                c48.eval(_src)
+
+        # 메뉴 별칭 — switchMenu('switch') 가 스위칭 목표로
+        c48.eval("STATE.orderJump = '';")
+        check(c48.eval("resolveMenuId_('switch')") == 'switchboard', "resolveMenuId_('switch') 가 스위칭 목표가 아닙니다")
+        check(c48.eval("resolveMenuId_('goals')") == 'switchboard', "resolveMenuId_('goals') 가 스위칭 목표가 아닙니다")
+        check(c48.eval("resolveMenuId_('order')") == 'order', '기존 switchMenu(order) 호환이 깨졌습니다')
+        c48.eval("STATE.orderJump = 'injectset';")
+        check(c48.eval("resolveMenuId_('order')") == 'injectset', '주사 셋팅 이동(orderJump) 호환이 깨졌습니다')
+        c48.eval("STATE.orderJump = '';")
+
+        # 기준월 정리 · ◀▶
+        check(c48.eval("swbMonthNorm_('202610')") == '2026-10', "swbMonthNorm_('202610') 이 2026-10 이 아닙니다")
+        check(c48.eval("swbMonthNorm_('2026-1')") == '2026-01', "swbMonthNorm_('2026-1') 이 2026-01 이 아닙니다")
+        check(c48.eval("swbMonthShift_('2026-01', -1)") == '2025-12', '이전 달 넘김이 틀렸습니다')
+        check(c48.eval("swbMonthShift_('2026-12', 1)") == '2027-01', '다음 달 넘김이 틀렸습니다')
+
+        # 목표 등록 — 폼 값 → 목표 객체 (거래처명·담당자 자동 채움, 보험코드 정규화)
+        c48.eval("""
+          var CLIENTS48 = [{ 거래처코드: 'S096', 거래처명: '위드유이비인후과의원', 담당자: '최충의' },
+                           { 거래처코드: 'S094', 거래처명: '하우스이비인후과의원', 담당자: '최지웅' }];
+        """)
+        _goal48 = json.loads(c48.eval(
+            "JSON.stringify(swbGoalFromForm_({ month: '202610', clientCode: 'S096', code: '73001620',"
+            " name: '아모잘탄정 5/50mg', maker: '한미약품', note: '오리지널 → 스위칭',"
+            " amount: '300000', memo: '10월 미팅' }, '2026-12-01', CLIENTS48))"))
+        check(_goal48['기준월'] == '2026-10', '목표 등록 시 기준월이 다릅니다: %s' % _goal48['기준월'])
+        check(_goal48['거래처명'] == '위드유이비인후과의원', '목표 등록 시 거래처명이 채워지지 않았습니다')
+        check(_goal48['담당자'] == '최충의', '목표 등록 시 담당자가 채워지지 않았습니다')
+        check(_goal48['보험코드'] == '073001620', '목표 등록 시 보험코드가 정규화되지 않았습니다: %s' % _goal48['보험코드'])
+        check(_goal48['목표금액'] == 300000, '목표 처방금액이 숫자로 저장되지 않았습니다: %s' % _goal48['목표금액'])
+        check(_goal48['기존약메모'] == '오리지널 → 스위칭' and _goal48['등록일'] == '2026-12-01',
+              '목표의 기존 약 메모·등록일이 저장되지 않았습니다')
+        _same48 = c48.eval(
+            "swbGoalSame_(swbGoalFromForm_({ month: '2026-10', clientCode: 'S096', code: '073001620',"
+            " name: '아모잘탄정' }, '2026-12-01', CLIENTS48),"
+            " swbGoalFromForm_({ month: '202610', clientCode: 'S096', code: '73001620',"
+            " name: '아모잘탄정 5/50mg' }, '2026-12-02', CLIENTS48)) ? 1 : 0")
+        check(_same48 == 1, '같은 목표(보험코드 표기만 다른)를 중복으로 걸러내지 못합니다')
+
+        # 자동 달성 판정 — 실데이터 모양(처방내역 rows)
+        c48.eval("""
+          var RX48 = [
+            { 거래처코드: 'S096', 거래처명: '위드유이비인후과의원', 보험코드: '073001620',
+              품목명: '아모잘탄정 5/50mg', 수량: 12, 처방금액: 120000, 수수료율: 10, 예상수수료: 12000 },
+            { 거래처코드: 'S096', 거래처명: '위드유이비인후과의원', 보험코드: '073001630',
+              품목명: '아모잘탄정 10/50mg', 수량: 4, 처방금액: 60000, 수수료율: 10 },
+            { 거래처코드: 'S094', 거래처명: '하우스이비인후과의원', 보험코드: '642100120',
+              품목명: '루케마정10밀리그램', 수량: 3, 처방금액: 30000, 수수료율: 8, 예상수수료: 2400 }
+          ];
+          var G1 = { id: 'a', 기준월: '2026-10', 거래처코드: 'S096', 거래처명: '위드유이비인후과의원',
+                     보험코드: '73001620', 품목명: '아모잘탄정', 담당자: '최충의', 목표금액: 0 };
+          var G2 = { id: 'b', 기준월: '2026-10', 거래처코드: 'S096', 거래처명: '위드유이비인후과의원',
+                     보험코드: '073001630', 품목명: '아모잘탄정', 담당자: '최충의', 목표금액: 100000 };
+          var G3 = { id: 'c', 기준월: '2026-10', 거래처코드: 'S094', 거래처명: '하우스이비인후과의원',
+                     품목명: '루케마정', 담당자: '최지웅', 목표금액: 0 };
+          var G4 = { id: 'd', 기준월: '2026-10', 거래처코드: 'S096', 거래처명: '위드유이비인후과의원',
+                     품목명: '없는약정', 담당자: '최충의', 목표금액: 0 };
+        """)
+        _j1 = json.loads(c48.eval('JSON.stringify(swbGoalJudge_(G1, RX48))'))
+        check(_j1['달성'] is True and _j1['수량'] == 12 and _j1['처방금액'] == 120000 and _j1['예상수수료'] == 12000,
+              '목표금액 없음 — 보험코드 일치 처방 1건 이상이면 달성이어야 합니다: %s' % _j1)
+        check(_j1['달성률'] == 100, '목표금액이 없을 때 달성률이 100 이 아닙니다: %s' % _j1['달성률'])
+        _j2 = json.loads(c48.eval('JSON.stringify(swbGoalJudge_(G2, RX48))'))
+        check(_j2['달성'] is False and _j2['처방금액'] == 60000 and _j2['예상수수료'] == 6000,
+              '목표금액 미달인데 달성으로 나오거나 수수료 계산이 틀립니다: %s' % _j2)
+        check(_j2['달성률'] == 60, '목표금액 미달 달성률이 60 이 아닙니다: %s' % _j2['달성률'])
+        _j3 = json.loads(c48.eval('JSON.stringify(swbGoalJudge_(G3, RX48))'))
+        check(_j3['달성'] is True and _j3['수량'] == 3 and _j3['예상수수료'] == 2400,
+              '보험코드 없이 품목명(루케마정 ↔ 루케마정10밀리그램)으로 달성을 판정하지 못합니다: %s' % _j3)
+        _j4 = json.loads(c48.eval('JSON.stringify(swbGoalJudge_(G4, RX48))'))
+        check(_j4['달성'] is False and _j4['수량'] == 0, '관계없는 품목을 달성으로 판정했습니다: %s' % _j4)
+        _j5 = json.loads(c48.eval(
+            "JSON.stringify(swbGoalJudge_(G1, [{ 거래처코드: 'S094', 거래처명: '하우스이비인후과의원',"
+            " 보험코드: '073001620', 품목명: '아모잘탄정 5/50mg', 수량: 9, 처방금액: 90000 }]))"))
+        check(_j5['달성'] is False, '다른 거래처의 처방을 이 거래처 목표로 셈했습니다: %s' % _j5)
+        _j6 = json.loads(c48.eval('JSON.stringify(swbGoalJudge_(G1, []))'))
+        check(_j6['달성'] is False and _j6['수량'] == 0, '처방이 없는데 달성으로 나옵니다: %s' % _j6)
+
+        # 직원별 집계 · KPI
+        c48.eval('var GOALS48 = [G1, G2, G3, G4];')
+        _b48 = json.loads(c48.eval('JSON.stringify(swbBoardCompute_(GOALS48, RX48))'))
+        check(_b48['kpi']['전체'] == 4 and _b48['kpi']['달성'] == 2 and _b48['kpi']['진행중'] == 2,
+              '상단 KPI(전체·달성·진행중)가 틀렸습니다: %s' % _b48['kpi'])
+        check(_b48['kpi']['달성률'] == 50 and _b48['kpi']['달성금액'] == 150000,
+              '달성률·달성 처방금액 합계가 틀렸습니다: %s' % _b48['kpi'])
+        _m48 = {m['담당자']: m for m in _b48['managers']}
+        check(len(_b48['managers']) == 2, '담당자별 집계가 2명이 아닙니다: %s' % _b48['managers'])
+        check(_m48['최충의']['목표'] == 3 and _m48['최충의']['달성'] == 1 and _m48['최충의']['달성률'] == 33,
+              '최충의 담당 집계가 틀렸습니다: %s' % _m48.get('최충의'))
+        check(_m48['최지웅']['목표'] == 1 and _m48['최지웅']['달성'] == 1 and _m48['최지웅']['달성률'] == 100,
+              '최지웅 담당 집계가 틀렸습니다: %s' % _m48.get('최지웅'))
+
+        # 상태·검색 필터
+        check(c48.eval("swbFilterGoals_(swbBoardCompute_(GOALS48, RX48).items, 'doing', '').length") == 2,
+              '진행중 필터가 틀렸습니다')
+        check(c48.eval("swbFilterGoals_(swbBoardCompute_(GOALS48, RX48).items, 'done', '').length") == 2,
+              '달성 필터가 틀렸습니다')
+        check(c48.eval("swbFilterGoals_(swbBoardCompute_(GOALS48, RX48).items, 'all', '하우스').length") == 1,
+              '거래처명 검색이 틀렸습니다')
+        check(c48.eval("swbFilterGoals_(swbBoardCompute_(GOALS48, RX48).items, 'all', '최지웅').length") == 1,
+              '담당자 검색이 틀렸습니다')
+
+        # STAFF 는 본인 담당분만
+        check(c48.eval("swbVisibleGoals_(GOALS48, { 담당자명: '최충의' }, false).length") == 3,
+              'STAFF 에게 본인 담당 목표 3건만 보여야 합니다')
+        check(c48.eval("swbVisibleGoals_(GOALS48, { 담당자명: '최충의' }, true).length") == 4,
+              'MASTER 에게 전체 목표가 보이지 않습니다')
+        check(c48.eval("swbMonthGoals_(GOALS48, '2026-10').length") == 4 and
+              c48.eval("swbMonthGoals_(GOALS48, '2026-11').length") == 0,
+              '기준월로 목표를 거르지 못합니다')
+
+        # JSON 내보내기 · 붙여넣기 복원
+        c48.eval("var EXP48 = JSON.stringify({ kind: 'soomedipharm_switch_goals', ver: 1, goals: GOALS48 });")
+        _p48 = json.loads(c48.eval('JSON.stringify(swbJsonParse_(EXP48))'))
+        check(_p48['ok'] is True and len(_p48['goals']) == 4,
+              'JSON 붙여넣기로 목표 4건을 읽지 못했습니다: %s' % _p48)
+        check(_p48['goals'][0]['기준월'] == '2026-10' and _p48['goals'][0]['목표금액'] == 0,
+              'JSON 복원 시 기준월·목표금액이 틀어졌습니다')
+        _p48b = json.loads(c48.eval("JSON.stringify(swbJsonParse_('not json'))"))
+        check(_p48b['ok'] is False and _p48b['message'], '깨진 JSON 을 통과시켰습니다')
+        _p48c = json.loads(c48.eval("JSON.stringify(swbJsonParse_('[{\"품목명\":\"아모잘탄정\"}]'))"))
+        check(_p48c['ok'] is True and _p48c['goals'][0]['품목명'] == '아모잘탄정',
+              '배열만 붙여넣은 JSON 을 읽지 못합니다')
+    except ImportError:
+        print('(quickjs 없음 — v1.48 스위칭 목표 실행 검사 생략: pip install quickjs)')
 
     print('=' * 62)
     if fails:
