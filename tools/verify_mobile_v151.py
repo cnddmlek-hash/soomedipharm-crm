@@ -273,6 +273,8 @@ def run_phone(browser, shots):
 
     # ── 최종 스크린샷: 담은 목록 + 위쪽 성분 표가 한 화면 폭에
     if shots:
+        pg.evaluate(MK_133)          # 조작 검사로 비운 담은 목록을 다시 133개로
+        pg.wait_for_timeout(400)
         pg.evaluate("""() => {
           const el = document.getElementById('guide-picked-card');
           if (!el) return;
