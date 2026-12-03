@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.49</title>
+ <title>수메디팜 미니 CRM v1.50</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1230,6 +1230,53 @@
    .grank-item.open .grank-row { background: #f8fbff; }
    .grank-body { padding: 2px 12px 12px 46px; background: #fbfdff; border-top: 1px solid #e2e8f0; }
    .grank-point { font-size: 12px; color: #475569; line-height: 1.6; margin: 8px 0 6px; white-space: pre-wrap; }
+   /* v1.50 🏷️ 추천 상병코드 — 세부내역 블록 · 검색 카드 · 세팅 묶음 공통 */
+   .grank-kcd {
+     display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 5px;
+     margin: 6px 0 8px; padding: 7px 9px; border: 1px solid #dbeafe;
+     background: #f5f9ff; border-radius: 9px;
+   }
+   .grank-kcd.nb { border-color: #e2e8f0; background: #f8fafc; }
+   .kcd-head { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #1d4ed8; margin-right: 2px; }
+   .grank-kcd.nb .kcd-head { color: #64748b; }
+   .kcd-chip {
+     display: inline-block; font-size: 11.5px; line-height: 1.4; background: #fff;
+     border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; color: #0f172a;
+     word-break: keep-all;
+   }
+   .kcd-chip b { color: #1d4ed8; font-variant-numeric: tabular-nums; }
+   .kcd-chip.sm { font-size: 11px; padding: 1px 7px; }
+   .kcd-src { flex: 1 1 100%; font-size: 10.5px; color: #64748b; line-height: 1.4; }
+   .kcd-note { font-size: 11.5px; color: #64748b; }
+   .kcd-inline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; margin-top: 3px; }
+   .kcd-inline .kcd-head { font-size: 11px; color: #475569; }
+   .kcd-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; margin-top: 4px; line-height: 1.4; }
+   .kcd-row .kcd-head { font-size: 10.8px; color: #1d4ed8; font-weight: 700; }
+   .kcd-dash { display: block; margin-top: 2px; font-size: 10.8px; color: #1d4ed8; line-height: 1.4; word-break: keep-all; }
+   .kcd-dash b { font-variant-numeric: tabular-nums; }
+   .kcd-res { border: 1px solid #dbeafe; background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+   .kcd-res-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+   .kcd-res-n { font-size: 11px; color: var(--muted); }
+   .kcd-ing-blocks { margin-top: 6px; display: grid; gap: 6px; }
+   .kcd-ing { border: 1px solid #e8eefb; border-radius: 9px; padding: 6px 8px; background: #fbfcff; }
+   .kcd-ing-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+   .kcd-ing-name { border: 0; background: transparent; padding: 0; font: inherit; font-size: 12.8px; font-weight: 800; color: #0f172a; cursor: pointer; }
+   .kcd-ing-name:hover { color: #1d4ed8; text-decoration: underline; }
+   .kcd-ing-meta { font-size: 10.8px; color: var(--muted); }
+   .kcd-ing-open { font-size: 10.8px; margin-left: auto; }
+   .kcd-prows { margin-top: 4px; display: grid; gap: 3px; }
+   .kcd-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; padding: 3px 0; border-top: 1px dashed #e2e8f0; }
+   .kcd-prow:first-child { border-top: 0; }
+   .kcd-prow.on { background: #f0fdf4; border-radius: 7px; }
+   .kcd-pname { border: 0; background: transparent; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: #1e3a5f; cursor: pointer; text-align: left; }
+   .kcd-pname:hover { color: #1d4ed8; text-decoration: underline; }
+   .kcd-pmeta { font-size: 10.8px; color: var(--muted); }
+   .kcd-prate { font-size: 11.2px; color: #15803d; }
+   .kcd-padd { margin-left: auto; }
+   .kcd-more { font-size: 11px; margin-top: 3px; }
+   .kcd-pempty { font-size: 11px; color: var(--muted); margin-top: 3px; }
+   .kcd-ing-link { font-size: 11.8px; color: #1d4ed8; font-weight: 700; }
+   .kcd-print-h { font-size: 12.5px; font-weight: 800; color: #1e3a5f; margin: 16px 0 2px; }
    .grp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 0; border-top: 1px dashed var(--border); }
    .grp:first-of-type { border-top: 0; }
    .grp-check { width: auto; margin: 0; flex: 0 0 auto; }
@@ -1533,7 +1580,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.49</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.50</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2010,7 +2057,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.49</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.50</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2027,7 +2074,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.49</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.50</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2048,7 +2095,188 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.49';   // v1.49 — 💊 경구 셋팅: 진료과별 카테고리(내과·가정의학과 묶음) → 세부내역 아코디언 [순위 | 세팅 묶음]
+   const APP_VERSION = 'v1.50';   // v1.50 — 🏷️ 경구 성분별 추천 상병코드(KCD): 세부내역·검색·원장님 출력에 상병코드 칩
+  /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
+     근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
+     코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
+     서버(`진료과성분`)가 `상병코드` 필드를 내려 주면 그쪽을 먼저 씁니다. */
+  const KCD_SRC_ = 'KCD-9 · 심평원 상병마스터 2025-12-16';
+  const KCD_NAME_ = {"A09":"감염성 및 상세불명 기원의 기타 위장염 및 결장염","B009":"상세불명의 헤르페스바이러스감염","B022":"기타 신경계통 침범을 동반한 대상포진","B029":"합병증이 없는 대상포진","B351":"손발톱백선","B359":"상세불명의 백선증","B373":"외음 및 질의 칸디다증(N77.1*)","B379":"상세불명의 칸디다증","D509":"상세불명의 철결핍빈혈","D519":"상세불명의 비타민B12결핍빈혈","D529":"상세불명의 엽산결핍빈혈","E039":"상세불명의 갑상선기능저하증","E119":"합병증을 동반하지 않은 2형 당뇨병","E519":"상세불명의 티아민결핍","E54":"아스코르빈산결핍","E559":"상세불명의 비타민D결핍","E569":"상세불명의 비타민결핍","E612":"마그네슘결핍","E669":"상세불명의 비만","E780":"순수 고콜레스테롤혈증","E785":"상세불명의 고지질혈증","E790":"염증성 관절염 및 통풍성 질환의 징후가 없는 고뇨산혈증","E86":"용적고갈","F009":"상세불명의 알츠하이머병에서의 치매(G30.9†)","F03":"상세불명의 치매","F209":"상세불명의 조현병","F319":"상세불명의 양극성 정동장애","F329":"상세불명의 우울에피소드","F419":"상세불명의 불안장애","F510":"비기질성 불면증","F900":"활동성 및 주의력 장애","G309":"상세불명의 알츠하이머병","G629":"상세불명의 다발신경병증","H041":"눈물샘의 기타 장애","H101":"급성 아토피결막염","H109":"상세불명의 결막염","H162":"각막결막염","H169":"상세불명의 각막염","H401":"원발성 개방우각녹내장","H409":"상세불명의 녹내장","I10":"본태성(원발성) 고혈압","I251":"죽상경화성 심장병","I639":"상세불명의 뇌경색증","I693":"뇌경색증의 후유증","I739":"상세불명의 말초혈관병","I872":"정맥기능부전(만성)(말초성)","J019":"상세불명의 급성 부비동염","J039":"상세불명의 급성 편도염","J069":"상세불명의 급성 상기도감염","J209":"상세불명의 급성 기관지염","J304":"상세불명의 알레르기비염","J329":"상세불명의 만성 부비동염","J449":"상세불명의 만성 폐쇄성 폐질환","J459":"상세불명의 천식","K040":"치수염","K047":"동이 없는 근단주위농양","K053":"만성 치주염","K076":"턱관절장애","K210":"식도염을 동반한 위-식도역류병","K259":"출혈 또는 천공이 없는 급성인지 만성인지 상세불명인 위궤양","K297":"상세불명의 위염","K30":"기능성 소화불량","K588":"기타 및 상세불명 유형의 과민대장 증후군","K591":"기능성 설사","K729":"상세불명의 간부전","K739":"상세불명의 만성 간염","K746":"간의 기타 및 상세불명의 경변증","K828":"담낭의 기타 명시된 질환","L209":"상세불명의 아토피성 피부염","L309":"상세불명의 피부염","L509":"상세불명의 두드러기","L649":"상세불명의 안드로젠탈모증","L700":"보통여드름","M109":"상세불명의 통풍","M1399":"상세불명의 관절염, 상세불명 부분","M159":"상세불명의 다발관절증","M179":"상세불명의 무릎관절증","M480":"척추협착","M5456":"요통, 요추부","M791":"근통","M792":"상세불명의 신경통 및 신경염","M810":"폐경후골다공증","M819":"상세불명의 골다공증","N328":"방광의 기타 명시된 장애","N390":"부위가 명시되지 않은 요로감염","N40":"전립선증식증","N484":"기질적 원인에 의한 발기부전","N760":"급성 질염","N761":"아급성 및 만성 질염","N920":"규칙적 주기를 가진 과다 및 빈발 월경","N946":"상세불명의 월경통","N951":"폐경 및 여성의 갱년기상태","N96":"습관적 유산자","N970":"무배란과 관련된 여성불임","R05":"기침","R11":"구역 및 구토","R14":"고창 및 연관된 병태","R252":"경련 및 연축","R509":"상세불명의 열","R529":"상세불명의 통증","R53":"병감 및 피로","U071":"바이러스가 확인된 코로나19","Z301":"(자궁내)피임장치의 삽입","Z316":"출산에 대한 일반적인 상담 및 권고"};
+  const KCD_MAP_ = {"amlodipine":["I10"],"losartan":["I10"],"telmisartan":["I10"],"amlodipine+valsartan":["I10"],"amlodipine+telmisartan":["I10"],"rosuvastatin":["E780","E785"],"atorvastatin":["E780","E785"],"ezetimibe":["E780","E785"],"ezetimibe+rosuvastatin":["E780","E785"],"metformin":["E119"],"gliclazide":["E119"],"sitagliptin":["E119"],"empagliflozin":["E119"],"dapagliflozin":["E119"],"levothyroxine":["E039"],"semaglutide":["E669","E119"],"tirzepatide":["E669","E119"],"orlistat":["E669"],"phentermine":["E669"],"omeprazole":["K210","K297"],"rabeprazole":["K210","K297"],"pantoprazole":["K210","K297"],"esomeprazole":["K210","K297"],"tegoprazan":["K210","K297"],"lafutidine":["K297","K210"],"famotidine":["K297","K259"],"nizatidine":["K297","K210"],"mosapride":["K30","K297"],"itopride":["K30","K297"],"rebamipide":["K297","K259"],"trimebutine":["K588"],"ursodeoxycholic acid":["K739","K828"],"l-ornithine-l-aspartate":["K729","K746"],"glycyrrhizic acid+glycine+l-cysteine":["K739"],"artemisia asiatica ethanol extract":["K297","K259"],"esomeprazole+naproxen":["M1399","M5456"],"allopurinol":["M109","E790"],"febuxostat":["M109","E790"],"alendronate":["M819","M810"],"cholecalciferol":["E559","M819"],"multivitamin":["E569","R53"],"fursultiamine":["E519","G629"],"hydroxocobalamin":["D519","G629"],"ascorbic acid":["E54"],"magnesium":["E612"],"acetaminophen":["R509","R529","M791"],"ibuprofen":["M791","M1399","R509"],"dexibuprofen":["M791","M1399"],"ambroxol":["R05","J209"],"dextromethorphan":["R05"],"acetylcysteine":["R05","J209"],"cetirizine":["J304","L509"],"levocetirizine":["J304","L509"],"montelukast":["J459","J304"],"pranlukast":["J459","J304"],"chlorpheniramine":["L509","J304"],"bepotastine besilate":["J304","L509"],"amoxicillin":["J069","J039","J209"],"amoxicillin+clavulanate":["J069","J209","J019"],"cefdinir":["J069","J209"],"cefixime":["J209","N390"],"cefaclor":["J069","J209","J039"],"cefpodoxime proxetil":["J209","J069"],"cefuroxime axetil":["J069","J019"],"cefditoren pivoxil":["J069","J209"],"clarithromycin":["J019","J209","J069"],"roxithromycin":["J069","J209","J039"],"probiotics":["A09","K591"],"ors":["E86","A09"],"domperidone":["R11","K30"],"simethicone":["R14"],"ondansetron":["R11"],"mometasone furoate":["J304","J329"],"erdosteine":["J209","J449"],"nirmatrelvir+ritonavir":["U071"],"ammonium chloride+chlorpheniramine+dihydrocodeine+dl-methylephedrine":["R05","J209"],"ammonium chloride+chlorpheniramine+dihydrocodeine+dl-methylephedrine+pelargonium sidoides ethanol extract":["R05","J209"],"coptidis rhizoma butanol dried ext+ivy leaf ethanol dry ext":["J209","R05"],"ivy leaf ethanol dry ext+pelargonium sidoides ethanol extract ㆍmaltodextrin mixture":["R05","J209"],"levodropropizine":["R05"],"methylprednisolone":["J304","J019"],"ginkgo leaf dried extract":["I739","F03"],"isotretinoin":["L700"],"adapalene":["L700"],"benzoyl peroxide":["L700"],"doxycycline":["L700"],"hydrocortisone":["L209","L309"],"betamethasone":["L209","L309"],"tacrolimus":["L209"],"pimecrolimus":["L209"],"terbinafine":["B359","B351"],"itraconazole":["B359","B379"],"fluconazole":["B373","B379"],"acyclovir":["B009","B029"],"valacyclovir":["B029","B009"],"famciclovir":["B029","B009"],"aceclofenac":["M1399","M5456","M791"],"eperisone+aceclofenac":["M791","M5456"],"celecoxib":["M179","M1399","M5456"],"acetaminophen+tramadol":["M5456","M791","R529"],"eperisone":["M791","R252"],"afloqualone":["M791","M5456"],"limaprost":["M480","I739"],"pregabalin":["M792","G629","B022"],"gabapentin":["M792","G629","B022"],"sheba complex":["M179","M5456"],"sheba complex+celecoxib":["M179","M5456"],"loxoprofen":["M1399","M5456","M179"],"pelubiprofen":["M1399","M5456","M791"],"meloxicam":["M1399","M179","M5456"],"avocado soya unsaponifiables":["M179","M159"],"diacerhein":["M179","M1399"],"bromelain":["M791"],"clematis root+trichosanthes root+prunella spike ext":["M791","M5456"],"acanthopanax+achyranthis+ledebouriella dried ext":["M5456","M1399"],"vitis vinifera leaf dry extract":["I872"],"choline alfoscerate":["F03","I693"],"clopidogrel":["I639","I251"],"sarpogrelate":["I639","I739"],"donepezil":["F009","G309"],"memantine":["F009","G309"],"metronidazole":["N760","N761"],"clindamycin":["N760"],"dydrogesterone":["N946","N96"],"progesterone":["N96","N946"],"estradiol":["N951"],"tranexamic acid":["N920"],"levonorgestrel":["Z301","N920"],"etonogestrel":["Z301"],"folic acid":["D529","Z316"],"iron":["D509"],"clomiphene":["N970"],"letrozole":["N970"],"tamsulosin":["N40"],"dutasteride":["N40"],"finasteride":["N40","L649"],"solifenacin":["N328"],"mirabegron":["N328"],"ciprofloxacin":["N390"],"levofloxacin":["N390"],"fosfomycin":["N390"],"sildenafil":["N484"],"tadalafil":["N484"],"sodium hyaluronate":["H041"],"cyclosporine":["H041"],"bromfenac":["H162","H109"],"nepafenac":["H162","H109"],"ofloxacin":["H109","H169"],"moxifloxacin":["H109","H169"],"olopatadine":["H101"],"latanoprost":["H401","H409"],"timolol":["H401","H409"],"dorzolamide":["H401"],"brimonidine":["H401"],"escitalopram":["F329","F419"],"escitalopram oxalate":["F329","F419"],"sertraline":["F329","F419"],"paroxetine":["F329","F419"],"venlafaxine":["F329","F419"],"duloxetine":["F329","F419"],"alprazolam":["F419"],"zolpidem":["F510"],"lorazepam":["F419","F510"],"mirtazapine":["F329","F510"],"quetiapine":["F209","F319"],"aripiprazole":["F209","F319"],"methylphenidate":["F900"],"atomoxetine":["F900"]};
+  const KCD_DEPT_ = {"치과":{"amoxicillin":["K040","K047"],"amoxicillin+clavulanate":["K047","K040"],"cefaclor":["K053","K047"],"roxithromycin":["K047","K040"],"aceclofenac":["K047","K076","M791"],"eperisone":["K076","M791"]},"안과":{"levofloxacin":["H109","H169"]}};
+  const KCD_NONBENEFIT_ = ["polydeoxyribonucleotide","polynucleotide","hyaluronidase","thioctic acid","glutathione"];
+  /* KCD_END */
+
+   // ─────────────────────────────────────────────────────────────────────────
+   // v1.50 🏷️ 성분별 추천 상병코드 — 화면·검색·출력 공통 도우미
+   //   · 코드 데이터는 아래 KCD_* 상수(빌드: tools/build_kcd_v150.py)에 있습니다.
+   //   · 서버(`진료과성분`)가 `상병코드` 필드를 내려 주면 그 값을 먼저 씁니다.
+   // ─────────────────────────────────────────────────────────────────────────
+   /** 상병기호 표기 — 저장은 I109, 화면은 I10.9 */
+   function kcdFmt_(code) {
+     const c = String(code || '').replace(/[\s.]/g, '').toUpperCase();
+     return c.length > 3 ? c.slice(0, 3) + '.' + c.slice(3) : c;
+   }
+
+   /** 상병명 표시 — 교차참조 표기((G30.9†))만 떼고 보여 줍니다 */
+   function kcdLabel_(name) {
+     return String(name || '').replace(/\s*\([A-Z]\d{2}[^)]*[†*][^)]*\)/g, '').trim();
+   }
+
+   /** 성분키(+진료과) → [[상병기호, 상병명], ...] (치과·안과는 그 진료과 코드를 먼저) */
+   function kcdOfKey_(key, dept) {
+     const k = String(key || '').trim();
+     if (!k) return [];
+     const own = (dept && KCD_DEPT_[dept]) || null;
+     const codes = (own && own[k]) || KCD_MAP_[k] || [];
+     return codes.map(function (c) { return [kcdFmt_(c), kcdLabel_(KCD_NAME_[c] || '')]; });
+   }
+
+   /** 서버가 내려 준 `상병코드` 문자열 파싱 — "I10.9 본태성 고혈압, E78.5" · 배열 모두 허용 */
+   function kcdParseField_(raw) {
+     if (!raw) return [];
+     if (Array.isArray(raw)) raw = raw.join(', ');
+     if (typeof raw === 'object') raw = String(raw.코드 || raw.code || '');
+     const out = [];
+     String(raw).split(/[,;|\n]+/).forEach(function (part) {
+       const m = part.trim().match(/^([A-Za-z]\d{2}(?:\.?\d{1,2})?)\s*(.*)$/);
+       if (!m) return;
+       const code = m[1].toUpperCase().replace(/\./g, '');
+       out.push([kcdFmt_(code), kcdLabel_(m[2] || KCD_NAME_[code] || '')]);
+     });
+     return out;
+   }
+
+   /** 성분 항목 → { pairs: [[코드, 상병명]], nonBenefit: 비급여라 코드 없음 } */
+   function kcdForItem_(it) {
+     const key = String((it && it.영문키) || '');
+     const dept = String((it && it._dept) || STATE.guideDept || '');
+     const server = kcdParseField_(it && (it.상병코드 || it.상병코드들));
+     if (server.length) return { pairs: server, nonBenefit: false };
+     const pairs = kcdOfKey_(key, dept);
+     if (pairs.length) return { pairs: pairs, nonBenefit: false };
+     return { pairs: [], nonBenefit: KCD_NONBENEFIT_.indexOf(key) !== -1 };
+   }
+
+   /** 검색 결과의 성분(성분키) → 코드 — 그 화면에서 고른 진료과 맥락을 씁니다 */
+   function kcdForSearch_(key) {
+     const d = STATE.guideData;
+     const dept = (d && !d.merged) ? String(STATE.guideDept || '') : '';
+     return kcdOfKey_(key, dept);
+   }
+
+   /** 코드 칩 */
+   function kcdChipsHtml_(pairs, small) {
+     return (pairs || []).map(function (p) {
+       return '<span class="kcd-chip' + (small ? ' sm' : '') + '"><b>' + esc(p[0]) + '</b>' + (p[1] ? ' ' + esc(p[1]) : '') + '</span>';
+     }).join('');
+   }
+
+   /** 세부내역 안의 🏷️ 추천 상병코드 블록 */
+   function kcdBlockHtml_(k) {
+     const head = '<span class="kcd-head">🏷️ 추천 상병코드</span>';
+     if (k && k.pairs && k.pairs.length) {
+       return '<div class="grank-kcd">' + head + kcdChipsHtml_(k.pairs) +
+         '<span class="kcd-src">' + esc(KCD_SRC_) + ' · 참고용(실제 청구는 원장님 판단)</span></div>';
+     }
+     if (k && k.nonBenefit) {
+       return '<div class="grank-kcd nb">' + head + '<span class="kcd-note">비급여 시술 — 청구 상병코드를 쓰지 않습니다</span></div>';
+     }
+     return '';
+   }
+
+   /** 성분명·제품명 비교용 정규화 — 괄호·함량(mg/mL)을 빼고 글자만 */
+   function kcdNormName_(s) {
+     return String(s || '').toLowerCase()
+       .replace(/\([^)]*\)/g, ' ')
+       .replace(/[0-9]+(\.[0-9]+)?\s*(mg|g|ml|mcg|iu|%|정|캡슐|주)/g, ' ')
+       .replace(/[^a-z0-9가-힣]/g, '');
+   }
+
+   /** 한글 성분명 → 영문키 색인 (앱 내장 발음 사전을 그대로 씀) */
+   let KCD_KO_INDEX_ = null;
+   function kcdKoIndex_() {
+     if (KCD_KO_INDEX_) return KCD_KO_INDEX_;
+     const idx = {};
+     const dict = (typeof ING_KO_DICT_ !== 'undefined' && ING_KO_DICT_) || {};
+     Object.keys(dict).forEach(function (eng) {
+       const k = kcdNormName_(dict[eng]);
+       if (k && !idx[k]) idx[k] = eng;
+     });
+     KCD_KO_INDEX_ = idx;
+     return idx;
+   }
+
+   /** 품목·처방 줄에서 성분키 찾기 — 성분키가 비어 있는 경구 품목은 성분명으로 되찾습니다 */
+   function kcdKeyOfProduct_(p) {
+     if (!p) return '';
+     const raw = String(p.성분키 || p.성분Key || p.key || '').trim();
+     if (raw && (KCD_MAP_[raw] || KCD_NONBENEFIT_.indexOf(raw) !== -1)) return raw;
+     const cands = [p.성분명, p.성분, p.성분한글, p.성분명한글];
+     const idx = kcdKoIndex_();
+     const guideItems = (STATE.guideData && STATE.guideData.items) || [];
+     for (let i = 0; i < cands.length; i++) {
+       const k1 = kcdNormName_(cands[i]);
+       if (!k1) continue;
+       if (KCD_MAP_[k1] || KCD_NONBENEFIT_.indexOf(k1) !== -1) return k1;
+       if (idx[k1] && (KCD_MAP_[idx[k1]] || KCD_NONBENEFIT_.indexOf(idx[k1]) !== -1)) return idx[k1];
+       for (let j = 0; j < guideItems.length; j++) {
+         if (kcdNormName_(guideItems[j].성분명) === k1) return String(guideItems[j].영문키 || '');
+       }
+     }
+     return raw;
+   }
+
+   /** 성분키 하나 → { pairs, nonBenefit } */
+   function kcdForKey_(key) {
+     const k = String(key || '').trim();
+     const pairs = kcdOfKey_(k, '');
+     if (pairs.length) return { pairs: pairs, nonBenefit: false };
+     return { pairs: [], nonBenefit: KCD_NONBENEFIT_.indexOf(k) !== -1 };
+   }
+
+   /** 품목·처방 줄(성분키/성분명) → { pairs, nonBenefit } */
+   function kcdForProduct_(p) {
+     return kcdForKey_(kcdKeyOfProduct_(p));
+   }
+
+   /** 검색 결과 한 줄 밑에 붙는 코드 줄 — 품목·처방 등록·담은 목록 공통 */
+   function kcdProductLineHtml_(p, big) {
+     const k = kcdForProduct_(p);
+     if (!k.pairs.length) return '';
+     return '<div class="kcd-row"><span class="kcd-head">🏷️ 추천 상병코드</span>' + kcdChipsHtml_(k.pairs, !big) + '</div>';
+   }
+
+   /** 한 줄짜리 인라인 칩 (세팅 묶음·검색 결과) */
+   function kcdInlineHtml_(pairs, small) {
+     if (!pairs || !pairs.length) return '';
+     return '<div class="kcd-inline"><span class="kcd-head">🏷️ 상병코드</span>' + kcdChipsHtml_(pairs, small) + '</div>';
+   }
+
+   /** 🖨️ 원장님 안내용 출력 — 성분별 추천 상병코드 표 (없으면 빈 문자열) */
+   function kcdPrintHtml_() {
+     const d = STATE.guideData || {};
+     const rows = [];
+     const seen = {};
+     (d.items || []).forEach(function (it) {
+       const name = String(it.성분명 || '').trim();
+       if (!name || seen[name]) return;
+       const k = kcdForItem_(it);
+       if (!k.pairs.length) return;
+       seen[name] = 1;
+       rows.push([name, k.pairs]);
+     });
+     if (!rows.length) return '';
+     return '<div class="kcd-print-h">🏷️ 성분별 추천 상병코드</div>' +
+       '<table class="data kcd-print"><thead><tr><th style="width:24%;">성분</th><th>추천 상병코드</th></tr></thead><tbody>' +
+       rows.map(function (r) {
+         return '<tr><td><strong>' + esc(r[0]) + '</strong></td><td>' +
+           r[1].map(function (p) { return '<b>' + esc(p[0]) + '</b> ' + esc(p[1]); }).join(' &nbsp;·&nbsp; ') +
+           '</td></tr>';
+       }).join('') + '</tbody></table>' +
+       '<div class="print-note-line">※ ' + esc(KCD_SRC_) + ' 기준입니다. 실제 청구 코드는 원장님 판단과 환자 상태에 따릅니다.</div>';
+   }
+
 
    const STATE = {
      // 로그인/권한
@@ -10422,6 +10650,7 @@
              ' · 약가 ' + fmtNum(r.약가) + '원' +
              (r.지난수량 ? ' · 최근 ' + fmtNum(r.지난수량) + '개' + (r.지난월 ? ' (' + esc(r.지난월) + ')' : '') : '') +
            '</div>' +
+           kcdProductLineHtml_(r) +
          '</div>' +
          '<div class="rx-qty">' +
            '<input type="number" inputmode="numeric" min="0" id="rx-q-' + i + '" value="' + esc(String(val)) + '" placeholder="' + (r.지난수량 ? '지난 ' + fmtNum(r.지난수량) : '') + '" oninput="onRxQtyInput(' + i + ', this.value)" onfocus="this.select()" />' +
@@ -11348,6 +11577,7 @@
          '<div class="h-name">' + esc(it.품목명) + (it.규격 ? ' <span style="font-weight:500;color:var(--muted);font-size:11.5px;">' + esc(it.규격) + '</span>' : '') + '</div>' +
          '<div class="h-sub">' + esc(it.보험코드) + (it.제약사 ? ' · ' + esc(it.제약사) : '') +
            ' · 약가 ' + fmtNum(it.약가) + '원' + (it.수수료율 ? ' · 수수료 ' + it.수수료율 + '%' : '') + ' ' + badge + '</div>' +
+         kcdProductLineHtml_(it) +
        '</div>' +
        '<button class="btn btn-outline btn-sm" onclick="addRxItem(\'' + esc(it.보험코드) + '\')">＋ 담기</button>' +
      '</div>';
@@ -11597,6 +11827,7 @@
                    (g.key ? '<button class="btn btn-outline btn-sm" onclick="openKpicForIngredient(\'' + esc(ingName) + '\')">🏥 금기·상세</button>' : '') +
                  '</div>' +
                '</div>' +
+               kcdBlockHtml_(kcdForKey_(g.key || kcdKeyOfProduct_(g))) +
                '<div class="table-wrap"><table><thead><tr>' +
                  '<th>구분</th><th>제품명</th><th>규격</th><th class="num">약가</th><th class="num">수수료율</th><th class="center">약학정보원</th>' +
                '</tr></thead><tbody>' +
@@ -11665,6 +11896,7 @@
        '<div class="card">' +
          '<div class="card-title"><span>🧬 ' + (res.성분한글 ? esc(res.성분한글) : ingLabel_(res.key)) + ' — 같은 성분 제품</span>' +
            '<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'drug-same\').innerHTML=\'\'">닫기</button></div>' +
+         kcdBlockHtml_(kcdForKey_(res.key || kcdKeyOfProduct_(res))) +
          (res.분류 ? '<div style="margin-bottom:6px;"><span class="badge badge-muted">' + esc(res.분류) + '</span></div>' : '') +
          '<h4 style="margin:6px 0 4px;font-size:13px;">우리 제품 (' + res.items.length + ')</h4>' + (rows(res.items) || '<p style="color:var(--muted);">등록된 제품이 없습니다.</p>') +
          (res.sameGroup && res.sameGroup.length ? '<h4 style="margin:12px 0 4px;font-size:13px;">복합제로 이 성분이 들어있는 제품 (' + res.sameGroup.length + ')</h4>' + rows(res.sameGroup) : '') +
@@ -12119,9 +12351,253 @@
            '💊 이 화면은 <b>경구제(원외처방)</b> 전용입니다. 주사·수액 품목은 추천하지 않습니다 — 원내 주사는 <b>💉 주사제 주문</b> 메뉴의 <b>💉 주사제 셋팅</b> 탭에서 보세요.' +
          '</div>' +
        '</div>' +
+       guideKcdSearchCardHtml_() +
        guideIngSearchCardHtml_() +
        '<div id="guide-picked"></div>' +          /* v1.21 — 담은 품목 목록 (검색 결과 바로 아래) */
        '<div id="guide-body"></div>';
+   }
+
+   /** 🏷️ 상병코드 조회·검색 카드 (v1.50) — 코드·상병명·성분명·제품명으로 찾기 */
+   function guideKcdSearchCardHtml_() {
+     return '<div class="card" style="border-color:#c7d2fe;background:#f7f9ff;">' +
+         '<div class="card-title"><span>🏷️ 상병코드 조회 · 검색</span>' +
+           '<small style="font-weight:500;font-size:12px;color:var(--muted);">' + esc(KCD_SRC_) + '</small></div>' +
+         '<div class="toolbar" style="gap:6px;flex-wrap:wrap;">' +
+           '<input type="text" id="guide-kcd-q" style="flex:1 1 220px;max-width:380px;" placeholder="상병코드·상병명·성분명·제품명 (예: I10, 고혈압, 위염, 요통, 암로디핀)" autocomplete="off" value="' + esc(STATE.guideKcdQ || '') + '" oninput="onKcdQuery(this.value)" />' +
+           (STATE.guideKcdQ ? '<button class="btn btn-outline btn-sm" onclick="clearKcdQuery()">지우기</button>' : '') +
+         '</div>' +
+         '<div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6;">' +
+           '코드(<b>I10</b>·<b>E11.9</b>), 상병명(<b>고혈압</b>·<b>요통</b>), 성분명·제품명 어느 것으로든 찾을 수 있습니다. 결과의 품목은 <b>[＋ 담기]</b>로 바로 담거나, 성분명을 누르면 그 성분 세부내역으로 이동합니다.' +
+         '</div>' +
+         '<div id="guide-kcd-result" style="margin-top:8px;"></div>' +
+       '</div>';
+   }
+
+   /** 코드 하나로 묶은 색인 — 성분키·성분명·품목(현재 불러온 진료과 기준) */
+   function kcdGroupedEntries_() {
+     const items = (STATE.guideData && STATE.guideData.items) || [];
+     const byKey = {};
+     items.forEach(function (it) {
+       const k = String(it.영문키 || '');
+       if (k && !byKey[k]) byKey[k] = it;
+     });
+     const dict = (typeof ING_KO_DICT_ !== 'undefined' && ING_KO_DICT_) || {};
+     const idx = {};
+     const order = [];
+     Object.keys(KCD_MAP_).forEach(function (key) {
+       const it = byKey[key] || null;
+       const ko = (it && it.성분명) || dict[key] || key;
+       KCD_MAP_[key].forEach(function (raw) {
+         if (!idx[raw]) {
+           idx[raw] = { raw: raw, code: kcdFmt_(raw), name: kcdLabel_(KCD_NAME_[raw] || ''), ing: [], items: [] };
+           order.push(raw);
+         }
+         const e = idx[raw];
+         if (!e.ing.some(function (x) { return x.key === key; })) e.ing.push({ key: key, ko: ko });
+         if (it) e.items.push(it);
+       });
+     });
+     return order.map(function (r) { return idx[r]; });
+   }
+
+   /** 상병코드 검색 — 코드·공식 상병명·성분명·대표제품명 모두 */
+   function kcdSearchRows_(q) {
+     const s = String(q || '').trim().toLowerCase();
+     if (!s) return [];
+     const plain = s.replace(/[\s.]/g, '');
+     const norm = kcdNormName_(s);
+     const rows = [];
+     kcdGroupedEntries_().forEach(function (e) {
+       const codePlain = e.code.replace('.', '').toLowerCase();
+       let hit = codePlain.indexOf(plain) === 0 || e.name.toLowerCase().indexOf(s) !== -1;
+       if (!hit) {
+         hit = e.ing.some(function (x) {
+           return kcdNormName_(x.ko).indexOf(norm) !== -1 || String(x.key).toLowerCase().indexOf(norm) !== -1;
+         });
+       }
+       if (!hit) {
+         hit = e.items.some(function (it) {
+           if (String(it.대표제품예 || '').toLowerCase().indexOf(s) !== -1) return true;
+           return (it.우리제품 || []).some(function (p) { return String(p.품목명 || '').toLowerCase().indexOf(s) !== -1; });
+         });
+       }
+       if (!hit) return;
+       /* 코드가 정확히 맞거나 이름 앞부분이면 위로 */
+       let rank = 3;
+       if (codePlain === plain) rank = 0;
+       else if (e.name.toLowerCase().indexOf(s) === 0) rank = 1;
+       else if (codePlain.indexOf(plain) === 0) rank = 2;
+       rows.push({ e: e, rank: rank });
+     });
+     rows.sort(function (a, b) { return a.rank - b.rank || a.e.code.length - b.e.code.length; });
+     return rows.map(function (x) { return x.e; }).slice(0, 40);
+   }
+
+   let _kcdTimer = null;
+   function onKcdQuery(v) {
+     STATE.guideKcdQ = String(v || '');
+     clearTimeout(_kcdTimer);
+     _kcdTimer = setTimeout(function () { renderKcdResult(); }, 140);
+   }
+
+   function clearKcdQuery() {
+     STATE.guideKcdQ = '';
+     const el = document.getElementById('guide-kcd-q');
+     if (el) el.value = '';
+     renderKcdResult();
+   }
+
+   /** 성분 세부내역·검색으로 이동 */
+   function kcdOpenIngredient(key, ko) {
+     guideOpenIngredient(key, ko || key);
+     const box = document.getElementById('guide-ing-result');
+     if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   }
+
+   /** 우리 취급 품목을 성분키별로 모아 둡니다 — 검색·추천·담기 어디서 받았든 재사용 */
+   const KCD_PROD_CACHE_ = {};
+   const KCD_EXPAND_ = {};
+   let KCD_LOADING_ = {};
+   const KCD_LOADED_ = {};          // 한 번 물어본 성분은 자동 재조회하지 않습니다(무한 루프 방지)
+
+   function kcdRememberProducts_(key, list) {
+     const k = String(key || '').trim();
+     if (!k || !list || !list.length) return;
+     const cur = KCD_PROD_CACHE_[k] || (KCD_PROD_CACHE_[k] = []);
+     const have = {};
+     cur.forEach(function (p) { const c = rxCodeNorm_(p.보험코드); if (c) have[c] = 1; });
+     list.forEach(function (p) {
+       const c = rxCodeNorm_(p.보험코드);
+       if (c && have[c]) return;
+       if (c) have[c] = 1;
+       cur.push(p);
+     });
+   }
+
+   /** 성분키 하나의 우리 품목 전부 — 이엘파마 경구 목록(서버) + 지금 불러온 진료과 + 캐시 */
+   function kcdProductsOf_(key) {
+     const k = String(key || '').trim();
+     const out = [];
+     const seen = {};
+     const push = function (p) {
+       if (!p) return;
+       const c = rxCodeNorm_(p.보험코드) || String(p.품목명 || '');
+       if (!c || seen[c]) return;
+       seen[c] = 1;
+       out.push(p);
+     };
+     ((STATE.guideData && STATE.guideData.items) || []).forEach(function (it) {
+       if (String(it.영문키 || '') !== k) return;
+       (it.우리제품 || []).forEach(push);
+     });
+     (KCD_PROD_CACHE_[k] || []).forEach(push);
+     const cache = (typeof guideProductCache_ === 'function' && STATE.guideProductCache) ? STATE.guideProductCache : {};
+     Object.keys(cache || {}).forEach(function (c) {
+       const p = cache[c];
+       if (p && String(p.성분키 || '') === k) push(p);
+     });
+     out.sort(function (a, b) { return (Number(b.수수료율) || 0) - (Number(a.수수료율) || 0); });
+     return out;
+   }
+
+   /** 상병코드 결과에서 성분 하나의 품목을 서버(이엘파마 경구)에서 받아 옵니다 */
+   async function kcdLoadProducts(key) {
+     const k = String(key || '').trim();
+     if (!k || KCD_LOADING_[k]) return;
+     if (STATE.guestMode) { showToast('우리 품목 전체 조회는 회원 로그인 후 볼 수 있습니다.'); return; }
+     KCD_LOADING_[k] = true;
+     try {
+       const res = await runServer('searchGuideIngredients', [{ 성분키: k, limit: 40 }], { silent: true });
+       ((res && res.groups) || []).forEach(function (g) {
+         kcdRememberProducts_(g.성분키 || k, g.items || []);
+         (g.items || []).forEach(guideCacheProduct_);
+       });
+     } catch (e) { /* 토스트는 runServer 가 */ }
+     KCD_LOADING_[k] = false;
+     KCD_LOADED_[k] = true;
+     renderKcdResult();
+   }
+
+   /** 대표 약제·성분 머리를 누르면 그 성분 우리 품목 전체를 펼칩니다 */
+   function kcdToggleIng(key) {
+     const k = String(key || '').trim();
+     if (!k) return;
+     KCD_EXPAND_[k] = !KCD_EXPAND_[k];
+     if (KCD_EXPAND_[k] && !kcdProductsOf_(k).length) { kcdLoadProducts(k); return; }
+     renderKcdResult();
+   }
+
+   /** 성분 하나 — 요율 높은 1~2개만 기본, 누르면 동일성분 전체 */
+   function kcdIngBlockHtml_(ing) {
+     const key = String(ing.key || '');
+     const list = kcdProductsOf_(key);
+     const open = Boolean(KCD_EXPAND_[key]);
+     const show = open ? list : list.slice(0, 2);
+     const rows = show.map(function (p) {
+       const rate = Number(p.수수료율) || 0;
+       const price = Number(p.약가 != null ? p.약가 : (p.기준단가 || 0)) || 0;
+       const code = rxCodeNorm_(p.보험코드);
+       const mine = STATE.guidePick && STATE.guidePick[code];
+       return '<div class="kcd-prow' + (mine ? ' on' : '') + '">' +
+           '<button type="button" class="kcd-pname" onclick="kcdToggleIng(\'' + esc(key) + '\')" title="이 성분 우리 품목 전체 보기">' + esc(p.품목명 || '(품목명 미확인)') + '</button>' +
+           '<span class="kcd-pmeta">' + esc(makerOf_(p, 'oral')) + (p.규격 ? ' · ' + esc(p.규격) : '') + (price ? ' · ' + fmtNum(price) + '원' : '') + '</span>' +
+           (STATE.guestMode ? '' : '<b class="kcd-prate">' + rate + '%</b>') +
+           '<button type="button" class="btn btn-outline btn-sm kcd-padd" data-guide-kind="add" data-guide-code="' + esc(code) + '" onclick="guideAddItem(\'' + esc(p.보험코드) + '\')">💊 담기</button>' +
+         '</div>';
+     }).join('');
+     const more = list.length > 2
+       ? '<button type="button" class="btn-link kcd-more" onclick="kcdToggleIng(\'' + esc(key) + '\')">' +
+           (open ? '접기 ▲' : '동일성분 ' + list.length + '개 전체 보기 ▼') + '</button>'
+       : '';
+     const empty = (!list.length && !KCD_LOADING_[key])
+       ? (STATE.guestMode
+           ? '<div class="kcd-pempty">우리 품목은 회원 로그인 후 볼 수 있습니다.</div>'
+           : '<button type="button" class="btn btn-outline btn-sm" onclick="kcdLoadProducts(\'' + esc(key) + '\')">🔎 이 성분 우리 품목 보기</button>')
+       : '';
+     return '<div class="kcd-ing">' +
+         '<div class="kcd-ing-head">' +
+           '<button type="button" class="kcd-ing-name" onclick="kcdToggleIng(\'' + esc(key) + '\')" title="동일성분 우리 품목 전체 보기">' +
+             esc(ing.ko || key) + '</button>' +
+           '<span class="kcd-ing-meta">' + (list.length ? '우리 품목 ' + list.length : '') + '</span>' +
+           '<button type="button" class="btn-link kcd-ing-open" onclick="kcdOpenIngredient(\'' + esc(key) + '\', \'' + esc(ing.ko || key) + '\')" title="이 성분 세부내역·여러 제약사 보기">세부내역</button>' +
+         '</div>' +
+         (rows ? '<div class="kcd-prows">' + rows + '</div>' : '') +
+         more + empty +
+       '</div>';
+   }
+
+   function renderKcdResult() {
+     const el = document.getElementById('guide-kcd-result');
+     if (!el) return;
+     const q = String(STATE.guideKcdQ || '').trim();
+     if (!q) { el.innerHTML = ''; return; }
+     const rows = kcdSearchRows_(q);
+     if (!rows.length) {
+       el.innerHTML = '<div style="padding:10px 2px;color:var(--muted);font-size:12.5px;">"' + esc(q) + '" 에 맞는 상병코드가 없습니다. 코드는 점 없이(<b>I109</b>)나 점을 찍어(<b>I10.9</b>) 넣어도 됩니다.</div>';
+       return;
+     }
+     el.innerHTML = '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">' + rows.length + '개 코드 · 성분마다 요율 높은 순</div>' +
+       rows.map(function (e) {
+         const filled = [];
+         const seen = {};
+         e.ing.forEach(function (x) {
+           if (seen[x.key]) return;
+           seen[x.key] = 1;
+           filled.push(x);
+         });
+         const blocks = filled.map(kcdIngBlockHtml_).join('');
+         /* 아직 품목을 모르는 성분은 첫 3개까지 자동으로 받아 옵니다 (회원·로그인 상태에서만) */
+         if (!STATE.guestMode) {
+           filled.slice(0, 3).forEach(function (x) {
+             if (!kcdProductsOf_(x.key).length && !KCD_LOADING_[x.key] && !KCD_LOADED_[x.key]) kcdLoadProducts(x.key);
+           });
+         }
+         return '<div class="kcd-res">' +
+             '<div class="kcd-res-head"><span class="kcd-chip"><b>' + esc(e.code) + '</b> ' + esc(e.name) + '</span>' +
+               '<span class="kcd-res-n">' + filled.length + '성분</span></div>' +
+             '<div class="kcd-ing-blocks">' + blocks + '</div>' +
+           '</div>';
+       }).join('');
    }
 
    /** 🔎 성분·제약사 검색 카드 — v1.19: 제약사를 먼저 고르고 그 회사의 성분만 골라 담기 */
@@ -12205,6 +12681,7 @@
        const openAll = groups.length <= 2;      // v1.19 — 화면이 길어지지 않게 1~2개일 때만 모두 펼침
        groups.forEach(function (g, idx) {
          (g.items || []).forEach(guideCacheProduct_);
+         kcdRememberProducts_(g.성분키, g.items || []);
          const k = guideIngGroupKey_(g);
          if (STATE.guideIngOpen[k] === undefined) STATE.guideIngOpen[k] = openAll || idx === 0;
        });
@@ -12274,6 +12751,7 @@
            '</div>' +
            '<span class="collapse-caret">' + (open ? '접기 ▲' : '펼치기 ▼') + '</span>' +
          '</div>' +
+         kcdBlockHtml_({ pairs: kcdForSearch_(g.성분키 || ''), nonBenefit: KCD_NONBENEFIT_.indexOf(String(g.성분키 || '')) !== -1 }) +
          (g.잘림 ? '<div style="font-size:11.5px;color:#b45309;margin:2px 0 4px;">품목이 많아 수수료율 높은 순으로 45개만 보여 줍니다.</div>' : '') +
          (open ? guideIngItemsTableHtml_(g) : '') +
        '</div>';
@@ -15149,6 +15627,7 @@
        : (points.length ? '<div class="grank-point">· ' + esc(points[0].t) + '</div>' : '');
      return '<div class="grank-body">' +
        pointHtml +
+       kcdBlockHtml_(kcdForItem_(it)) +
        (prods.length
          ? prods.map(guideProductRowHtml_).join('')
          : '<div style="font-size:12px;color:var(--muted);padding:8px 0;">취급 경구제 없음' +
@@ -15217,6 +15696,7 @@
                      ' onchange="guideToggleIngredient(\'' + esc(it.영문키) + '\', this.checked)" />' +
                      '<span><strong>' + esc(it.성분명) + '</strong>' + (it.대표제품예 ? ' <small style="color:var(--muted);">' + esc(it.대표제품예) + '</small>' : '') + '</span></label>' +
                    (it.처방포인트 ? '<div style="font-size:11.5px;color:#64748b;margin:2px 0 0 24px;line-height:1.5;">· ' + esc(it.처방포인트) + '</div>' : '') +
+                   (function () { const k = kcdForItem_(it); return (k.pairs.length || k.nonBenefit) ? '<div style="margin-left:24px;">' + kcdInlineHtml_(k.pairs, true) + '</div>' : ''; })() +
                  '</div>' +
                  '<div class="v14-ing-prod">' +
                    (has ? it.우리제품.slice(0, 3).map(function (p) {
@@ -15699,7 +16179,8 @@
        feeSum += r.약가 * r.수수료율 / 100;
        return '<tr>' +
            '<td>' + (r.성분 ? ingLabel_(r.성분) : '-') + '</td>' +
-           '<td><strong>' + esc(r.품목명 || '(품목명 미확인)') + '</strong>' + noticeAlertBadgeHtml_(r.code, r.품목명, r.성분) + '</td>' +
+           '<td><strong>' + esc(r.품목명 || '(품목명 미확인)') + '</strong>' + noticeAlertBadgeHtml_(r.code, r.품목명, r.성분) +
+             kcdProductLineHtml_(item.product || r, true) + '</td>' +
            '<td>' + esc(r.제약사) + '</td>' +
            '<td style="font-variant-numeric:tabular-nums;">' + esc(r.code) + '</td>' +
            '<td class="num">' + (r.약가 ? fmtNum(r.약가) + '원' : '-') + '</td>' +
@@ -16069,9 +16550,10 @@
            return;
          }
          box.innerHTML = res.items.slice(0, 6).map(function (p) {
+           const kline = (function () { const k = kcdForProduct_(p); return k.pairs.length ? '<span class="kcd-dash">🏷️ ' + k.pairs.map(function (x) { return '<b>' + esc(x[0]) + '</b> ' + esc(x[1]); }).join(' · ') + '</span>' : ''; })();
            return '<button class="v14-dash-item" onclick="jumpDrug(\'' + esc(p.품목명) + '\',\'' + esc(scope) + '\')">' +
              '<span class="n">' + esc(p.품목명) + '</span>' +
-             '<span class="m">' + esc(p.제약사 || '') + ' · ' + fmtNum(p.약가) + '원 · ' + (p.수수료율 || 0) + '%</span></button>';
+             '<span class="m">' + esc(p.제약사 || '') + ' · ' + fmtNum(p.약가) + '원 · ' + (p.수수료율 || 0) + '%</span>' + kline + '</button>';
          }).join('') + (res.total > 6 ? '<div style="font-size:12px;color:var(--muted);">외 ' + (res.total - 6) + '건 — <button class="btn-link" onclick="jumpDrug(\'' + esc(q) + '\',\'' + esc(scope) + '\')">전체 보기</button></div>' : '');
        } catch (e) {
          box.innerHTML = '<span style="color:var(--danger);font-size:12px;">검색 실패</span>';
@@ -16379,7 +16861,7 @@
    }
 
    /** A4 인쇄 표준 틀 — 제목 · 공급자/출력일시 · 메타 표 · 데이터 표 */
-   function printDocHtml_(title, metaPairs, heads, bodyRowsHtml, note) {
+   function printDocHtml_(title, metaPairs, heads, bodyRowsHtml, note, extraHtml) {
      const comp = STATE.settings['회사명'] || '수메디팜';
      const rep = STATE.settings['담당자명'] || '';
      const phone = STATE.settings['담당자연락처'] || '';
@@ -16398,6 +16880,7 @@
        (rows.length ? '<table class="meta">' + rows.join('') + '</table>' : '') +
        '<table class="data"><thead><tr>' + (heads || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' +
        '<tbody>' + bodyRowsHtml + '</tbody></table>' +
+       (extraHtml || '') +
        (note ? '<div class="print-note-line">' + note + '</div>' : '');
    }
 
@@ -16494,7 +16977,8 @@
        ],
        ['번호', '성분', '품목명', '보험코드', '규격', '제약사', '급여구분', '약가'],
        body,
-       '※ 본 자료는 처방 참고용입니다. 실제 처방·조제는 원장님 판단과 허가사항을 따릅니다.'
+       '※ 본 자료는 처방 참고용입니다. 실제 처방·조제는 원장님 판단과 허가사항을 따릅니다.',
+       kcdPrintHtml_()
      ));
    }
 
