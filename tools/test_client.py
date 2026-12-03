@@ -132,9 +132,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.48'" in js, 'APP_VERSION 이 v1.48 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.48</title>' in html, '브라우저 탭 제목의 버전이 v1.48 가 아닙니다')
-    check('ver-chip">v1.48' in html and 'ver-chip dark">v1.48' in html, '로그인 화면·상단 바의 버전 칩이 v1.48 가 아닙니다')
+    check("const APP_VERSION = 'v1.49'" in js, 'APP_VERSION 이 v1.49 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.49</title>' in html, '브라우저 탭 제목의 버전이 v1.49 가 아닙니다')
+    check('ver-chip">v1.49' in html and 'ver-chip dark">v1.49' in html, '로그인 화면·상단 바의 버전 칩이 v1.49 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -322,7 +322,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v41'" in _sw, '서비스워커 캐시가 v41 이 아닙니다')
+    check("'soomedipharm-crm-v42'" in _sw, '서비스워커 캐시가 v42 이 아닙니다')
     check('soomedipharm-crm-v40' not in _sw, '서비스워커 캐시 이름이 v40 으로 남아 있습니다')
     check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
@@ -1348,7 +1348,7 @@ def main():
 
             ctx.eval("STATE.orderTab = 'entry'; var __g = { innerHTML: '' }; renderGuidePage(__g);")
             guide_html = qh2(ctx.eval('__g.innerHTML'))
-            check('진료과 선택' in guide_html and '경구제(원외처방) 전용' in guide_html,
+            check('진료과별 처방 성분 조회' in guide_html and '경구제(원외처방) 전용' in guide_html,
                   '처방 셋팅이 경구제 전용 화면이 아닙니다')
             check('inj-protocol' not in guide_html and 'inj-cautions' not in guide_html,
                   '처방 셋팅 화면에 주사제 셋팅이 섞여 있습니다')
@@ -1770,6 +1770,7 @@ def main():
                 { 보험코드: '073001620', 품목명: '베아셋정', 규격: '10정', 제약사: '대웅바이오', 약가: 1063, 수수료율: 54 } ], 경구제수: 1, 주사제수: 0 }
             ] },
             guideSelected: {}, guidePick: {}, guideMode: 'maxrate', guideMaxMakers: 3,
+            guideView: 'set', guideSub: '전체', guideCat: '', guideOpen: {},
             guideRec: null, guideDept: '내과', guideProductCache: {}, products: [], clients: [],
             injData: { mode: 'maxrate', summary: { 추천품목수: 1, 카테고리수: 1, 평균수수료율: 40, 수수료액합계: 4000, 평균약가: 10000, 후보수: 1, 급여수: 1, 비급여수: 0 },
                        picks: [ { 보험코드: 'A1', 품목명: '아다셀주', 규격: '1mL', 카테고리: '수액', 성분: '아다셀', 급여구분: '급여', 약가: 10000, 수수료율: 40, 수수료액: 4000, 제약사: '한국코러스' } ],
@@ -1786,6 +1787,18 @@ def main():
           };
           function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
           function payTypeBadge(v) { return v ? '<span>' + v + '</span>' : ''; }
+          /* v1.49 — 진료과 카테고리 화면 상수 */
+          const GUIDE_INTERNAL_KEY = '내과·가정의학과';
+          const GUIDE_INTERNAL_DEPTS = ['내과', '가정의학과'];
+          const GUIDE_INTERNAL_CATS = [
+            { key: '순환기', label: '순환기(고혈압·지질)' }, { key: '내분비', label: '내분비(당뇨·통풍)' },
+            { key: '소화기', label: '소화기(위염·간담도)' }, { key: '비만·대사·피로', label: '비만·대사·피로' },
+            { key: '전체', label: '전체' }
+          ];
+          const GUIDE_DEPT_ORDER = ['정형외과', '이비인후과', '피부과', '소아청소년과', '안과', '비뇨의학과',
+            '산인과', '정신건강의학과', '신경과', '마취통증의학과', '치과'];
+          const GUIDE_INTERNAL_GROUP_CAT = {};
+          const GUIDE_INTERNAL_ING_CAT = {};
         ''')
         check(load_maker_ctx(c6, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
         names6 = ['fmtNum', 'rxCodeNorm_', 'rxCodeKey_', 'makerFromName_', 'makerOf_', 'makerCellHtml_',
@@ -1793,6 +1806,9 @@ def main():
                   'guidePendingSet_',
                   'guidePendingCount_', 'guideSendBtnLabel_', 'guideCacheProduct_', 'guideFindProduct_',
                   'guideRxTargetBadge_', 'renderGuideRecommend', 'renderGuideBody',
+                  'guideInternalCatOf_', 'guideCollectItems_', 'guideVisibleItems_', 'guideSubChipsHtml_',
+                  'guideViewTitle_', 'guideViewSub_', 'guideIngMeta_', 'guideIngSubline_',
+                  'guideRankViewHtml_', 'guideRankDetailHtml_', 'guideProductRowHtml_', 'guideSetViewHtml_',
                   'injPickedProducts_', 'injBulkOrderLabel_', 'injWarnHtml_', 'injectPickTable_',
                   'renderInjectRecommend']
         if load(c6, names6, '셋팅 화면'):
@@ -1802,6 +1818,13 @@ def main():
             check('대웅바이오' in gbody, '처방 셋팅 표에 제약사가 없습니다: %s' % gbody[:400])
             check('💊 선택 항목 담기' in gbody, '처방 셋팅에 선택 항목 담기 버튼이 없습니다')
             check('🖨️ 원장님 안내용 출력 / PDF' in gbody, '처방 셋팅에 원장님 안내용 출력 버튼이 없습니다')
+            # v1.49 — [순위] 탭: 성분 아코디언 한 줄 + 매칭 품목 수·최고 요율
+            c6.eval("STATE.guideView = 'rank'; renderGuideBody();")
+            rbody = q12(c6.eval('__els["guide-body"].innerHTML'))
+            check('grank-row' in rbody and '순위' in rbody and '세팅 묶음' in rbody,
+                  '처방 셋팅 순위 탭(성분 아코디언)이 그려지지 않습니다')
+            check('품목 · 최고 54%' in rbody, '순위 줄에 매칭 품목 수·최고 요율이 없습니다: %s' % rbody[:300])
+            c6.eval("STATE.guideView = 'set';")
             c6.eval('renderInjectRecommend();')
             ibody = q12(c6.eval('__els["inj-recommend"].innerHTML'))
             check('<th>제약사</th>' in ibody, '주사제 셋팅 표에 제약사 열이 없습니다')
