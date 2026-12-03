@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.50</title>
+ <title>수메디팜 미니 CRM v1.51</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1286,6 +1286,41 @@
    .grp-price { flex: 0 0 auto; text-align: right; font-size: 11.8px; color: #475569; line-height: 1.35; font-variant-numeric: tabular-nums; }
    .grp-price b { color: #15803d; font-weight: 800; }
    .grp-add { flex: 0 0 auto; }
+
+   /* ---------------- v1.51: 폰에서 표를 카드형 2단 행으로 (390에서 좌우 스크롤 0) ----------------
+      · 데스크톱(>768px): 지금까지의 표(.desktop-table) 그대로
+      · 폰(≤768px): 같은 품목을 카드(.mi)로 — 윗줄 품목명·수수료율, 아랫줄 제약사·규격·보험코드·약가·[담기]
+      · 카드 제목(.m-stack): 제목+개수는 한 줄, 버튼 묶음은 다음 줄 — 제목이 눌려 세로로 찢어지지 않게 */
+   .mi-list { display: none; }
+   .mi {
+     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start;
+     gap: 3px 8px; padding: 9px 2px; border-top: 1px dashed var(--border);
+   }
+   .mi:first-child { border-top: 0; }
+   .mi-chk { width: auto; margin: 3px 0 0; flex: 0 0 auto; }
+   .mi-main { min-width: 0; }
+   .mi-name { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--text);
+     word-break: keep-all; overflow-wrap: anywhere; }
+   .mi-name small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+   .mi-sub { margin-top: 1px; font-size: 11.5px; color: #475569; line-height: 1.5;
+     word-break: keep-all; overflow-wrap: anywhere; }
+   .mi-meta { margin-top: 1px; font-size: 11.2px; color: var(--muted); line-height: 1.5;
+     font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+   .mi-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+   .mi-rate { font-size: 12.5px; font-weight: 800; color: var(--primary);
+     font-variant-numeric: tabular-nums; white-space: nowrap; }
+   .mi-price { font-size: 11.5px; color: #475569;
+     font-variant-numeric: tabular-nums; white-space: nowrap; }
+   .mi-add { padding: 2px 8px; font-size: 11.5px; white-space: nowrap; }
+   .mi-pick { grid-template-columns: minmax(0, 1fr) auto; }
+   .mi-kcd { grid-column: 1 / -1; min-width: 0; }
+   @media (max-width: 768px) {
+     .mi-list { display: block; }
+     .card-title.m-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+     .card-title.m-stack > span, .card-title.m-stack > small { width: 100%; min-width: 0; }
+     .card-title.m-stack > span + span { display: flex; flex-wrap: wrap; gap: 6px; }
+     .card-title.m-stack > span + span .btn { flex: 1 1 auto; }
+   }
    @media (max-width: 480px) {
      .grank-body { padding-left: 12px; }
      .grank-meta { font-size: 11px; }
@@ -1580,7 +1615,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.50</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.51</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2057,7 +2092,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.50</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.51</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2074,7 +2109,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.50</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.51</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2095,7 +2130,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.50';   // v1.50 — 🏷️ 경구 성분별 추천 상병코드(KCD): 세부내역·검색·원장님 출력에 상병코드 칩
+   const APP_VERSION = 'v1.51';   // v1.51 — 모바일(390) 표를 카드형 2단 행으로: 경구 셋팅 품목·추천 세팅·담은 품목 목록·약 검색 가로 스크롤 0
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
      코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
@@ -11810,7 +11845,7 @@
      } else {
        el.innerHTML =
          '<div class="card">' +
-           '<div class="card-title"><span>검색 결과 ' + fmtNum(r.total) + '건 · 성분 ' + r.groups.length + '묶음</span>' +
+           '<div class="card-title m-stack"><span>검색 결과 ' + fmtNum(r.total) + '건 · 성분 ' + r.groups.length + '묶음</span>' +
              '<small style="font-weight:500;color:var(--muted);font-size:12px;">같은 성분은 한 카드로 묶었습니다</small></div>' +
            r.groups.map(function (g) {
              const ingName = g.성분한글 || g.성분명 || '성분 미등록';       // 버튼·검색에 넘길 글자
@@ -11828,7 +11863,7 @@
                  '</div>' +
                '</div>' +
                kcdBlockHtml_(kcdForKey_(g.key || kcdKeyOfProduct_(g))) +
-               '<div class="table-wrap"><table><thead><tr>' +
+               '<div class="table-wrap desktop-table"><table><thead><tr>' +
                  '<th>구분</th><th>제품명</th><th>규격</th><th class="num">약가</th><th class="num">수수료율</th><th class="center">약학정보원</th>' +
                '</tr></thead><tbody>' +
                g.items.map(function (p) {
@@ -11843,6 +11878,22 @@
                  '</tr>';
                }).join('') +
                '</tbody></table></div>' +
+               '<div class="mobile-cards mi-list">' +
+               g.items.map(function (p) {
+                 return '<div class="mi">' +
+                     '<div class="mi-main">' +
+                       '<div class="mi-name">' + (p.표 === '경구' ? '<span class="badge badge-blue">경구</span> ' : '<span class="badge badge-green">수액·주사</span> ') +
+                         esc(p.품목명) + noticeAlertBadgeHtml_(p.보험코드, p.품목명, g.성분한글 || g.성분명) + '</div>' +
+                       '<div class="mi-sub">' + (p.제약사 ? esc(p.제약사) : '-') + (p.규격 ? ' · ' + esc(p.규격) : '') + '</div>' +
+                       (p.보험코드 ? '<div class="mi-meta">' + esc(p.보험코드) + '</div>' : '') +
+                     '</div>' +
+                     '<div class="mi-side">' +
+                       '<div class="mi-rate">' + (p.수수료율 || 0) + '%</div>' +
+                       '<div class="mi-price">' + fmtNum(p.약가) + '원</div>' +
+                       '<button class="btn btn-outline btn-sm mi-add" onclick="openKpicSearch(\'' + esc(p.품목명) + '\')">🔎 상세</button>' +
+                     '</div>' +
+                   '</div>';
+               }).join('') + '</div>' +
              '</div>';
            }).join('') +
          '</div>';
@@ -12360,7 +12411,7 @@
    /** 🏷️ 상병코드 조회·검색 카드 (v1.50) — 코드·상병명·성분명·제품명으로 찾기 */
    function guideKcdSearchCardHtml_() {
      return '<div class="card" style="border-color:#c7d2fe;background:#f7f9ff;">' +
-         '<div class="card-title"><span>🏷️ 상병코드 조회 · 검색</span>' +
+         '<div class="card-title m-stack"><span>🏷️ 상병코드 조회 · 검색</span>' +
            '<small style="font-weight:500;font-size:12px;color:var(--muted);">' + esc(KCD_SRC_) + '</small></div>' +
          '<div class="toolbar" style="gap:6px;flex-wrap:wrap;">' +
            '<input type="text" id="guide-kcd-q" style="flex:1 1 220px;max-width:380px;" placeholder="상병코드·상병명·성분명·제품명 (예: I10, 고혈압, 위염, 요통, 암로디핀)" autocomplete="off" value="' + esc(STATE.guideKcdQ || '') + '" oninput="onKcdQuery(this.value)" />' +
@@ -12725,7 +12776,7 @@
          '"' + esc(d.q || '') + '" 에 맞는 경구제가 없습니다. 성분명을 짧게(예: 아토르, 라베) 넣어 보세요.</div></div>';
      }
      return '<div class="card">' +
-         '<div class="card-title"><span>🔎 성분 ' + fmtNum(d.total성분) + '개 · 품목 ' + fmtNum(d.total품목) + '개</span>' +
+         '<div class="card-title m-stack"><span>🔎 성분 ' + fmtNum(d.total성분) + '개 · 품목 ' + fmtNum(d.total품목) + '개</span>' +
            '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
              '<button class="btn btn-outline btn-sm" onclick="guideIngSelectAll(true)">결과 전체 체크</button>' +
              '<button class="btn btn-outline btn-sm" onclick="guideIngSelectAll(false)">체크 해제</button>' +
@@ -12757,7 +12808,8 @@
        '</div>';
    }
 
-   /** 성분 하나의 품목 표 (v1.19 — 성분 검색·제약사 모드가 함께 씁니다) */
+   /** 성분 하나의 품목 표 (v1.19 — 성분 검색·제약사 모드가 함께 씁니다)
+    *  v1.51 — 폰(≤768px)에서는 표 대신 카드(.mi)로: 한 화면 폭에 체크·품목명·제약사·규격·보험코드·약가·요율·담기가 다 보입니다. */
    function guideIngItemsTableHtml_(g) {
      const picks = STATE.guidePick || {};
      const rows = (g.items || []).map(function (it) {
@@ -12774,10 +12826,33 @@
            '<td style="text-align:center;"><button class="btn-link" style="font-size:12px;" onclick="guideAddItem(\'' + esc(it.보험코드) + '\')">+ 담기</button></td>' +
          '</tr>';
      }).join('');
-     return '<div class="table-wrap" style="margin-top:8px;"><table><thead><tr>' +
+     const cards = (g.items || []).map(function (it) {
+       const code = rxCodeNorm_(it.보험코드);
+       const price = Number(it.약가) || 0;
+       const rate = Number(it.수수료율) || 0;
+       const on = !!(code && (STATE.guidePending || []).some(function (x) { return rxCodeKey_(x) === rxCodeKey_(code); }));
+       return '<div class="mi">' +
+           '<input type="checkbox" class="mi-chk" data-guide-pick="' + esc(code) + '"' + (code && picks[code] ? ' checked' : '') +
+             ' onchange="guideToggleProduct(\'' + esc(code) + '\', this.checked)" />' +
+           '<div class="mi-main">' +
+             '<div class="mi-name">' + esc(it.품목명) + noticeAlertBadgeHtml_(code, it.품목명, g.성분명) + '</div>' +
+             '<div class="mi-sub">' + esc(it.제약사 || '-') + (it.규격 ? ' · ' + esc(it.규격) : '') + '</div>' +
+             '<div class="mi-meta">' + esc(code || '-') + '</div>' +
+           '</div>' +
+           '<div class="mi-side">' +
+             (rate ? '<div class="mi-rate">' + rate + '%</div>' : '') +
+             '<div class="mi-price">' + (price ? fmtNum(price) + '원' : '-') + '</div>' +
+             '<button class="btn ' + (on ? 'btn-accent' : 'btn-outline') + ' btn-sm mi-add" data-guide-kind="add" data-guide-label="＋ 담기" data-guide-code="' + esc(code) + '"' +
+               ' onclick="guideAddItem(\'' + esc(it.보험코드) + '\')" title="' + (on ? '처방전 입력에서 빼기' : '처방전 입력에 담기') + '">' +
+               (on ? '✓ 담김' : '＋ 담기') + '</button>' +
+           '</div>' +
+         '</div>';
+     }).join('');
+     return '<div class="table-wrap desktop-table" style="margin-top:8px;"><table><thead><tr>' +
          '<th style="text-align:center;">선택</th><th>품목명</th><th>제약사</th><th>규격</th><th>보험코드</th>' +
          '<th style="text-align:right;">약가</th><th style="text-align:right;">수수료율</th><th style="text-align:center;">담기</th>' +
-       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+       '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+       '<div class="mobile-cards mi-list" style="margin-top:6px;">' + cards + '</div>';
    }
 
    function toggleGuideIngGroup(key) {
@@ -13070,7 +13145,7 @@
          ingLabel_(g.성분명) + ' <small>' + fmtNum(g.품목수) + '</small></button>';
      }).join('');
      return '<div class="card">' +
-         '<div class="card-title"><span>🏭 ' + esc(STATE.guideMaker) + '</span>' +
+         '<div class="card-title m-stack"><span>🏭 ' + esc(STATE.guideMaker) + '</span>' +
            '<small style="font-weight:500;font-size:12px;color:var(--muted);">성분 ' + fmtNum(d.total성분) +
              '개 · 품목 ' + fmtNum(d.total품목) + '개' + (d.q ? ' · 검색 &quot;' + esc(d.q) + '&quot;' : '') + '</small></div>' +
          '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;">' +
@@ -15987,7 +16062,7 @@
      const pendingSet = guidePendingSet_();
      el.innerHTML =
        '<div class="card">' +
-         '<div class="card-title"><span>🎯 추천 세팅 — 💊 경구제 · ' + esc(modeLabel) + '</span>' +
+         '<div class="card-title m-stack"><span>🎯 추천 세팅 — 💊 경구제 · ' + esc(modeLabel) + '</span>' +
            '<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
              guideRxTargetBadge_() +
              '<button class="btn btn-outline btn-sm" onclick="printGuideSheet()">🖨️ 출력 / PDF</button>' +
@@ -16003,7 +16078,7 @@
          (r.mode === 'minmaker' && r.summary.미포함성분 ? '<div style="font-size:12px;color:#b45309;margin:-2px 0 8px;">제약사 상한 ' + (r.maxMakers || 3) + '곳을 넘어 추천되지 않은 성분 ' + r.summary.미포함성분 + '개 — 상한을 올리거나 다른 필터를 써보세요.</div>' : '') +
          (r.mode === 'minmaker' ? guideRateLiftHtml_(r) : '') +
          (r.mode === 'minmaker' ? guideMakerChipsHtml_(r) : '') +
-         '<div class="table-wrap"><table><thead><tr><th class="center">선택</th><th>성분</th><th>추천 품목</th><th>제약사</th><th class="num">약가</th><th class="num">수수료율</th><th class="center">담기</th></tr></thead><tbody>' +
+         '<div class="table-wrap desktop-table"><table><thead><tr><th class="center">선택</th><th>성분</th><th>추천 품목</th><th>제약사</th><th class="num">약가</th><th class="num">수수료율</th><th class="center">담기</th></tr></thead><tbody>' +
          r.picks.map(function (p) {
            const code = rxCodeNorm_(p.보험코드);
            const on = !!(code && pendingSet[rxCodeKey_(code)]);
@@ -16017,6 +16092,27 @@
                '" onclick="guideAddItem(\'' + esc(code) + '\')" title="' + (on ? '처방전 입력에서 빼기' : '처방전 입력에 담기') + '">' +
                (on ? '✓ 담김' : '＋') + '</button></td></tr>';
          }).join('') + '</tbody></table></div>' +
+         '<div class="mobile-cards mi-list">' +
+         r.picks.map(function (p) {
+           const code = rxCodeNorm_(p.보험코드);
+           const on = !!(code && pendingSet[rxCodeKey_(code)]);
+           const picked = !!(code && STATE.guidePick && STATE.guidePick[code]);
+           return '<div class="mi">' +
+               '<input type="checkbox" class="mi-chk" data-guide-pick="' + esc(code) + '"' + (picked ? ' checked' : '') +
+                 ' onchange="guideToggleProduct(\'' + esc(code) + '\', this.checked)" />' +
+               '<div class="mi-main">' +
+                 '<div class="mi-name">' + esc(p.품목명) + (p.규격 ? ' <small>' + esc(p.규격) + '</small>' : '') + noticeAlertBadgeHtml_(code, p.품목명, p.성분) + '</div>' +
+                 '<div class="mi-sub">' + esc(p.성분 || '-') + (makerOf_(p, 'oral') ? ' · ' + esc(makerOf_(p, 'oral')) : '') + '</div>' +
+               '</div>' +
+               '<div class="mi-side">' +
+                 '<div class="mi-rate">' + (p.수수료율 || 0) + '%</div>' +
+                 '<div class="mi-price">' + fmtNum(p.약가) + '원</div>' +
+                 '<button class="btn ' + (on ? 'btn-accent' : 'btn-outline') + ' btn-sm mi-add" data-guide-kind="add" data-guide-label="＋ 담기" data-guide-code="' + esc(code) +
+                   '" onclick="guideAddItem(\'' + esc(code) + '\')" title="' + (on ? '처방전 입력에서 빼기' : '처방전 입력에 담기') + '">' +
+                   (on ? '✓ 담김' : '＋ 담기') + '</button>' +
+               '</div>' +
+             '</div>';
+         }).join('') + '</div>' +
        '</div>';
    }
 
@@ -16189,8 +16285,25 @@
          '</tr>';
      }).join('');
      const avgRate = n ? Math.round(rateSum / n * 10) / 10 : 0;
+     /* v1.51 — 폰에서는 표 대신 카드: 품목명·성분·제약사·보험코드·약가·수수료율·빼기가 한 화면 폭에 */
+     const cards = list.map(function (item) {
+       const r = guidePickedRow_(item);
+       const kcdLine = kcdProductLineHtml_(item.product || r, true);
+       return '<div class="mi mi-pick">' +
+           '<div class="mi-main">' +
+             '<div class="mi-name">' + esc(r.품목명 || '(품목명 미확인)') + noticeAlertBadgeHtml_(r.code, r.품목명, r.성분) + '</div>' +
+             '<div class="mi-sub">' + (r.성분 ? ingLabel_(r.성분) : '-') + (r.제약사 ? ' · ' + esc(r.제약사) : '') + '</div>' +
+             '<div class="mi-meta">' + esc(r.code) + ' · ' + (r.약가 ? fmtNum(r.약가) + '원' : '-') + '</div>' +
+           '</div>' +
+           '<div class="mi-side">' +
+             '<div class="mi-rate">' + (r.수수료율 ? r.수수료율 + '%' : '-') + '</div>' +
+             '<button class="btn btn-outline btn-sm mi-add" onclick="guideRemovePicked(\'' + esc(r.code) + '\')" title="담은 목록에서 빼기">✕ 빼기</button>' +
+           '</div>' +
+           (kcdLine ? '<div class="mi-kcd">' + kcdLine + '</div>' : '') +
+         '</div>';
+     }).join('');
      return '<div class="card" id="guide-picked-card" style="border-color:#86efac;">' +
-         '<div class="card-title"><span>🛒 담은 품목 목록 <span class="badge badge-success">총 ' + n + '개</span></span>' +
+         '<div class="card-title m-stack"><span>🛒 담은 품목 목록 <span class="badge badge-success">총 ' + n + '개</span></span>' +
            '<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
              '<button class="btn btn-outline btn-sm" onclick="guideClearPicked()">전체 비우기</button>' +
              '<button class="btn btn-accent btn-sm" onclick="guideSendPickedToRx()">💊 처방전 입력으로 보내기' + (n ? ' (' + n + ')' : '') + '</button>' +
@@ -16200,10 +16313,11 @@
              '<button class="btn btn-outline btn-sm" onclick="printCutPreventionBriefing()">🖨️ 삭감 예방 브리핑</button>' +
            '</span></div>' +
          (n
-           ? '<div class="table-wrap" style="max-height:340px;overflow-y:auto;margin-top:8px;">' +
+           ? '<div class="table-wrap desktop-table" style="max-height:340px;overflow-y:auto;margin-top:8px;">' +
                '<table><thead><tr><th>성분</th><th>품목명</th><th>제약사</th><th>보험코드</th>' +
                  '<th class="num">약가</th><th class="num">수수료율</th><th class="center">빼기</th>' +
                '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+             '<div class="mobile-cards mi-list" style="margin-top:4px;">' + cards + '</div>' +
              '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7;">' +
                '<span>합계 <strong style="color:var(--text);">' + n + '개</strong></span>' +
                '<span>약가 합계 <strong style="color:var(--text);">' + fmtNum(priceSum) + '원</strong></span>' +
