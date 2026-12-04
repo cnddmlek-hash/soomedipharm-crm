@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.51</title>
+ <title>수메디팜 미니 CRM v1.52</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1601,6 +1601,83 @@
      .swb-title > small { flex: 1 1 100%; margin-top: 2px; }
      .swb-ptitle small { display: block; margin-top: 4px; }
    }
+
+   /* =====================================================================
+      v1.52 — 🩺 의료기기 · 필러 (더마샤인 프로 · 리볼라인)
+      · 폰(≤768px)·PC 모두 가로 스크롤 없이: 그리드는 1열로 접히고 표는 칸 폭을 나눠 씀
+      ===================================================================== */
+   .md-wrap { display: flex; flex-direction: column; gap: 12px; }
+   .md-card { padding: 14px 16px; }
+   .md-card .card-title { flex-wrap: wrap; gap: 6px; }
+   .md-card .card-title span { word-break: keep-all; }
+   .md-device { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+   .md-shot { border-radius: 12px; overflow: hidden; background: #0f172a; }
+   .md-shot img { display: block; width: 100%; height: auto; }
+   .md-device-body { min-width: 0; }
+   .md-name { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; line-height: 1.25; }
+   .md-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+   .md-vendor { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 12.5px; color: var(--text); }
+   .md-vendor span { background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px; padding: 3px 9px; }
+   .md-vendor i { font-style: normal; color: var(--muted); margin-right: 5px; font-size: 11.5px; }
+   .md-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+   .md-tags span { font-size: 11.5px; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 9px; }
+   .md-pricebox { margin-top: 10px; padding: 10px 12px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; }
+   .md-amount { font-size: 24px; font-weight: 800; color: #b45309; line-height: 1.1; letter-spacing: -0.5px; }
+   .md-amount span { font-size: 14px; font-weight: 700; margin-left: 3px; }
+   .md-price-sub { margin-top: 3px; font-size: 12px; color: #92400e; }
+   .md-rate { margin-top: 5px; font-size: 12px; color: var(--muted); }
+   .md-rate b { color: var(--text); }
+   .md-feats { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+   .md-feats li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fbfcfe; min-width: 0; }
+   .md-feats li b { font-size: 12.5px; color: var(--text); word-break: keep-all; }
+   .md-feats li span { font-size: 11.5px; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+   .md-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+   .md-gallery figure { margin: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+   .md-gallery img { display: block; width: 100%; height: auto; }
+   .md-gallery figcaption { padding: 6px 9px; font-size: 11.5px; color: var(--muted); line-height: 1.35; word-break: keep-all; }
+   .md-filler-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+   .md-filler { border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; background: #f8fbff; min-width: 0; }
+   .md-filler-top { display: flex; align-items: center; gap: 8px; }
+   .md-filler-ico { font-size: 20px; line-height: 1; }
+   .md-filler-name { font-size: 14.5px; font-weight: 800; color: var(--text); word-break: keep-all; }
+   .md-filler-use { margin-top: 1px; font-size: 11.5px; color: var(--muted); }
+   .md-filler-spec { margin-top: 7px; font-size: 11.5px; color: #475569; word-break: break-word; }
+   .md-filler-pack { margin-top: 4px; font-size: 12px; color: var(--text); }
+   .md-filler-pack b { color: #1d4ed8; }
+   .md-filler-price { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--text); }
+   .md-filler-price b { font-size: 18px; color: #b45309; letter-spacing: -0.3px; }
+   .md-filler-price small { color: var(--muted); }
+   .md-filler-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+   .md-ptable-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+   .md-ptable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+   .md-ptable th, .md-ptable td { padding: 8px 6px; border-bottom: 1px solid #eef2f7; text-align: center; word-break: keep-all; }
+   .md-ptable thead th { background: #f8fafc; font-size: 11.5px; color: #334155; font-weight: 700; }
+   .md-ptable th:first-child, .md-ptable td:first-child { width: 30%; text-align: left; padding-left: 10px; }
+   .md-ptable tbody tr:last-child td { border-bottom: 0; }
+   .md-ptable td.md-pt-cond { font-weight: 700; color: var(--text); }
+   .md-ptable td.md-pt-num b { font-size: 14px; color: var(--text); }
+   .md-ptable td.md-pt-num small { display: block; margin-top: 1px; font-size: 10.5px; color: var(--muted); }
+   .md-ptable .md-pt-row-first td { background: #fffbeb; }
+   .md-pnote { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+   .md-pnote b { color: var(--text); }
+   .md-note { padding: 11px 14px; font-size: 12px; color: #475569; line-height: 1.55; background: #f8fafc; }
+   .md-note b { color: var(--text); }
+   @media (max-width: 768px) {
+     .md-card { padding: 12px 12px; }
+     .md-device { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+     .md-shot { max-width: 230px; }
+     .md-name { font-size: 17px; }
+     .md-amount { font-size: 21px; }
+     .md-feats { grid-template-columns: minmax(0, 1fr); }
+     .md-filler-grid { grid-template-columns: minmax(0, 1fr); }
+     .md-gallery { grid-template-columns: minmax(0, 1fr); }
+     .md-gallery figure { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; }
+     .md-gallery img { height: 100%; object-fit: cover; }
+     .md-ptable { font-size: 12px; }
+     .md-ptable th, .md-ptable td { padding: 7px 4px; }
+     .md-ptable th:first-child, .md-ptable td:first-child { width: 28%; padding-left: 7px; }
+     .md-ptable td.md-pt-num b { font-size: 13px; }
+   }
 </style>
 </head>
 <body>
@@ -1615,7 +1692,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.51</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.52</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2023,7 +2100,7 @@
            <input type="text" id="p-name" placeholder="예: 아토르바정 10mg" />
          </div>
          <div class="form-group">
-           <label>기준단가 (공급가)</label>
+           <label>기준단가 (부가세 포함)</label>
            <input type="number" id="p-price" placeholder="0" />
          </div>
          <div class="form-group">
@@ -2039,7 +2116,7 @@
            </select>
          </div>
          <div class="form-group">
-           <label>시장가 (비급여)</label>
+           <label>시장가 (비급여 · 부가세 포함)</label>
            <input type="number" id="p-market" placeholder="급여 제품은 비워 둡니다" />
          </div>
        </div>
@@ -2092,7 +2169,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.51</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.52</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2109,7 +2186,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.51</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.52</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2130,7 +2207,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.51';   // v1.51 — 모바일(390) 표를 카드형 2단 행으로: 경구 셋팅 품목·추천 세팅·담은 품목 목록·약 검색 가로 스크롤 0
+   const APP_VERSION = 'v1.52';   // v1.52 — 🩺 의료기기 · 필러 탭(더마샤인 프로 · 리볼라인) · 주문 금액 부가세 포함 기준 통일(더 붙지 않게)
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
      코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
@@ -3913,6 +3990,13 @@
        ]
      },
      {
+       /* v1.52 — 의료기기 · 필러 (더마샤인 프로 · 리볼라인). 비급여 · 부가세 포함가 안내 화면 */
+       id: 'meddev', label: '의료기기 · 필러', shortLabel: '의료기기', icon: '🩺',
+       tabs: [
+         { id: 'meddev', label: '의료기기 · 필러', icon: '🩺' }
+       ]
+     },
+     {
        id: 'result', label: '실적 · 정산', shortLabel: '실적', icon: '📊',
        tabs: [
          { id: 'perf', label: '월별 실적', icon: '📈' },
@@ -4024,6 +4108,14 @@
        icon: '📊',
        render: renderPricePage,
        onEnter: loadPriceModule
+     },
+     {
+       id: 'meddev',                  // v1.52 — 🩺 의료기기 · 필러 (더마샤인 프로 · 휴메딕스 리볼라인)
+       label: '의료기기 · 필러',
+       shortLabel: '의료기기',
+       icon: '🩺',
+       render: renderMeddevPage,
+       onEnter: function () { renderActiveMenu(); }
      },
      {
        id: 'order',
@@ -4572,7 +4664,12 @@
            '<div style="margin-top:10px;">' + gpTable_(['거래일', '거래처', '품목', '수량', '합계']) + '</div>' +
            '<p class="guest-note" style="margin:8px 0 0;">목적별 프로토콜·배합금기·추천 요율은 회원 승인 후 표시됩니다.</p>');
      }
-     if (menuId === 'injectset') {
+     if (menuId === 'meddev') {
+      return gpCard_('🩺 의료기기 · 필러', '더마샤인 프로 · 휴메딕스 리볼라인 2종 (비급여 · 금액은 부가세 포함)',
+          gpTable_(['품목', '규격', '단가 (부가세 포함)']) +
+          '<p class="guest-note" style="margin:8px 0 0;">더마샤인 프로 특징·7가지 주입량·4가지 주입모드와 리볼라인 수량별 단가표는 승인된 회원 계정에서 볼 수 있습니다.</p>');
+    }
+    if (menuId === 'injectset') {
        return gpCard_('💉 주사 셋팅', '목적별 프로토콜 · 배합금기 · 추천 조합',
            '<div class="gp-toolbar">' + gpSelect_('목적 (수액·영양·통증 등)') + gpInput_('성분 · 품목 검색', 200) +
              gpBtn_('🔍 찾기') + gpBtn_('🛒 선택 항목 매출 등록', true) + '</div>' +
@@ -7700,6 +7797,130 @@
      if (STATE.turnoverSubtab === 'tp' && !STATE.tpData) loadTpModule();
    }
 
+   // =========================================================================
+   // 6-C. v1.52 — 🩺 의료기기 · 필러 (더마샤인 프로 · 휴메딕스 리볼라인)
+   //   · 비급여 품목이라 보험코드·급여 계산 없이 규격·특징·수량별 단가만 안내합니다.
+   //   · 금액은 전부 «부가세 포함가» — 기준단가가 곧 실제 주문·청구 금액입니다(부가세를 더하지 않음).
+   // =========================================================================
+   const MEDDEV_DERMA_FEATS = [
+     ['Flow Rate (약물속도설정)', '시린지·약물에 맞춰 주입 속도를 세밀하게 설정'],
+     ['압력감지 자동주사 시스템', 'Press Sensitive Automatic Injection System · 특허 10-1372403-0000'],
+     ['9Pin 32G 멸균주사침', '9개 바늘이 같은 깊이로 들어가는 멸균 1회용 주사침'],
+     ['7가지 주입량', '1 · 1.5 · 2 · 2.5 · 3 · 4 · 5ml'],
+     ['4가지 주입모드', 'Auto Sensing · Continuous · Auto-Dose · DOSE'],
+     ['7인치 터치스크린', '시술 중 화면에서 바로 조작']
+   ];
+
+   /** 필러 2종 — 같은 단가·같은 포장(1박스 = 2시린지), 쓰는 부위만 다릅니다 */
+   const MEDDEV_FILLERS = [
+     { name: '리볼라인 컨투어-L', use: '안면부 주름 · 볼륨', ico: '💧' },
+     { name: '리볼라인 L', use: '코입술(팔자) 주름', ico: '💧' }
+   ];
+
+   /** 수량별 단가표 — 2입 = 1박스(2시린지), 낱개 = 1시린지 */
+   const MEDDEV_FILLER_PRICES = [
+     { cond: '기본', box: 28000, ea: 14000 },
+     { cond: '50개 이상', box: 20000, ea: 10000 },
+     { cond: '100개 이상', box: 18000, ea: 9000 }
+   ];
+
+   function renderMeddevPage(container) {
+     container.innerHTML =
+       '<div class="page-header">' +
+         '<h2 class="page-title">🩺 의료기기 · 필러</h2>' +
+         '<span class="badge badge-blue">비급여</span>' +
+         '<span class="badge badge-amber">금액은 모두 부가세 포함</span>' +
+         '<button class="btn btn-outline btn-sm" onclick="switchMenuTab(\'price\')">📊 단가 · 견적</button>' +
+       '</div>' +
+       '<div class="md-wrap">' +
+         mdDeviceCardHtml_() +
+         mdFillerCardHtml_() +
+         mdMeddevNoteHtml_() +
+       '</div>';
+   }
+
+   /** 의료기기 — 더마샤인 프로 (Derma Shine PRO) */
+   function mdDeviceCardHtml_() {
+     const feats = MEDDEV_DERMA_FEATS.map(function (f) {
+       return '<li><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></li>';
+     }).join('');
+     return '<section class="card md-card" id="md-device">' +
+         '<div class="card-title"><span>🩺 의료기기 — 더마샤인 프로 (Derma Shine<sup>®</sup> PRO)</span>' +
+           '<span class="badge badge-blue">전동식 의약품주입펌프</span></div>' +
+         '<div class="md-device">' +
+           '<div class="md-shot"><img src="./assets/dermashine-pro-device.jpg" alt="Derma Shine PRO 본체" loading="lazy" /></div>' +
+           '<div class="md-device-body">' +
+             '<div class="md-name">Derma Shine<sup>®</sup> PRO <small>더마샤인 프로</small></div>' +
+             '<div class="md-vendor">' +
+               '<span><i>제조원</i> (주)휴메딕스</span>' +
+               '<span><i>판매원</i> (주)휴온스</span>' +
+             '</div>' +
+             '<div class="md-tags">' +
+               '<span>모델명 Dermashine PRO</span>' +
+               '<span>본체 1SET</span>' +
+               '<span>9Pin 32G 멸균주사침</span>' +
+             '</div>' +
+             '<div class="md-pricebox">' +
+               '<div class="md-amount">3,300,000<span>원</span></div>' +
+               '<div class="md-price-sub">부가세 포함 · 본체(1SET) / 9Pin 32G</div>' +
+               '<div class="md-rate">수수료율 <b>별도 문의 · 협의</b></div>' +
+             '</div>' +
+           '</div>' +
+         '</div>' +
+         '<ul class="md-feats">' + feats + '</ul>' +
+         '<div class="md-gallery">' +
+           '<figure><img src="./assets/dermashine-pro-cover.jpg" alt="더마샤인 프로 카탈로그 표지" loading="lazy" /><figcaption>카탈로그 표지 — Flow Rate · 압력감지 자동주사 시스템 · 9Pin 32G</figcaption></figure>' +
+           '<figure><img src="./assets/dermashine-pro-handpiece.jpg" alt="더마샤인 프로 핸드피스와 특징" loading="lazy" /><figcaption>핸드피스 — 7가지 주입량 · 4가지 주입모드 · 7인치 터치스크린</figcaption></figure>' +
+         '</div>' +
+       '</section>';
+   }
+
+   /** 필러 — 휴메딕스 리볼라인 2종 · 수량별 단가표 */
+   function mdFillerCardHtml_() {
+     const cards = MEDDEV_FILLERS.map(function (f) {
+       return '<div class="md-filler">' +
+           '<div class="md-filler-top"><span class="md-filler-ico">' + f.ico + '</span>' +
+             '<div><div class="md-filler-name">' + esc(f.name) + '</div>' +
+               '<div class="md-filler-use">' + esc(f.use) + '</div></div></div>' +
+           '<div class="md-filler-spec">Cross-linked Hyaluronic Acid + Lidocaine</div>' +
+           '<div class="md-filler-pack">1박스 = <b>2시린지</b> · 낱개 = <b>1시린지</b></div>' +
+           '<div class="md-filler-price"><b>28,000</b>원 <small>/ 1박스(2시린지)</small>' +
+             '<div class="md-filler-sub">낱개(1시린지) 14,000원 · 부가세 포함</div></div>' +
+         '</div>';
+     }).join('');
+     const rows = MEDDEV_FILLER_PRICES.map(function (p, i) {
+       return '<tr' + (i === 0 ? ' class="md-pt-row-first"' : '') + '>' +
+           '<td class="md-pt-cond">' + esc(p.cond) + '</td>' +
+           '<td class="md-pt-num"><b>' + fmtNum(p.box) + '</b>원<small>1박스(2시린지)</small></td>' +
+           '<td class="md-pt-num"><b>' + fmtNum(p.ea) + '</b>원<small>낱개(1시린지)</small></td>' +
+         '</tr>';
+     }).join('');
+     return '<section class="card md-card" id="md-filler">' +
+         '<div class="card-title"><span>💧 필러 — 휴메딕스 리볼라인 (Revolline)</span>' +
+           '<span class="badge badge-blue">2종 동일 단가</span></div>' +
+         '<div class="md-filler-grid">' + cards + '</div>' +
+         '<div class="md-ptable-wrap">' +
+           '<table class="md-ptable">' +
+             '<thead><tr><th>수량 조건</th><th>1박스 (2시린지)</th><th>낱개 (1시린지)</th></tr></thead>' +
+             '<tbody>' + rows + '</tbody>' +
+           '</table>' +
+         '</div>' +
+         '<div class="md-pnote">' +
+           '<span>※ 모든 금액 <b>부가세 포함</b>입니다. (단가에 부가세를 더하지 않습니다)</span>' +
+           '<span>※ 수량 조건은 <b>50개 · 100개</b> 기준이며, 두 품목(컨투어-L · L)이 같은 단가입니다.</span>' +
+           '<span>※ 수수료율은 <b>별도 문의 · 협의</b>입니다.</span>' +
+         '</div>' +
+       '</section>';
+   }
+
+   function mdMeddevNoteHtml_() {
+     return '<div class="card md-note">' +
+         '<b>안내</b> — 의료기기·필러는 비급여 품목이라 보험코드·급여 계산이 없고, 위 금액이 곧 주문·청구 금액입니다. ' +
+         '주문은 <b>💉 주사 · 직납 → 🛒 주사 주문</b>에서 거래처를 고르고 품목을 검색해 담으면 되고, ' +
+         '단가는 <b>부가세 포함가</b> 그대로 합산됩니다. 품목 정보는 <b>📊 단가 · 견적 → 제품마스터</b>에서도 볼 수 있습니다.' +
+       '</div>';
+   }
+
    // ------------------------------------------------ 💉 주사제 주문(매출) · 💰 수금 등록(수금) — v1.10 완전 분리
    //    v1.11 — 💉 주사제 주문 메뉴 안에 '💳 주문(매출) 등록' + '💉 주사제 셋팅(프로토콜·배합금기)' 두 탭
 
@@ -7992,19 +8213,19 @@
              '<input type="number" id="tx-qty" value="1" oninput="calcSaleAmounts()" />' +
            '</div>' +
            '<div class="form-group">' +
-             '<label>단가 (공급가)</label>' +
+             '<label>단가 (부가세 포함)</label>' +
              '<input type="number" id="tx-price" value="0" oninput="calcSaleAmounts()" />' +
            '</div>' +
            '<div class="form-group span-2">' +
-             '<label>공급가액 / 부가세(10%)</label>' +
+             '<label>공급가액 / 부가세 (합계에서 역산)</label>' +
              '<div style="display:flex;gap:6px;">' +
                '<input type="number" id="tx-supply" value="0" oninput="calcFromSupply()" />' +
                '<input type="number" id="tx-vat" value="0" oninput="calcTotalOnly()" />' +
              '</div>' +
            '</div>' +
            '<div class="form-group span-2">' +
-             '<label>합계금액 (공급가+부가세)</label>' +
-             '<input type="number" id="tx-total" value="0" style="font-weight:700;color:var(--primary);" />' +
+             '<label>합계금액 (부가세 포함)</label>' +
+             '<input type="number" id="tx-total" value="0" oninput="calcFromTotal()" style="font-weight:700;color:var(--primary);" />' +
            '</div>' +
            '<div class="form-group span-2">' +
              '<label>비고</label>' +
@@ -8069,6 +8290,7 @@
        '<div class="card-title"><span>🛒 주사제 셋팅에서 담은 품목 (' + rows.length + ')</span>' +
          '<button class="btn btn-outline btn-sm" onclick="clearPendingOrderProducts()">목록 비우기</button></div>' +
        '<div id="pending-order-body">' + pendingOrderTableHtml_(rows) + '</div>' +
+       '<div class="md-pnote" style="margin:8px 0 0;"><span>※ 단가·합계는 <b>부가세 포함</b> 금액입니다. 공급가액·부가세는 합계에서 역산한 값입니다.</span></div>' +
        '<div style="margin-top:10px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">' +
          '<button class="btn btn-primary" onclick="submitPendingOrderProducts()">💾 선택 품목 매출 일괄 등록 (' + rows.length + ')</button>' +
        '</div>' +
@@ -8079,7 +8301,7 @@
      const total = rows.reduce(function (a, r) { return a + pendingOrderRowAmount_(r).합계; }, 0);
      return '<div class="table-wrap"><table><thead><tr>' +
          '<th>품목</th><th class="center">급여</th><th class="num">단가</th><th class="num">수량</th>' +
-         '<th class="num">공급가액</th><th class="num">부가세</th><th class="num">합계</th><th class="center">빼기</th>' +
+         '<th class="num">공급가액</th><th class="num">부가세</th><th class="num">합계 <small style="font-weight:400;color:var(--muted);">부가세 포함</small></th><th class="center">빼기</th>' +
        '</tr></thead><tbody>' +
        rows.map(function (r, i) {
          const a = pendingOrderRowAmount_(r);
@@ -8103,14 +8325,26 @@
      '</tbody></table></div>';
    }
 
-   /** 담은 품목 한 줄의 공급가·부가세·합계 (부가세율은 설정값) */
+   /**
+    * v1.52 — 우리 품목 단가는 «부가세 포함가»입니다.
+    *   합계 = 수량 × 단가 (그대로) · 공급가액·부가세는 합계에서 역산합니다.
+    *   (예전에는 단가에 10%를 더해 합계가 1.1배로 커졌습니다 — 주사 주문에 담을 때 부가세가 한 번 더 붙던 원인)
+    */
+   function vatIncludedAmounts_(amountWithVat, rate) {
+     const total = Math.round(Number(amountWithVat) || 0);
+     const pct = (rate === undefined || rate === null || rate === '')
+       ? Number(STATE.settings['부가세율'] || 10)
+       : Number(rate);
+     const vatRate = (isFinite(pct) ? pct : 10) / 100;
+     const supply = Math.round(total / (1 + vatRate));
+     return { 공급가액: supply, 부가세: total - supply, 합계: total };
+   }
+
+   /** 담은 품목 한 줄의 공급가·부가세·합계 — 단가가 부가세 포함가 */
    function pendingOrderRowAmount_(r) {
      const qty = Number(r && r.수량) || 0;
      const price = Number(r && r.기준단가) || 0;
-     const vatRate = Number(STATE.settings['부가세율'] || 10) / 100;
-     const supply = Math.round(qty * price);
-     const vat = Math.round(supply * vatRate);
-     return { 공급가액: supply, 부가세: vat, 합계: supply + vat };
+     return vatIncludedAmounts_(qty * price);
    }
 
    function renderPendingOrderBody_() {
@@ -8427,7 +8661,7 @@
      const parts = [];
      parts.push(payTypeBadge(p.급여구분));
      parts.push('<span><strong>' + esc(p.제품명) + '</strong>' + (p.규격 ? ' · ' + esc(p.규격) : '') + (p.보험코드 ? ' · ' + esc(p.보험코드) : '') + '</span>');
-     parts.push('<span>기준단가 ' + fmtNum(p.기준단가) + '원</span>');
+     parts.push('<span>기준단가 ' + fmtNum(p.기준단가) + '원 <small style="color:var(--muted);">(부가세 포함)</small></span>');
      if (p.급여구분 === '비급여' && market) {
        parts.push('<span style="color:#b45309;font-weight:700;">시장가 ' + fmtNum(market) + '원</span>');
        parts.push('<span style="color:var(--muted);">비급여는 시장가를 보고 단가를 정하세요</span>');
@@ -8467,23 +8701,31 @@
      showToast('지난 주문을 담았습니다. 수량·단가를 확인해 주세요.');
    }
 
+   /** 수량·단가(부가세 포함) → 합계는 그대로, 공급가액·부가세는 역산 (v1.52) */
    function calcSaleAmounts() {
      const qty = Number(document.getElementById('tx-qty').value || 0);
      const price = Number(document.getElementById('tx-price').value || 0);
-     const vatRate = Number(STATE.settings['부가세율'] || 10) / 100;
-     const supply = Math.round(qty * price);
-     const vat = Math.round(supply * vatRate);
-     document.getElementById('tx-supply').value = supply;
-     document.getElementById('tx-vat').value = vat;
-     document.getElementById('tx-total').value = supply + vat;
+     const a = vatIncludedAmounts_(qty * price);
+     document.getElementById('tx-supply').value = a.공급가액;
+     document.getElementById('tx-vat').value = a.부가세;
+     document.getElementById('tx-total').value = a.합계;
    }
 
    function calcFromSupply() {
+     /* 공급가액을 직접 고치면 부가세·합계를 계산 — 합계 = 공급가액 + 부가세 (부가세 포함가와 같은 결과) */
      const supply = Number(document.getElementById('tx-supply').value || 0);
      const vatRate = Number(STATE.settings['부가세율'] || 10) / 100;
      const vat = Math.round(supply * vatRate);
      document.getElementById('tx-vat').value = vat;
      document.getElementById('tx-total').value = supply + vat;
+   }
+
+   /** 합계금액(부가세 포함)을 직접 고치면 공급가액·부가세를 다시 역산 (v1.52) */
+   function calcFromTotal() {
+     const total = Number(document.getElementById('tx-total').value || 0);
+     const a = vatIncludedAmounts_(total);
+     document.getElementById('tx-supply').value = a.공급가액;
+     document.getElementById('tx-vat').value = a.부가세;
    }
 
    function calcTotalOnly() {
@@ -8679,7 +8921,7 @@
          '</div>' +
          (hasGubun ? '' : '<p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">ⓘ 급여구분·시장가가 아직 안 보이면 시트 서버(Code.gs)를 새 버전으로 다시 배포하면 표시됩니다.</p>') +
          '<div class="table-wrap desktop-table"><table id="pm-table"><thead><tr>' +
-           '<th>보험코드</th><th>제품명</th><th>성분</th><th>제약사</th><th>규격</th><th class="center">급여구분</th><th class="num">기준단가</th><th class="num">시장가</th><th class="num">수수료율(%)</th>' +
+           '<th>보험코드</th><th>제품명</th><th>성분</th><th>제약사</th><th>규격</th><th class="center">급여구분</th><th class="num">기준단가<br /><small style="font-weight:400;color:var(--muted);">부가세 포함</small></th><th class="num">시장가</th><th class="num">수수료율(%)</th>' +
          '</tr></thead><tbody>' +
          (rowsHtml.length ? rowsHtml.join('') : '<tr><td colspan="9" class="center" style="padding:20px;color:var(--muted);">등록된 제품이 없습니다.</td></tr>') +
          '</tbody></table></div>' +
@@ -9448,7 +9690,7 @@
        '</tr>';
      const note = '<div class="qt-pnote">※ 단가는 낱개(1앰플·1바이알·1정) 기준, 수량은 월 사용량 기준입니다. ' +
        '타사 단가는 제약사 단가표의 가장 싼 수량조건, 당사 단가는 기준단가를 포장 수량으로 나눈 값입니다. ' +
-       '실제 공급 조건·처방 수량에 따라 달라질 수 있으며 부가세는 별도입니다. ' +
+       '실제 공급 조건·처방 수량에 따라 달라질 수 있으며 표시 단가는 부가세 포함 금액입니다. ' +
        '월 절감액은 담은 품목 전체의 차액 합계(연 ' + fmtNum(t.순절감 * 12) + '원)입니다.</div>';
      return '<div class="qt-print">' + printDocHtml_('타사 → 당사 전환 월 절감 견적서', meta, heads, body + totRow, note) + '</div>';
    }

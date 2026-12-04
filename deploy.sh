@@ -34,7 +34,7 @@ DEST="$WORK/$SUBDIR"
 
 tar -cf - index.html manifest.json sw.js \
   icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32.png \
-  .nojekyll README.md tools 2>/dev/null | ( cd "$DEST" && tar -xf - )
+  assets .nojekyll README.md tools 2>/dev/null | ( cd "$DEST" && tar -xf - )
 
 cd "$WORK"
 git add -A
