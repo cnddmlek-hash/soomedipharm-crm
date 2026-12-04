@@ -6,7 +6,7 @@
    3) 정적 파일은 network-first — GitHub에 새로 push한 화면이 1~2분 안에 그대로 반영되고,
       오프라인일 때만 캐시를 쓴다.
 */
-const CACHE = 'soomedipharm-crm-v44';
+const CACHE = 'soomedipharm-crm-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,10 @@ const ASSETS = [
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
-  './favicon-32.png'
+  './favicon-32.png',
+  './assets/dermashine-pro-device.jpg',
+  './assets/dermashine-pro-cover.jpg',
+  './assets/dermashine-pro-handpiece.jpg'
 ];
 const SCOPE_PATH = new URL('./', self.location).pathname;
 

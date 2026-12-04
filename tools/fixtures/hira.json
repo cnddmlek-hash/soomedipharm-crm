@@ -1,0 +1,391 @@
+{
+  "_note": "심평원(HIRA) 공공데이터포털 응답 fixture — mock_apps_script.js 가 ServiceKey·파라미터로 걸러 실제 응답처럼 돌려줍니다. 실제 API 로 호출하지 않습니다.",
+  "key": "TEST_HIRA_KEY",
+  "hospitals": [
+    {
+      "yadmNm": "부산동래한내과의원",
+      "ykiho": "YKI_INT_DONGNAE",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210009",
+      "sgguCdNm": "동래구",
+      "emdongNm": "온천동",
+      "addr": "부산광역시 동래구 중앙대로 1000 (온천동)",
+      "telno": "051-555-1000",
+      "estbDd": "20150302",
+      "drTotCnt": "3",
+      "mdeptSdrCnt": "2",
+      "detySdrCnt": "0",
+      "cmdcSdrCnt": "0",
+      "hospUrl": "",
+      "postNo": "47500",
+      "XPos": "129.0837",
+      "YPos": "35.2043",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "부산동래한내과의원 분원",
+      "ykiho": "YKI_INT_HAEUNDAE",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCdNm": "부산",
+      "sgguCdNm": "해운대구",
+      "emdongNm": "우동",
+      "addr": "부산광역시 해운대구 센텀중앙로 55",
+      "telno": "051-555-2000",
+      "estbDd": "20180201",
+      "drTotCnt": "2",
+      "mdeptSdrCnt": "1",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "부산동래한내과의원 별관",
+      "ykiho": "YKI_INT_SEOUL",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCdNm": "서울",
+      "sgguCdNm": "중구",
+      "emdongNm": "명동",
+      "addr": "서울특별시 중구 세종대로 10",
+      "telno": "02-555-1000",
+      "estbDd": "20190601",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "0",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "부산동래한병원",
+      "ykiho": "YKI_HOSP_DONGNAE",
+      "clCd": "11",
+      "clCdNm": "병원",
+      "sidoCdNm": "부산",
+      "sgguCdNm": "동래구",
+      "emdongNm": "수안동",
+      "addr": "부산광역시 동래구 충렬대로 200",
+      "telno": "051-555-3000",
+      "estbDd": "20090301",
+      "drTotCnt": "12",
+      "mdeptSdrCnt": "7",
+      "detySdrCnt": "1",
+      "hospUrl": "https://example.or.kr",
+      "postNo": "47800",
+      "XPos": "129.0770",
+      "YPos": "35.1960",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "서울의료원",
+      "ykiho": "YKI_SEOUL_MC",
+      "clCd": "11",
+      "clCdNm": "종합병원",
+      "sidoCdNm": "서울",
+      "sgguCdNm": "중랑구",
+      "emdongNm": "신내동",
+      "addr": "서울특별시 중랑구 신내로 156",
+      "telno": "02-2276-7000",
+      "estbDd": "20110309",
+      "drTotCnt": "221",
+      "mdeptSdrCnt": "148",
+      "detySdrCnt": "3",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "부산신내과의원",
+      "ykiho": "YKI_NEW_BUSAN_INT",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210009",
+      "sgguCdNm": "동래구",
+      "emdongNm": "명륜동",
+      "dgsbjtCdNm": "내과",
+      "addr": "부산광역시 동래구 명륜로 12",
+      "telno": "051-700-1001",
+      "estbDd": "20261110",
+      "drTotCnt": "2",
+      "mdeptSdrCnt": "1",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "해운대맑은이비인후과의원",
+      "ykiho": "YKI_NEW_BUSAN_ENT",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210017",
+      "sgguCdNm": "해운대구",
+      "emdongNm": "좌동",
+      "dgsbjtCdNm": "이비인후과",
+      "addr": "부산광역시 해운대구 좌동로 88",
+      "telno": "051-700-1002",
+      "estbDd": "20261005",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "1",
+      "dgsbjtCd": "13"
+    },
+    {
+      "yadmNm": "창원새봄내과의원",
+      "ykiho": "YKI_NEW_GYEONGNAM_INT",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "380000",
+      "sidoCdNm": "경남",
+      "sgguCd": "380301",
+      "sgguCdNm": "창원시",
+      "emdongNm": "상남동",
+      "dgsbjtCdNm": "내과",
+      "addr": "경상남도 창원시 성산구 상남로 5",
+      "telno": "055-700-1003",
+      "estbDd": "20261120",
+      "drTotCnt": "2",
+      "mdeptSdrCnt": "0",
+      "dgsbjtCd": "01"
+    },
+    {
+      "yadmNm": "부산오래된피부과의원",
+      "ykiho": "YKI_OLD_BUSAN_DERM",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210009",
+      "sgguCdNm": "동래구",
+      "emdongNm": "온천동",
+      "dgsbjtCdNm": "피부과",
+      "addr": "부산광역시 동래구 중앙대로 10",
+      "telno": "051-700-1004",
+      "estbDd": "20100101",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "0",
+      "dgsbjtCd": "14"
+    },
+    {
+      "yadmNm": "부산새치과의원",
+      "ykiho": "YKI_NEW_BUSAN_DENT",
+      "clCd": "51",
+      "clCdNm": "치과의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210009",
+      "sgguCdNm": "동래구",
+      "emdongNm": "수안동",
+      "dgsbjtCdNm": "치과",
+      "addr": "부산광역시 동래구 충렬대로 9",
+      "telno": "051-700-1005",
+      "estbDd": "20261115",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "0",
+      "dgsbjtCd": "49"
+    },
+    {
+      "yadmNm": "부산정형새로정형외과의원",
+      "ykiho": "YKI_NEW_BUSAN_OS",
+      "clCd": "31",
+      "clCdNm": "의원",
+      "sidoCd": "210000",
+      "sidoCdNm": "부산",
+      "sgguCd": "210005",
+      "sgguCdNm": "부산진구",
+      "emdongNm": "부전동",
+      "dgsbjtCdNm": "정형외과",
+      "addr": "부산광역시 부산진구 중앙대로 700",
+      "telno": "051-700-1006",
+      "estbDd": "20260901",
+      "drTotCnt": "3",
+      "mdeptSdrCnt": "2",
+      "dgsbjtCd": "05"
+    },
+    {
+      "yadmNm": "부산새봄가정의학과의원",
+      "ykiho": "YKI_NEW_BUSAN_FM",
+      "clCdNm": "의원",
+      "clCd": "31",
+      "sidoCdNm": "부산",
+      "sgguCdNm": "동래구",
+      "estbDd": "20261118",
+      "dgsbjtCd": "23",
+      "dgsbjtCdNm": "",
+      "telno": "051-000-0000",
+      "addr": "부산광역시 동래구 어딘가로 1",
+      "hospUrl": "",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "1",
+      "detySdrCnt": "0",
+      "cmdcSdrCnt": "0"
+    },
+    {
+      "yadmNm": "부산온새미피부과의원",
+      "ykiho": "YKI_NEW_BUSAN_DERM2",
+      "clCdNm": "의원",
+      "clCd": "31",
+      "sidoCdNm": "부산",
+      "sgguCdNm": "부산진구",
+      "estbDd": "20261112",
+      "dgsbjtCd": "14",
+      "dgsbjtCdNm": "",
+      "telno": "051-000-0000",
+      "addr": "부산광역시 부산진구 어딘가로 1",
+      "hospUrl": "",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "1",
+      "detySdrCnt": "0",
+      "cmdcSdrCnt": "0"
+    },
+    {
+      "yadmNm": "창원새론이비인후과의원",
+      "ykiho": "YKI_NEW_GYEONGNAM_ENT",
+      "clCdNm": "의원",
+      "clCd": "31",
+      "sidoCdNm": "경남",
+      "sgguCdNm": "창원시",
+      "estbDd": "20261122",
+      "dgsbjtCd": "13",
+      "dgsbjtCdNm": "",
+      "telno": "051-000-0000",
+      "addr": "경상남도 창원시 어딘가로 1",
+      "hospUrl": "",
+      "drTotCnt": "1",
+      "mdeptSdrCnt": "1",
+      "detySdrCnt": "0",
+      "cmdcSdrCnt": "0"
+    }
+  ],
+  "dgsbjt": {
+    "YKI_INT_DONGNAE": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dgsbjtPrSdrCnt": "2"
+      }
+    ],
+    "YKI_INT_HAEUNDAE": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dgsbjtPrSdrCnt": "1"
+      }
+    ],
+    "YKI_INT_SEOUL": [
+      {
+        "dgsbjtCd": "99",
+        "dgsbjtCdNm": "일반의",
+        "dgsbjtPrSdrCnt": "1"
+      }
+    ],
+    "YKI_HOSP_DONGNAE": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dgsbjtPrSdrCnt": "4"
+      },
+      {
+        "dgsbjtCd": "05",
+        "dgsbjtCdNm": "정형외과",
+        "dgsbjtPrSdrCnt": "2"
+      },
+      {
+        "dgsbjtCd": "14",
+        "dgsbjtCdNm": "피부과",
+        "dgsbjtPrSdrCnt": "1"
+      }
+    ],
+    "YKI_SEOUL_MC": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dgsbjtPrSdrCnt": "40"
+      }
+    ]
+  },
+  "sdr": {
+    "YKI_INT_DONGNAE": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dtlSdrCnt": "2"
+      }
+    ],
+    "YKI_HOSP_DONGNAE": [
+      {
+        "dgsbjtCd": "01",
+        "dgsbjtCdNm": "내과",
+        "dtlSdrCnt": "4"
+      },
+      {
+        "dgsbjtCd": "05",
+        "dgsbjtCdNm": "정형외과",
+        "dtlSdrCnt": "2"
+      }
+    ]
+  },
+  "nonpay": {
+    "YKI_INT_DONGNAE": [],
+    "YKI_HOSP_DONGNAE": [
+      {
+        "npayCd": "NP0001",
+        "npayKorNm": "글루타치온 주사 (백옥주사)",
+        "yadmNpayCdNm": "백옥주사 600mg",
+        "curAmt": "30000",
+        "adtFrDd": "20250101",
+        "adtEndDd": "99991231"
+      },
+      {
+        "npayCd": "NP0002",
+        "npayKorNm": "도수치료 (1회 30분)",
+        "yadmNpayCdNm": "도수치료 1회",
+        "curAmt": "80000",
+        "adtFrDd": "20250301",
+        "adtEndDd": "99991231"
+      },
+      {
+        "npayCd": "NP0003",
+        "npayKorNm": "비타민 주사 (영양수액)",
+        "yadmNpayCdNm": "비타민C 메가도스",
+        "curAmt": "20000",
+        "adtFrDd": "20250201",
+        "adtEndDd": "99991231"
+      },
+      {
+        "npayCd": "NP0004",
+        "npayKorNm": "상급병실료 차액 (1인실)",
+        "yadmNpayCdNm": "1인실",
+        "curAmt": "150000",
+        "adtFrDd": "20250101",
+        "adtEndDd": "99991231"
+      }
+    ]
+  },
+  "asm": {
+    "YKI_INT_DONGNAE": [
+      {
+        "yadmNm": "부산동래한내과의원",
+        "asmGrd07": "2",
+        "asmGrd08": "3",
+        "asmGrd09": "1",
+        "asmGrd23": "등급제외"
+      }
+    ],
+    "YKI_HOSP_DONGNAE": [
+      {
+        "yadmNm": "부산동래한병원",
+        "asmGrd07": "3",
+        "asmGrd08": "2",
+        "asmGrd09": "2",
+        "asmGrd23": "1"
+      }
+    ],
+    "YKI_SEOUL_MC": [
+      {
+        "yadmNm": "서울의료원",
+        "asmGrd07": "4",
+        "asmGrd08": "3",
+        "asmGrd09": "3",
+        "asmGrd23": "3"
+      }
+    ]
+  }
+}

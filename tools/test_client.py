@@ -119,6 +119,8 @@ def main():
     scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
     check(len(scripts) >= 1, '인라인 스크립트를 찾지 못했습니다')
     js = scripts[0] if scripts else ''
+    # v1.50 🏷️ 추천 상병코드 — 앱에 박아 둔 KCD 상수 블록
+    m_kcd = re.search(r'/\* KCD_START.*?/\* KCD_END \*/', js, re.S)
 
     # 1) 문법
     try:
@@ -132,9 +134,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.48'" in js, 'APP_VERSION 이 v1.48 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.48</title>' in html, '브라우저 탭 제목의 버전이 v1.48 가 아닙니다')
-    check('ver-chip">v1.48' in html and 'ver-chip dark">v1.48' in html, '로그인 화면·상단 바의 버전 칩이 v1.48 가 아닙니다')
+    check("const APP_VERSION = 'v1.50'" in js, 'APP_VERSION 이 v1.50 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.50</title>' in html, '브라우저 탭 제목의 버전이 v1.50 이 아닙니다')
+    check('ver-chip">v1.50' in html and 'ver-chip dark">v1.50' in html, '로그인 화면·상단 바의 버전 칩이 v1.50 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -322,7 +324,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v41'" in _sw, '서비스워커 캐시가 v41 이 아닙니다')
+    check("'soomedipharm-crm-v43'" in _sw, '서비스워커 캐시가 v43 이 아닙니다')
     check('soomedipharm-crm-v40' not in _sw, '서비스워커 캐시 이름이 v40 으로 남아 있습니다')
     check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
@@ -922,6 +924,15 @@ def main():
             function fmtNum(n) { return String(Math.round(Number(n || 0))).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','); }
             ''')
             q.eval(rowfn)
+            if m_kcd:
+                q.eval(m_kcd.group(0))      # v1.50 — 추천 상병코드 상수
+            q.eval('var KCD_KO_INDEX_ = null;')
+            for _fn in ('kcdFmt_', 'kcdLabel_', 'kcdNormName_', 'kcdKoIndex_', 'kcdOfKey_',
+                        'kcdKeyOfProduct_', 'kcdForKey_', 'kcdForProduct_',
+                        'kcdChipsHtml_', 'kcdProductLineHtml_'):
+                _b = extract_fn(js, _fn)
+                if _b:
+                    q.eval(_b)
             q.eval('renderRxRows();')
             html = q.eval('__html')
             html = html.decode() if isinstance(html, bytes) else html
@@ -1321,11 +1332,14 @@ def main():
                  'renderInjectBody', 'renderInjectRecommend', 'renderInjectProtocols', 'renderInjectCards',
                  'renderOrderPage', 'renderInjectSetPage', 'renderGuidePage', 'renderGuideOralHtml_', 'guideHospitalBarHtml_',
                  'guideIngSearchCardHtml_', 'renderGuideIngResult', 'guideIngResultHtml_',
-                 'guideIngGroupHtml_', 'guideIngGroupKey_']
+                 'guideIngGroupHtml_', 'guideIngGroupKey_',
+                 'guideKcdSearchCardHtml_']
         blocks = [extract_fn(js, n) for n in names]
         missing = [n for n, b in zip(names, blocks) if b is None]
         check(not missing, '화면 렌더 함수를 추출하지 못했습니다: %s' % missing)
         if not missing:
+            if m_kcd:
+                ctx.eval(m_kcd.group(0))     # v1.50 — 추천 상병코드 상수
             for b in blocks:
                 ctx.eval(b)
 
@@ -1348,7 +1362,7 @@ def main():
 
             ctx.eval("STATE.orderTab = 'entry'; var __g = { innerHTML: '' }; renderGuidePage(__g);")
             guide_html = qh2(ctx.eval('__g.innerHTML'))
-            check('진료과 선택' in guide_html and '경구제(원외처방) 전용' in guide_html,
+            check('진료과별 처방 성분 조회' in guide_html and '경구제(원외처방) 전용' in guide_html,
                   '처방 셋팅이 경구제 전용 화면이 아닙니다')
             check('inj-protocol' not in guide_html and 'inj-cautions' not in guide_html,
                   '처방 셋팅 화면에 주사제 셋팅이 섞여 있습니다')
@@ -1696,7 +1710,7 @@ def main():
           var STATE = {
             settings: { 회사명: '수메디팜', 담당자명: '최충의', 담당자연락처: '010-2227-8668', 부가세율: '10' },
             guideData: { dept: '내과', items: [
-              { 영문키: 'k1', 성분명: '아세트아미노펜', 우리제품: [
+              { 영문키: 'acetaminophen', 성분명: '아세트아미노펜', 우리제품: [
                 { 보험코드: '073001620', 품목명: '베아셋정', 규격: '10정', 제약사: '대웅바이오', 약가: 1063, 수수료율: 54 } ] } ] },
             guideSelected: {}, guidePick: { '073001620': true }, guideRec: null, guideProductCache: {},
             injData: { picks: [
@@ -1717,11 +1731,16 @@ def main():
         ''')
         check(load_maker_ctx(c5, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
         c5.eval('function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }')
+        check(m_kcd is not None, '추천 상병코드(KCD) 상수 블록을 찾지 못했습니다')
+        if m_kcd:
+            c5.eval(m_kcd.group(0))
         names5 = ['fmtNum', 'rxCodeNorm_', 'rxCodeKey_', 'makerFromName_', 'makerOf_', 'makerCellHtml_',
                   'guidePickCodes_', 'guidePickedList_', 'guideCacheProduct_', 'guideFindProduct_', 'printItemRows_',
                   'guidePrintRows_', 'injectPrintRows_', 'injPickedProducts_', 'rxPrintRows_',
                   'printStamp_', 'printDocHtml_', 'printArea_', 'printGuideSheet', 'printInjectSheet',
-                  'printRxSheet']
+                  'printRxSheet',
+                  'kcdFmt_', 'kcdLabel_', 'kcdOfKey_', 'kcdParseField_', 'kcdForItem_',
+                  'kcdChipsHtml_', 'kcdBlockHtml_', 'kcdInlineHtml_', 'kcdPrintHtml_']
         if load(c5, names5, '출력물'):
             c5.eval('printGuideSheet();')
             ghtml = q12(c5.eval('__printed'))
@@ -1730,6 +1749,8 @@ def main():
             check('대웅바이오' in ghtml, '처방 셋팅 출력물에 제약사가 없습니다')
             check('1,063원' in ghtml, '처방 셋팅 출력물 약가에 원이 없습니다')
             check('수수료율' not in ghtml and '54%' not in ghtml, '원장님 안내용 출력물에 내부 수수료율이 들어갑니다')
+            check('성분별 추천 상병코드' in ghtml, '처방 셋팅 출력물에 상병코드 표가 없습니다')
+            check('KCD-9' in ghtml, '처방 셋팅 출력물에 KCD 출처가 없습니다')
             check(int(c5.eval('__printCalls')) >= 1, 'window.print() 가 호출되지 않았습니다')
             c5.eval('printInjectSheet();')
             ihtml = q12(c5.eval('__printed'))
@@ -1770,6 +1791,7 @@ def main():
                 { 보험코드: '073001620', 품목명: '베아셋정', 규격: '10정', 제약사: '대웅바이오', 약가: 1063, 수수료율: 54 } ], 경구제수: 1, 주사제수: 0 }
             ] },
             guideSelected: {}, guidePick: {}, guideMode: 'maxrate', guideMaxMakers: 3,
+            guideView: 'set', guideSub: '전체', guideCat: '', guideOpen: {},
             guideRec: null, guideDept: '내과', guideProductCache: {}, products: [], clients: [],
             injData: { mode: 'maxrate', summary: { 추천품목수: 1, 카테고리수: 1, 평균수수료율: 40, 수수료액합계: 4000, 평균약가: 10000, 후보수: 1, 급여수: 1, 비급여수: 0 },
                        picks: [ { 보험코드: 'A1', 품목명: '아다셀주', 규격: '1mL', 카테고리: '수액', 성분: '아다셀', 급여구분: '급여', 약가: 10000, 수수료율: 40, 수수료액: 4000, 제약사: '한국코러스' } ],
@@ -1786,13 +1808,32 @@ def main():
           };
           function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
           function payTypeBadge(v) { return v ? '<span>' + v + '</span>' : ''; }
+          /* v1.49 — 진료과 카테고리 화면 상수 */
+          const GUIDE_INTERNAL_KEY = '내과·가정의학과';
+          const GUIDE_INTERNAL_DEPTS = ['내과', '가정의학과'];
+          const GUIDE_INTERNAL_CATS = [
+            { key: '순환기', label: '순환기(고혈압·지질)' }, { key: '내분비', label: '내분비(당뇨·통풍)' },
+            { key: '소화기', label: '소화기(위염·간담도)' }, { key: '비만·대사·피로', label: '비만·대사·피로' },
+            { key: '전체', label: '전체' }
+          ];
+          const GUIDE_DEPT_ORDER = ['정형외과', '이비인후과', '피부과', '소아청소년과', '안과', '비뇨의학과',
+            '산인과', '정신건강의학과', '신경과', '마취통증의학과', '치과'];
+          const GUIDE_INTERNAL_GROUP_CAT = {};
+          const GUIDE_INTERNAL_ING_CAT = {};
         ''')
         check(load_maker_ctx(c6, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
+        if m_kcd:
+            c6.eval(m_kcd.group(0))       # v1.50 — KCD 상수 블록
         names6 = ['fmtNum', 'rxCodeNorm_', 'rxCodeKey_', 'makerFromName_', 'makerOf_', 'makerCellHtml_',
+                  'kcdFmt_', 'kcdLabel_', 'kcdOfKey_', 'kcdParseField_', 'kcdForItem_',
+                  'kcdChipsHtml_', 'kcdBlockHtml_', 'kcdInlineHtml_',
                   'guideCodesOfIngredient_', 'guidePickCodes_', 'guidePickCount_', 'guideBulkAddLabel_',
                   'guidePendingSet_',
                   'guidePendingCount_', 'guideSendBtnLabel_', 'guideCacheProduct_', 'guideFindProduct_',
                   'guideRxTargetBadge_', 'renderGuideRecommend', 'renderGuideBody',
+                  'guideInternalCatOf_', 'guideCollectItems_', 'guideVisibleItems_', 'guideSubChipsHtml_',
+                  'guideViewTitle_', 'guideViewSub_', 'guideIngMeta_', 'guideIngSubline_',
+                  'guideRankViewHtml_', 'guideRankDetailHtml_', 'guideProductRowHtml_', 'guideSetViewHtml_',
                   'injPickedProducts_', 'injBulkOrderLabel_', 'injWarnHtml_', 'injectPickTable_',
                   'renderInjectRecommend']
         if load(c6, names6, '셋팅 화면'):
@@ -1802,6 +1843,13 @@ def main():
             check('대웅바이오' in gbody, '처방 셋팅 표에 제약사가 없습니다: %s' % gbody[:400])
             check('💊 선택 항목 담기' in gbody, '처방 셋팅에 선택 항목 담기 버튼이 없습니다')
             check('🖨️ 원장님 안내용 출력 / PDF' in gbody, '처방 셋팅에 원장님 안내용 출력 버튼이 없습니다')
+            # v1.49 — [순위] 탭: 성분 아코디언 한 줄 + 매칭 품목 수·최고 요율
+            c6.eval("STATE.guideView = 'rank'; renderGuideBody();")
+            rbody = q12(c6.eval('__els["guide-body"].innerHTML'))
+            check('grank-row' in rbody and '순위' in rbody and '세팅 묶음' in rbody,
+                  '처방 셋팅 순위 탭(성분 아코디언)이 그려지지 않습니다')
+            check('품목 · 최고 54%' in rbody, '순위 줄에 매칭 품목 수·최고 요율이 없습니다: %s' % rbody[:300])
+            c6.eval("STATE.guideView = 'set';")
             c6.eval('renderInjectRecommend();')
             ibody = q12(c6.eval('__els["inj-recommend"].innerHTML'))
             check('<th>제약사</th>' in ibody, '주사제 셋팅 표에 제약사 열이 없습니다')
@@ -2253,7 +2301,10 @@ def main():
                    'guideSyncPickUI_', 'guideSyncPendingUI_', 'guideAddItem', 'guidePrintRows_',
                    'printItemRows_', 'makerOf_', 'makerFromName_', 'guideCodesOfIngredient_',
                    'guideIngItemsTableHtml_',
-                   'renderGuidePicked', 'guidePickedList_', 'guidePickedRow_', 'guidePickedCardHtml_']
+                   'renderGuidePicked', 'guidePickedList_', 'guidePickedRow_', 'guidePickedCardHtml_',
+                   'kcdFmt_', 'kcdLabel_', 'kcdOfKey_', 'kcdForSearch_', 'kcdChipsHtml_', 'kcdInlineHtml_',
+                   'kcdForKey_', 'kcdBlockHtml_', 'kcdNormName_', 'kcdKoIndex_', 'kcdKeyOfProduct_',
+                   'kcdForProduct_', 'kcdProductLineHtml_', 'kcdRememberProducts_']
         blocks14 = [extract_fn(js, n) for n in names14]
         missing14 = [n for n, b in zip(names14, blocks14) if b is None]
         check(not missing14, '성분 검색 함수를 추출하지 못했습니다: %s' % missing14)
@@ -2298,6 +2349,9 @@ def main():
                 var __RESULT = {};
                 """)
                 check(load_maker_ctx(c, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
+                if m_kcd:
+                    c.eval(m_kcd.group(0))    # v1.50 — KCD 상수 블록
+                c.eval('var KCD_KO_INDEX_ = null; var KCD_PROD_CACHE_ = {};')
                 for b in blocks14:
                     c.eval(b)
                 return c
@@ -2838,7 +2892,9 @@ def main():
                    'guideAddSelected', 'guideAddItem', 'guideCacheProduct_', 'guideFindProduct_',
                    'guidePendingSet_', 'guidePendingCount_', 'guideSendBtnLabel_', 'guidePickCodes_',
                    'guidePickCount_', 'guideBulkAddLabel_', 'guideCodesOfIngredient_', 'applyGuidePending',
-                   'rxCodeNorm_', 'rxCodeKey_', 'makerOf_', 'makerFromName_', 'rxDedupeRows_']
+                   'rxCodeNorm_', 'rxCodeKey_', 'makerOf_', 'makerFromName_', 'rxDedupeRows_',
+                   'kcdFmt_', 'kcdLabel_', 'kcdNormName_', 'kcdKoIndex_', 'kcdOfKey_', 'kcdKeyOfProduct_',
+                   'kcdForKey_', 'kcdForProduct_', 'kcdChipsHtml_', 'kcdProductLineHtml_']
         blocks16 = [extract_fn(js, n) for n in names16]
         missing16 = [n for n, b in zip(names16, blocks16) if b is None]
         check(not missing16, 'v1.21 담은 품목 목록 함수를 추출하지 못했습니다: %s' % missing16)
@@ -2896,6 +2952,9 @@ def main():
               } };
             """)
             check(load_maker_ctx(c, js), '앱 내장 제약사 목록을 실행 문맥에 넣지 못했습니다')
+            if m_kcd:
+                c.eval(m_kcd.group(0))    # v1.50 — KCD 상수 블록
+            c.eval('var KCD_KO_INDEX_ = null;')
             for b in blocks16:
                 c.eval(b)
 
