@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.52</title>
+ <title>수메디팜 미니 CRM v1.53</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1678,6 +1678,18 @@
      .md-ptable th:first-child, .md-ptable td:first-child { width: 28%; padding-left: 7px; }
      .md-ptable td.md-pt-num b { font-size: 13px; }
    }
+
+   /* =====================================================================
+      v1.53 — 소모품(9Pin 멸균주사침 31G·32G·34G) 카드
+      ===================================================================== */
+   .md-supply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 12px; align-items: start; margin-top: 4px; }
+   .md-supply-body { min-width: 0; }
+   .md-supply .md-pricebox { margin-top: 0; max-width: none; }
+   .md-gauges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+   .md-gauges span { font-size: 13px; font-weight: 800; color: #0f766e; background: #ecfdf5; border: 1px solid #99f6e4; border-radius: 999px; padding: 3px 13px; letter-spacing: 0.2px; }
+   @media (max-width: 768px) {
+     .md-supply { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+   }
 </style>
 </head>
 <body>
@@ -1692,7 +1704,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.52</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.53</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2169,7 +2181,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.52</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.53</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2186,7 +2198,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.52</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.53</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2207,7 +2219,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.52';   // v1.52 — 🩺 의료기기 · 필러 탭(더마샤인 프로 · 리볼라인) · 주문 금액 부가세 포함 기준 통일(더 붙지 않게)
+   const APP_VERSION = 'v1.53';   // v1.53 — 더마샤인 프로 판매원(휴온스) 표기 제거 · 9Pin 멸균주사침 31G·32G·34G 3종 + 1박스 210,000원(부가세 포함) 추가
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
      코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
@@ -4665,8 +4677,12 @@
            '<p class="guest-note" style="margin:8px 0 0;">목적별 프로토콜·배합금기·추천 요율은 회원 승인 후 표시됩니다.</p>');
      }
      if (menuId === 'meddev') {
-      return gpCard_('🩺 의료기기 · 필러', '더마샤인 프로 · 휴메딕스 리볼라인 2종 (비급여 · 금액은 부가세 포함)',
-          gpTable_(['품목', '규격', '단가 (부가세 포함)']) +
+      return gpCard_('🩺 의료기기 · 필러', '더마샤인 프로 · 9Pin 멸균주사침 3종 · 휴메딕스 리볼라인 2종 (비급여 · 금액은 부가세 포함)',
+          '<div class="table-wrap"><table><thead><tr><th>품목</th><th>규격</th><th>단가 (부가세 포함)</th></tr></thead><tbody>' +
+            '<tr><td style="word-break:keep-all;">더마샤인 프로</td><td style="word-break:keep-all;">본체 1SET<br />9Pin 3종</td><td style="word-break:keep-all;">3,300,000원</td></tr>' +
+            '<tr><td style="word-break:keep-all;">9Pin 멸균주사침</td><td style="word-break:keep-all;">1박스<br />31G · 32G · 34G</td><td style="word-break:keep-all;">210,000원</td></tr>' +
+            '<tr><td style="word-break:keep-all;">리볼라인 2종</td><td style="word-break:keep-all;">1박스(2시린지)<br />낱개(1시린지)</td><td style="word-break:keep-all;">28,000원<br />14,000원</td></tr>' +
+          '</tbody></table></div>' +
           '<p class="guest-note" style="margin:8px 0 0;">더마샤인 프로 특징·7가지 주입량·4가지 주입모드와 리볼라인 수량별 단가표는 승인된 회원 계정에서 볼 수 있습니다.</p>');
     }
     if (menuId === 'injectset') {
@@ -7805,7 +7821,7 @@
    const MEDDEV_DERMA_FEATS = [
      ['Flow Rate (약물속도설정)', '시린지·약물에 맞춰 주입 속도를 세밀하게 설정'],
      ['압력감지 자동주사 시스템', 'Press Sensitive Automatic Injection System · 특허 10-1372403-0000'],
-     ['9Pin 32G 멸균주사침', '9개 바늘이 같은 깊이로 들어가는 멸균 1회용 주사침'],
+     ['9Pin 멸균주사침 (31G · 32G · 34G)', '9개 바늘이 같은 깊이로 들어가는 멸균 1회용 주사침 · 3가지 굵기'],
      ['7가지 주입량', '1 · 1.5 · 2 · 2.5 · 3 · 4 · 5ml'],
      ['4가지 주입모드', 'Auto Sensing · Continuous · Auto-Dose · DOSE'],
      ['7인치 터치스크린', '시술 중 화면에서 바로 조작']
@@ -7834,6 +7850,7 @@
        '</div>' +
        '<div class="md-wrap">' +
          mdDeviceCardHtml_() +
+         mdNeedleCardHtml_() +
          mdFillerCardHtml_() +
          mdMeddevNoteHtml_() +
        '</div>';
@@ -7852,25 +7869,50 @@
            '<div class="md-device-body">' +
              '<div class="md-name">Derma Shine<sup>®</sup> PRO <small>더마샤인 프로</small></div>' +
              '<div class="md-vendor">' +
-               '<span><i>제조원</i> (주)휴메딕스</span>' +
-               '<span><i>판매원</i> (주)휴온스</span>' +
+               '<span><i>제조</i> (주)휴메딕스</span>' +
              '</div>' +
              '<div class="md-tags">' +
                '<span>모델명 Dermashine PRO</span>' +
                '<span>본체 1SET</span>' +
-               '<span>9Pin 32G 멸균주사침</span>' +
+               '<span>9Pin 멸균주사침 31G · 32G · 34G</span>' +
              '</div>' +
              '<div class="md-pricebox">' +
                '<div class="md-amount">3,300,000<span>원</span></div>' +
-               '<div class="md-price-sub">부가세 포함 · 본체(1SET) / 9Pin 32G</div>' +
+               '<div class="md-price-sub">부가세 포함 · 본체(1SET) / 9Pin 31G · 32G · 34G</div>' +
                '<div class="md-rate">수수료율 <b>별도 문의 · 협의</b></div>' +
              '</div>' +
            '</div>' +
          '</div>' +
          '<ul class="md-feats">' + feats + '</ul>' +
          '<div class="md-gallery">' +
-           '<figure><img src="./assets/dermashine-pro-cover.jpg" alt="더마샤인 프로 카탈로그 표지" loading="lazy" /><figcaption>카탈로그 표지 — Flow Rate · 압력감지 자동주사 시스템 · 9Pin 32G</figcaption></figure>' +
+           '<figure><img src="./assets/dermashine-pro-cover.jpg" alt="더마샤인 프로 카탈로그 표지" loading="lazy" /><figcaption>카탈로그 표지 — Flow Rate · 압력감지 자동주사 시스템 · 9Pin 31G·32G·34G</figcaption></figure>' +
            '<figure><img src="./assets/dermashine-pro-handpiece.jpg" alt="더마샤인 프로 핸드피스와 특징" loading="lazy" /><figcaption>핸드피스 — 7가지 주입량 · 4가지 주입모드 · 7인치 터치스크린</figcaption></figure>' +
+         '</div>' +
+       '</section>';
+   }
+
+   /** 소모품 — 9Pin 멸균주사침 (31G · 32G · 34G) · 1박스 210,000원 (부가세 포함) [v1.53] */
+   function mdNeedleCardHtml_() {
+     const gauges = ['31G', '32G', '34G'].map(function (g) {
+       return '<span>' + g + '</span>';
+     }).join('');
+     return '<section class="card md-card" id="md-needle">' +
+         '<div class="card-title"><span>🧷 소모품 — 9Pin 멸균주사침</span>' +
+           '<span class="badge badge-blue">31G · 32G · 34G</span></div>' +
+         '<div class="md-supply">' +
+           '<div class="md-supply-body">' +
+             '<div class="md-name">9Pin 멸균주사침 <small>전동식 의약품주입펌프 전용 · 멸균 1회용</small></div>' +
+             '<div class="md-gauges">' + gauges + '</div>' +
+             '<div class="md-tags"><span>1박스</span><span>31G · 32G · 34G 동일 단가</span><span>비급여</span></div>' +
+           '</div>' +
+           '<div class="md-pricebox">' +
+             '<div class="md-amount">210,000<span>원</span></div>' +
+             '<div class="md-price-sub">부가세 포함 · 1박스 (31G · 32G · 34G)</div>' +
+           '</div>' +
+         '</div>' +
+         '<div class="md-pnote">' +
+           '<span>※ 더마샤인 프로 본체와 따로 주문하는 소모품입니다. 31G · 32G · 34G 세 가지 굵기 모두 <b>1박스 210,000원</b>(부가세 포함)입니다.</span>' +
+           '<span>※ 주문은 <b>💉 주사 · 직납 → 🛒 주사 주문</b>에서 <b>9Pin 멸균주사침</b>을 검색해 담으면 됩니다.</span>' +
          '</div>' +
        '</section>';
    }
@@ -7918,6 +7960,7 @@
          '<b>안내</b> — 의료기기·필러는 비급여 품목이라 보험코드·급여 계산이 없고, 위 금액이 곧 주문·청구 금액입니다. ' +
          '주문은 <b>💉 주사 · 직납 → 🛒 주사 주문</b>에서 거래처를 고르고 품목을 검색해 담으면 되고, ' +
          '단가는 <b>부가세 포함가</b> 그대로 합산됩니다. 품목 정보는 <b>📊 단가 · 견적 → 제품마스터</b>에서도 볼 수 있습니다.' +
+        '<br />소모품 <b>9Pin 멸균주사침(31G · 32G · 34G)</b>도 제품마스터에 등록되어 있어 주문할 수 있습니다.' +
        '</div>';
    }
 
