@@ -6507,7 +6507,7 @@
            : '');
      } else if ((b.deals || []).length) {
        dealHtml = briefDealListHtml_(b.deals) +
-         '<p class="bf-note">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다. 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준' +
+         '<p class="bf-note">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다. 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준 · 우리 단가는 부가세 포함' +
          ' · 동일 성분 1:1 비교 ' + b.compared + '건 중 우리가 저렴한 ' + b.deals.length + '건</p>';
      } else {
        dealHtml = '<p class="bf-note warn">동일 성분 타사 단가와 견줄 수 있는 품목이 아직 없습니다.' +
@@ -6625,7 +6625,7 @@
        '<div class="bf-pbox"><h2>② 타사 대비 우리 제품 단가 이점 (낱개 단가 TOP 5)</h2><div class="bf-pbody">' +
          '<table class="data"><thead><tr><th style="width:6%;">순위</th><th style="width:34%;">우리 제품 · 성분</th><th style="width:13%;">우리 낱개</th><th style="width:20%;">타사 낱개</th><th style="width:17%;">절감</th></tr></thead>' +
          '<tbody>' + dealRows + '</tbody></table>' +
-         '<div class="bf-pnote">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준 (동일 성분 1:1 비교 ' + (b.compared || 0) + '건).</div>' +
+         '<div class="bf-pnote">※ 낱개(1앰플·1바이알·1정) 단가 비교입니다 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량 기준 (동일 성분 1:1 비교 ' + (b.compared || 0) + '건). 우리 단가는 부가세 포함 금액입니다.</div>' +
        '</div></div>' +
        '<div class="print-note-line">※ 본 자료는 방문 전 참고용입니다. 실제 처방·청구는 원장님 판단과 심평원 기준을 따릅니다.</div>';
    }
@@ -6674,7 +6674,7 @@
            ' — 우리 ' + fmtNum(r.ourUnit) + '원 / 타사 ' + fmtNum(r.tpUnit) + '원 (' + r.타사명 + ')' +
            ' → 절감 ' + fmtNum(r.절감) + '원 (' + briefPct_(r.pct) + '%)');
        });
-       out.push('※ 낱개 단가 비교 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량.');
+       out.push('※ 낱개 단가 비교 — 타사는 가장 저렴한 수량조건, 우리는 기준단가 ÷ 규격 포장 수량. 우리 단가는 부가세 포함.');
      } else {
        out.push('· 동일 성분 타사 단가와 견줄 수 있는 품목이 아직 없습니다.');
      }
@@ -9690,7 +9690,7 @@
        '</tr>';
      const note = '<div class="qt-pnote">※ 단가는 낱개(1앰플·1바이알·1정) 기준, 수량은 월 사용량 기준입니다. ' +
        '타사 단가는 제약사 단가표의 가장 싼 수량조건, 당사 단가는 기준단가를 포장 수량으로 나눈 값입니다. ' +
-       '실제 공급 조건·처방 수량에 따라 달라질 수 있으며 표시 단가는 부가세 포함 금액입니다. ' +
+       '실제 공급 조건·처방 수량에 따라 달라질 수 있으며, 당사 단가는 부가세 포함 금액입니다. ' +
        '월 절감액은 담은 품목 전체의 차액 합계(연 ' + fmtNum(t.순절감 * 12) + '원)입니다.</div>';
      return '<div class="qt-print">' + printDocHtml_('타사 → 당사 전환 월 절감 견적서', meta, heads, body + totRow, note) + '</div>';
    }
