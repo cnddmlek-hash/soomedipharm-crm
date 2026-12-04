@@ -1611,8 +1611,8 @@
    .md-card .card-title { flex-wrap: wrap; gap: 6px; }
    .md-card .card-title span { word-break: keep-all; }
    .md-device { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
-   .md-shot { border-radius: 12px; overflow: hidden; background: #0f172a; }
-   .md-shot img { display: block; width: 100%; height: auto; }
+   .md-shot { border-radius: 12px; overflow: hidden; background: #0f172a; aspect-ratio: 4 / 5; }
+   .md-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
    .md-device-body { min-width: 0; }
    .md-name { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; line-height: 1.25; }
    .md-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -1621,7 +1621,7 @@
    .md-vendor i { font-style: normal; color: var(--muted); margin-right: 5px; font-size: 11.5px; }
    .md-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
    .md-tags span { font-size: 11.5px; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 9px; }
-   .md-pricebox { margin-top: 10px; padding: 10px 12px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; }
+   .md-pricebox { margin-top: 10px; padding: 10px 12px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; max-width: 460px; }
    .md-amount { font-size: 24px; font-weight: 800; color: #b45309; line-height: 1.1; letter-spacing: -0.5px; }
    .md-amount span { font-size: 14px; font-weight: 700; margin-left: 3px; }
    .md-price-sub { margin-top: 3px; font-size: 12px; color: #92400e; }
