@@ -134,9 +134,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.50'" in js, 'APP_VERSION 이 v1.50 이 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.50</title>' in html, '브라우저 탭 제목의 버전이 v1.50 이 아닙니다')
-    check('ver-chip">v1.50' in html and 'ver-chip dark">v1.50' in html, '로그인 화면·상단 바의 버전 칩이 v1.50 이 아닙니다')
+    check("const APP_VERSION = 'v1.55'" in js, 'APP_VERSION 이 v1.55 가 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.55</title>' in html, '브라우저 탭 제목의 버전이 v1.55 가 아닙니다')
+    check('ver-chip">v1.55' in html and 'ver-chip dark">v1.55' in html, '로그인 화면·상단 바의 버전 칩이 v1.55 가 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -324,7 +324,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v43'" in _sw, '서비스워커 캐시가 v43 이 아닙니다')
+    check("'soomedipharm-crm-v48'" in _sw, '서비스워커 캐시가 v48 이 아닙니다')
     check('soomedipharm-crm-v40' not in _sw, '서비스워커 캐시 이름이 v40 으로 남아 있습니다')
     check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
@@ -1578,7 +1578,7 @@ def main():
         check(load_maker_ctx(ctx, js), '앱 내장 제약사 목록·판정 함수를 실행 문맥에 넣지 못했습니다')
         ctx.eval('function esc(s) { return String(s == null ? "" : s); }')
         if load(ctx, ['fmtNum', 'fmtWon', 'rxCodeNorm_', 'rxCodeKey_', 'makerFromName_', 'makerOf_',
-                      'makerCellHtml_', 'perfAmt_', 'pendingOrderRowAmount_'], '금액/제약사'):
+                      'makerCellHtml_', 'perfAmt_', 'vatIncludedAmounts_', 'pendingOrderRowAmount_'], '금액/제약사'):
             check(q12(ctx.eval('fmtWon(1234567)')) == '1,234,567원', "fmtWon 천단위 오류: %s" % q12(ctx.eval('fmtWon(1234567)')))
             check(q12(ctx.eval('fmtWon(0)')) == '0원', "0원 표기 오류: %s" % q12(ctx.eval('fmtWon(0)')))
             check(q12(ctx.eval('fmtWon("-")')) == '-', '대시(-)는 그대로 두어야 합니다')
@@ -1599,9 +1599,10 @@ def main():
                   '품목명 앞 제약사명을 살리지 못합니다')
             check(q12(ctx.eval("makerOf_({ 품목명: '베아셋정' })")) == '제약사 미확인',
                   '제약사 미상일 때 - 대신 안내가 없습니다')
+            # v1.52 — 단가는 «부가세 포함가»: 합계 = 수량 × 단가, 공급가액·부가세는 합계에서 역산
             amt = json.loads(q12(ctx.eval('JSON.stringify(pendingOrderRowAmount_({ 수량: 3, 기준단가: 10000 }))')))
-            check(amt['공급가액'] == 30000 and amt['부가세'] == 3000 and amt['합계'] == 33000,
-                  '담은 품목 금액 계산이 다릅니다: %s' % amt)
+            check(amt['합계'] == 30000 and amt['공급가액'] == 27273 and amt['부가세'] == 2727,
+                  '담은 품목 금액 계산이 다릅니다(부가세 포함가 기준): %s' % amt)
 
         # (B) 처방 셋팅 — 성분 체크 + 선택 항목 담기
         c2 = quickjs.Context()

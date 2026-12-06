@@ -1960,7 +1960,7 @@ t('v1.44 API: 사진 판독·증빙 함수가 공개 목록에 있음', function
    'getPrescriptionProofZip', 'deletePrescriptionProof'].forEach(function (n) {
     ok(typeof api[n] === 'function', '공개 API 에 ' + n + ' 가 없습니다');
   });
-  eq(APP_VERSION, 'v1.45', 'APP_VERSION');
+  eq(APP_VERSION, 'v1.46', 'APP_VERSION');
 });
 
 t('v1.44 처방증빙 시트 헤더', function () {
@@ -2187,6 +2187,79 @@ t('v1.44 판독: 빈 사진은 안내 오류', function () {
 });
 
 
+
+
+// ============================================================================
+// v1.46 — 제품마스터 «도매 원가» (K열 · MASTER 전용)
+// ============================================================================
+t('v1.46 API: APP_VERSION · 제품마스터 헤더에 원가', function () {
+  eq(APP_VERSION, 'v1.46', 'APP_VERSION');
+  var hdr = SHEET_HEADERS['제품마스터'];
+  ok(hdr.indexOf('원가') !== -1, '제품마스터 헤더에 원가가 없습니다');
+});
+
+/** 테스트용 — 제품마스터 시트의 «원가» 열 첫 행에 값을 넣고, 끝나면 되돌립니다 */
+function withCostColumn_(fn) {
+  var sheet = __SHEETS['제품마스터'];
+  var ci = sheet[0].indexOf('원가');
+  var added = false;
+  if (ci === -1) {                       // 픽스처에 열이 없으면 맨 뒤에 붙입니다
+    for (var i = 0; i < sheet.length; i++) sheet[i].push(i === 0 ? '원가' : '');
+    ci = sheet[0].length - 1;
+    added = true;
+  }
+  var old = sheet.map(function (r) { return r[ci]; });
+  if (sheet[1]) sheet[1][ci] = 7260;     // 2행 = 첫 제품
+  try { fn(sheet, ci); } finally {
+    for (var j = 0; j < sheet.length; j++) {
+      if (added) sheet[j].pop(); else sheet[j][ci] = old[j];
+    }
+  }
+}
+
+t('v1.46 원가: 시트 K열을 읽어 제품 목록에 담음', function () {
+  withCostColumn_(function () {
+    var rows = getProductsRaw_();
+    near(rows[0].원가, 7260, 0.001, 'K열 원가를 읽지 못했습니다');
+  });
+});
+
+t('v1.46 원가: MASTER 에게만 내려가고 STAFF 응답에는 필드가 없음', function () {
+  withCostColumn_(function () {
+    var masterRows = productsForUser_(getSessionUser_(TOKEN));
+    near(masterRows[0].원가, 7260, 0.001, 'MASTER 에게 원가가 없습니다');
+    var staffRows = productsForUser_(getSessionUser_(STAFF_TOKEN));
+    ok(!('원가' in staffRows[0]), 'STAFF 제품 목록에 원가가 남아 있습니다');
+    var boot = buildBootstrapPayload_(getSessionUser_(STAFF_TOKEN));
+    ok(!('원가' in boot.products[0]), 'STAFF 부트스트랩에 원가가 남아 있습니다');
+    var masterBoot = buildBootstrapPayload_(getSessionUser_(TOKEN));
+    near(masterBoot.products[0].원가, 7260, 0.001, 'MASTER 부트스트랩에 원가가 없습니다');
+  });
+});
+
+t('v1.46 제품 저장: 원가를 넘기면 저장하고, 넘기지 않은 열(제약사)은 지우지 않음', function () {
+  withCostColumn_(function (sheet) {
+    var before = getProductsRaw_()[0];
+    var savedMaker = String(sheet[1][sheet[0].indexOf('제약사')] || '');
+    ok(savedMaker, '픽스처 첫 행 제약사가 비어 있습니다');
+    // ① 원가를 넘기지 않고 저장 → 원가·제약사 유지
+    saveProduct({
+      _rowIndex: 2, 보험코드: before.보험코드, 제품명: before.제품명, 규격: before.규격,
+      기준단가: before.기준단가, 수수료율: before.수수료율, 급여구분: before.급여구분,
+      시장가: before.시장가, 성분명: before.성분명, 성분키: before.성분키
+    }, TOKEN);
+    near(getProductsRaw_()[0].원가, 7260, 0.001, '저장할 때 원가가 지워졌습니다');
+    eq(String(sheet[1][sheet[0].indexOf('제약사')] || ''), savedMaker, '저장할 때 제약사가 지워졌습니다');
+    // ② 원가를 넘겨 저장 → 그 값으로 바뀜
+    saveProduct({
+      _rowIndex: 2, 보험코드: before.보험코드, 제품명: before.제품명, 규격: before.규격,
+      기준단가: before.기준단가, 수수료율: before.수수료율, 급여구분: before.급여구분,
+      시장가: before.시장가, 성분명: before.성분명, 성분키: before.성분키, 원가: 7000
+    }, TOKEN);
+    near(getProductsRaw_()[0].원가, 7000, 0.001, '넘긴 원가가 저장되지 않았습니다');
+  });
+});
+
 // ============================================================================
 // v1.45 — 오늘 챙길 거래처(경과일) · 이번 달 예상 정산서 · 평문 비밀번호 일괄 해시
 // ============================================================================
@@ -2195,7 +2268,7 @@ t('v1.45 API: 정산서·평문 해시 함수가 공개 목록에 있음', funct
   ['getMonthlySettlement', 'migratePlainPasswords'].forEach(function (n) {
     ok(typeof api[n] === 'function', '공개 API 에 ' + n + ' 가 없습니다');
   });
-  eq(APP_VERSION, 'v1.45', 'APP_VERSION');
+  eq(APP_VERSION, 'v1.46', 'APP_VERSION');
 });
 
 t('v1.45 날짜 차이 도우미', function () {
