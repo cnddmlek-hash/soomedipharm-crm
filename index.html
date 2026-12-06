@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.53</title>
+ <title>수메디팜 미니 CRM v1.54</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -1189,12 +1189,39 @@
    }
    .gcc-chip:hover { background: #f8fbff; border-color: #93c5fd; }
    .gcc-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+   /* ---------------- v1.54: 진료과를 고르면 바로 아래에 붙는 「세부 질환군」 패널 ---------------- */
    .gcc-sub-row {
-     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-     margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+     margin-top: 12px; padding: 10px 11px 11px;
+     border: 1px solid #d7e3f8; border-radius: 12px;
+     background: linear-gradient(180deg, #f7faff 0%, #eef4ff 100%);
+     box-sizing: border-box; max-width: 100%;
    }
-   .gcc-sub-row > span { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-right: 2px; }
-   .gcc-chip.sm { padding: 6px 11px; font-size: 12.5px; min-height: 32px; }
+   .gcc-sub-head {
+     display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 8px;
+   }
+   .gcc-sub-dept {
+     display: inline-flex; align-items: center; gap: 4px;
+     background: #fff; border: 1px solid #bbd0f5; color: #1d4ed8;
+     font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+     line-height: 1.35; max-width: 100%;
+   }
+   .gcc-sub-dept::before { content: '🏥'; font-size: 11px; }
+   .gcc-sub-cap { font-size: 11.5px; font-weight: 800; color: #334155; letter-spacing: -0.2px; }
+   .gcc-sub-count { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: auto; }
+   .gcc-sub-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+   .gcc-chip.sm {
+     display: inline-flex; align-items: center; gap: 5px;
+     padding: 6px 10px; font-size: 12.5px; min-height: 32px;
+     max-width: 100%; white-space: normal; word-break: keep-all; text-align: left;
+   }
+   .gcc-sub-row .gcc-chip.sm { border-color: #c6d8f6; background: #fff; }
+   .gcc-sub-row .gcc-chip.sm:hover { background: #eff6ff; border-color: #93c5fd; }
+   .gcc-sub-row .gcc-chip.sm.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+   .gcc-chip.sm small {
+     font-size: 10.5px; font-weight: 800; line-height: 1; letter-spacing: 0;
+     background: #eef2ff; color: #4f46e5; border-radius: 999px; padding: 2px 5px;
+   }
+   .gcc-chip.sm.on small { background: rgba(255,255,255,0.26); color: #fff; }
    .guide-view-head {
      display: flex; gap: 8px; align-items: center; justify-content: space-between;
      flex-wrap: wrap; margin-bottom: 10px;
@@ -1325,6 +1352,9 @@
      .grank-body { padding-left: 12px; }
      .grank-meta { font-size: 11px; }
      .gcc-chip { padding: 7px 12px; font-size: 12.5px; }
+     .gcc-sub-row { padding: 9px 9px 10px; }
+     .gcc-sub-count { margin-left: 0; width: 100%; }
+     .gcc-chip.sm { padding: 6px 9px; font-size: 12px; }
      .guide-seg button { padding: 7px 12px; }
    }
    .v14-dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1704,7 +1734,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.53</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.54</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2181,7 +2211,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.53</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.54</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2198,7 +2228,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.53</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.54</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2219,7 +2249,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.53';   // v1.53 — 더마샤인 프로 판매원(휴온스) 표기 제거 · 9Pin 멸균주사침 31G·32G·34G 3종 + 1박스 210,000원(부가세 포함) 추가
+   const APP_VERSION = 'v1.54';   // v1.54 — 진료과별 처방 성분 조회: 11개 진료과 전부 세부 질환군 칩(과 이름 라벨 + 전체 + 질환군·성분수) · 시트 진료과성분 120행 재분류
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
      코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
@@ -12679,7 +12709,7 @@
            '<span class="gcc-ico">📊</span>' +
            '<div>' +
              '<div class="gcc-title">진료과별 처방 성분 조회</div>' +
-             '<div class="gcc-sub">진료과에서 많이 처방된 성분을 조회합니다 — 진료과를 누르면 세부내역이 펼쳐집니다</div>' +
+             '<div class="gcc-sub">진료과에서 많이 처방된 성분을 조회합니다 — 진료과를 누르면 세부 질환군으로 나뉘어 펼쳐집니다</div>' +
            '</div>' +
          '</div>' +
          '<div id="guide-depts"></div>' +
@@ -15685,24 +15715,43 @@
      el.innerHTML = html;
    }
 
-   /** 고른 진료과의 질환군이 2개 이상이면 그 아래에 세부 질환군 칩을 붙입니다 */
+   /** 고른 진료과의 질환군이 2개 이상이면 그 아래에 세부 질환군 칩 패널을 붙입니다 (v1.54)
+    *  · 머리줄: [🏥 진료과] 세부 질환군 · N분류 M성분
+    *  · 칩: [전체 M] + 분류마다 성분 수 배지 — 성분이 많은 분류부터
+    */
    function guideSubChipsHtml_() {
      const d = STATE.guideData;
      if (!d || d.merged || !STATE.guideDept || d.dept !== STATE.guideDept) return '';
-     const groups = [];
+     const counts = {};
+     const order = [];
      (d.items || []).forEach(function (it) {
        (it._groups || [String(it.질환군 || '기타')]).forEach(function (g) {
-         if (groups.indexOf(g) === -1) groups.push(g);
+         if (counts[g] === undefined) { counts[g] = 0; order.push(g); }
+         counts[g] += 1;
        });
      });
-     if (groups.length < 2) return '';
+     if (order.length < 2) return '';
+     /* 성분이 많은 분류부터 — 수가 같으면 시트 순서를 지킵니다 */
+     const groups = order.slice().sort(function (a, b) {
+       return (counts[b] - counts[a]) || (order.indexOf(a) - order.indexOf(b));
+     });
+     const total = (d.items || []).length;
      const now = STATE.guideSub || '전체';
      return '<div class="gcc-sub-row">' +
-       '<span>세부</span>' +
-       ['전체'].concat(groups).map(function (g) {
-         const on = (g === '전체') ? (now === '전체') : (now === g);
-         return '<button type="button" class="gcc-chip sm' + (on ? ' on' : '') + '" onclick="guideSetSub(\'' + esc(g) + '\')">' + esc(g) + '</button>';
-       }).join('') +
+       '<div class="gcc-sub-head">' +
+         '<span class="gcc-sub-dept">' + esc(d.dept || STATE.guideDept) + '</span>' +
+         '<span class="gcc-sub-cap">세부 질환군</span>' +
+         '<span class="gcc-sub-count">' + groups.length + '분류 · ' + total + '성분</span>' +
+       '</div>' +
+       '<div class="gcc-sub-chips">' +
+         ['전체'].concat(groups).map(function (g) {
+           const on = (g === '전체') ? (now === '전체') : (now === g);
+           const n = (g === '전체') ? total : counts[g];
+           return '<button type="button" class="gcc-chip sm' + (on ? ' on' : '') + '"' +
+             ' title="' + esc(g) + ' 성분 ' + n + '개"' +
+             ' onclick="guideSetSub(\'' + esc(g) + '\')">' + esc(g) + '<small>' + n + '</small></button>';
+         }).join('') +
+       '</div>' +
      '</div>';
    }
 
@@ -15910,7 +15959,9 @@
      if (!d) return '';
      const dept = String(d.dept || STATE.guideDept || '');
      if (d.merged) return dept + ' · ' + (STATE.guideCat || '전체');
-     return dept + (STATE.guideSub ? ' · ' + STATE.guideSub : '');
+     /* v1.54 — 세부 질환군을 고르지 않았으면(전체) 과 이름만 */
+     const sub = STATE.guideSub || '전체';
+     return dept + ((sub && sub !== '전체') ? ' · ' + sub : '');
    }
 
    /** 제목 아래 한 줄 — 지금 카테고리의 성분 수·경구 매칭 기준 */
