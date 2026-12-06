@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.54</title>
+ <title>수메디팜 미니 CRM v1.55</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -799,6 +799,7 @@
    .pm-nums i { font-style: normal; font-size: 11px; color: var(--muted); margin-right: 3px; }
    .pm-nums b { font-weight: 700; color: var(--primary); }
    .pm-nums .pm-market b { color: #b45309; }
+   .pm-nums .pm-cost b { color: #0f766e; }
    .pm-meta { margin-top: 4px; font-size: 11px; line-height: 1.45; color: var(--muted);
      word-break: keep-all; overflow-wrap: anywhere; }
    .pm-empty { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 13px; }
@@ -1734,7 +1735,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.54</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.55</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2161,7 +2162,14 @@
            <label>시장가 (비급여 · 부가세 포함)</label>
            <input type="number" id="p-market" placeholder="급여 제품은 비워 둡니다" />
          </div>
+         <div class="form-group span-2">
+           <label>원가 · 도매 매입가 (MASTER 전용)</label>
+           <input type="number" id="p-cost" placeholder="예: 7260 · 모르면 비워 두세요" />
+         </div>
        </div>
+       <p style="margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted);">
+         ⓘ 원가는 <b>MASTER 화면에만</b> 표시되고, 주문·수수료 계산에는 쓰이지 않습니다(계산은 기준단가·시장가).
+       </p>
      </div>
      <div class="modal-footer">
        <button class="btn btn-outline" onclick="closeModal('product-modal')">취소</button>
@@ -2211,7 +2219,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.54</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.55</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2228,7 +2236,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.54</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.55</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2249,7 +2257,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.54';   // v1.54 — 진료과별 처방 성분 조회: 11개 진료과 전부 세부 질환군 칩(과 이름 라벨 + 전체 + 질환군·성분수) · 시트 진료과성분 120행 재분류
+   const APP_VERSION = 'v1.55';   // v1.55 — 비급여 표시 정리(기준단가 중복 제거) · MASTER 제품마스터에 도매 원가 열(시트 K열, 서버 v1.46 필요)
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
      코드는 점을 뺀 상병기호 그대로 저장하고, 화면에서는 I10.9 처럼 점을 찍어 보여 줍니다.
@@ -3910,8 +3918,11 @@
 
    function productAcItems() {
      return STATE.products.map(function (p, i) {
-       const parts = [p.보험코드, p.규격, '기준 ' + fmtNum(p.기준단가) + '원'];
-       if (p.급여구분 === '비급여' && Number(p.시장가 || 0) > 0) parts.push('시장가 ' + fmtNum(p.시장가) + '원');
+       // v1.55 — 비급여는 «시장가» 한 번만(예전엔 기준단가와 같은 금액이 두 번 찍혔습니다). MASTER 는 원가까지.
+       const sale = salePriceOf_(p);
+       const parts = [p.보험코드, p.규격, sale.label + ' ' + fmtNum(sale.value) + '원'];
+       const cost = productCostOf_(p);
+       if (cost) parts.push('원가 ' + fmtNum(cost) + '원');
        return {
          key: p.보험코드 || p.제품명,
          label: p.제품명,
@@ -3929,6 +3940,34 @@
      if (gubun === '비급여') return '<span class="badge badge-amber">비급여</span>';
      if (gubun === '급여') return '<span class="badge badge-green">급여</span>';
      return '<span class="badge badge-muted">-</span>';
+   }
+
+   /**
+    * v1.55 — 도매 원가(매입가)
+    *  · 시트 `제품마스터` K열 «원가» 를 서버(Code.gs v1.46 이상)가 **MASTER 에게만** 내려 줍니다.
+    *    STAFF 응답에는 필드 자체가 없고, 화면에서도 STATE.isMaster 일 때만 씁니다.
+    *  · 없으면 0 — 연혁상 없는 품목(의료기기·필러·소모품)은 '—' 로 표시합니다.
+    */
+   function productCostOf_(p) {
+     if (!STATE.isMaster || !p) return 0;
+     const v = Number(p.원가 || 0);
+     return v > 0 ? v : 0;
+   }
+
+   /**
+    * v1.55 — 화면에 띄울 «판매 기준» 금액 한 가지
+    *  · 비급여: 시장가(판매 기준가). 시장가가 비어 있으면 기준단가를 그대로 씁니다(같은 금액이 두 칸에 겹치지 않게 한 칸만).
+    *  · 급여  : 기준단가(보험약가). 시장가는 비워 두므로 '-'.
+    *  · 계산(주문 단가·수수료·매출)은 예전처럼 «기준단가» 를 쓰고 이 함수는 화면 표시에만 씁니다.
+    */
+   function salePriceOf_(p) {
+     const base = Number((p && p.기준단가) || 0);
+     const market = Number((p && p.시장가) || 0);
+     if (p && p.급여구분 === '비급여') {
+       if (market > 0) return { label: '시장가', value: market, isMarket: true };
+       return { label: '기준단가', value: base, isMarket: false };
+     }
+     return { label: '약가', value: base, isMarket: false };
    }
 
    // =========================================================================
@@ -8731,14 +8770,19 @@
      if (!strip) return;
      if (!p || !p.제품명) { strip.style.display = 'none'; strip.innerHTML = ''; return; }
      const market = Number(p.시장가 || 0);
+     const sale = salePriceOf_(p);
      const parts = [];
      parts.push(payTypeBadge(p.급여구분));
      parts.push('<span><strong>' + esc(p.제품명) + '</strong>' + (p.규격 ? ' · ' + esc(p.규격) : '') + (p.보험코드 ? ' · ' + esc(p.보험코드) : '') + '</span>');
-     parts.push('<span>기준단가 ' + fmtNum(p.기준단가) + '원 <small style="color:var(--muted);">(부가세 포함)</small></span>');
-     if (p.급여구분 === '비급여' && market) {
-       parts.push('<span style="color:#b45309;font-weight:700;">시장가 ' + fmtNum(market) + '원</span>');
-       parts.push('<span style="color:var(--muted);">비급여는 시장가를 보고 단가를 정하세요</span>');
+     // v1.55 — 비급여는 기준단가·시장가가 같은 금액이라 «시장가» 한 칸만 보여 줍니다.
+     if (p.급여구분 === '비급여') {
+       parts.push('<span style="color:#b45309;font-weight:700;">' + sale.label + ' ' + fmtNum(sale.value) + '원</span>');
+       if (market) parts.push('<span style="color:var(--muted);">비급여는 시장가를 보고 단가를 정하세요</span>');
+     } else {
+       parts.push('<span>약가 ' + fmtNum(p.기준단가) + '원 <small style="color:var(--muted);">(부가세 포함)</small></span>');
      }
+     const cost = productCostOf_(p);
+     if (cost) parts.push('<span style="color:#0f766e;font-weight:700;">원가 ' + fmtNum(cost) + '원</span>');
      strip.innerHTML = parts.join('');
      strip.style.display = 'flex';
    }
@@ -8942,14 +8986,21 @@
      //         두 쪽 모두 data-gubun · data-q 를 같게 달아 검색·필터가 함께 움직입니다.
      const rowsHtml = [];
      const cardsHtml = [];
+     // v1.55 — 원가 열은 MASTER 이면서 서버(v1.46)가 원가를 내려 줄 때만 그립니다.
+     const showCost = STATE.isMaster && STATE.products.some(function (x) { return Number(x.원가 || 0) > 0; });
      STATE.products.forEach(function (p) {
        const market = Number(p.시장가 || 0);
+       const sale = salePriceOf_(p);
+       const cost = productCostOf_(p);
        const q = [p.제품명, p.보험코드, p.규격].join(' ').toLowerCase();
        const qAttr = esc(q);
        const gubun = esc(p.급여구분 || '');
+       const dash = '<span style="color:var(--muted);">-</span>';
+       const baseTxt = (p.급여구분 === '비급여') ? dash : fmtNum(p.기준단가) + '원';
        const marketTxt = (p.급여구분 === '비급여' && market)
          ? '<b>' + fmtNum(market) + '원</b>'
-         : '<span style="color:var(--muted);">-</span>';
+         : dash;
+       const costTxt = cost ? '<strong style="color:#0f766e;">' + fmtNum(cost) + '원</strong>' : dash;
        rowsHtml.push('<tr data-gubun="' + gubun + '" data-q="' + qAttr + '">' +
          '<td>' + esc(p.보험코드) + '</td>' +
          '<td><strong>' + esc(p.제품명) + '</strong> <button class="btn-link" title="원장님 카톡 스위칭 카드" ' +
@@ -8958,18 +9009,23 @@
          '<td>' + makerCellHtml_(p, 'inject') + '</td>' +
          '<td>' + esc(p.규격) + '</td>' +
          '<td class="center">' + payTypeBadge(p.급여구분) + '</td>' +
-         '<td class="num">' + fmtNum(p.기준단가) + '원</td>' +
-         '<td class="num">' + (p.급여구분 === '비급여' && market ? '<strong style="color:#b45309;">' + fmtNum(market) + '원</strong>' : '<span style="color:var(--muted);">-</span>') + '</td>' +
+         '<td class="num">' + baseTxt + '</td>' +
+         '<td class="num">' + marketTxt + '</td>' +
+         (showCost ? '<td class="num">' + costTxt + '</td>' : '') +
          '<td class="num">' + p.수수료율 + '%</td></tr>');
-       // 폰 카드: ① [급여구분] 제품명 ② 성분(한글 발음) ③ 약가 · 수수료율 · 시장가 ④ 제약사 · 규격 · 보험코드
+       // 폰 카드: ① [급여구분] 제품명 ② 성분(한글 발음) ③ 판매 기준 금액 · 수수료율 (MASTER: 원가) ④ 제약사 · 규격 · 보험코드
+       //  v1.55 — 비급여는 «시장가» 한 칸만(기준단가와 같은 금액이 두 번 찍히지 않게)
+       const priceSpan = (p.급여구분 === '비급여')
+         ? '<span class="pm-market"><i>' + sale.label + '</i><b>' + fmtNum(sale.value) + '원</b></span>'
+         : '<span><i>약가</i><b>' + fmtNum(p.기준단가) + '원</b></span>';
        cardsHtml.push('<div class="m-card pm-card" data-gubun="' + gubun + '" data-q="' + qAttr + '">' +
          '<div class="pm-top">' + payTypeBadge(p.급여구분) +
            '<span class="pm-name">' + esc(p.제품명) + '</span></div>' +
          '<div class="pm-ing">' + (p.성분명 ? ingLabel_(p.성분명) : '<span style="color:var(--muted);">성분 미등록</span>') + '</div>' +
          '<div class="pm-nums">' +
-           '<span><i>약가</i><b>' + fmtNum(p.기준단가) + '원</b></span>' +
+           priceSpan +
            '<span><i>수수료율</i><b>' + p.수수료율 + '%</b></span>' +
-           '<span' + (p.급여구분 === '비급여' && market ? ' class="pm-market"' : '') + '><i>시장가</i>' + marketTxt + '</span>' +
+           (showCost ? '<span class="pm-cost"><i>원가</i><b>' + (cost ? fmtNum(cost) + '원' : '-') + '</b></span>' : '') +
          '</div>' +
          '<div class="pm-meta">' + esc(makerOf_(p, 'inject')) + ' · ' + esc(p.규격 || '-') +
            ' · 보험코드 ' + esc(p.보험코드 || '-') + '</div>' +
@@ -8993,10 +9049,13 @@
            '<span id="pm-count" style="color:var(--muted);font-size:12.5px;"></span>' +
          '</div>' +
          (hasGubun ? '' : '<p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">ⓘ 급여구분·시장가가 아직 안 보이면 시트 서버(Code.gs)를 새 버전으로 다시 배포하면 표시됩니다.</p>') +
+         (STATE.isMaster && !showCost ? '<p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">ⓘ 도매 원가(매입가)는 시트 서버(Code.gs)를 <b>v1.46</b>으로 배포하면 이 화면에 표시됩니다.</p>' : '') +
          '<div class="table-wrap desktop-table"><table id="pm-table"><thead><tr>' +
-           '<th>보험코드</th><th>제품명</th><th>성분</th><th>제약사</th><th>규격</th><th class="center">급여구분</th><th class="num">기준단가<br /><small style="font-weight:400;color:var(--muted);">부가세 포함</small></th><th class="num">시장가</th><th class="num">수수료율(%)</th>' +
+           '<th>보험코드</th><th>제품명</th><th>성분</th><th>제약사</th><th>규격</th><th class="center">급여구분</th><th class="num">기준단가<br /><small style="font-weight:400;color:var(--muted);">부가세 포함</small></th><th class="num">시장가</th>' +
+           (showCost ? '<th class="num">원가<br /><small style="font-weight:400;color:var(--muted);">도매 매입가</small></th>' : '') +
+           '<th class="num">수수료율(%)</th>' +
          '</tr></thead><tbody>' +
-         (rowsHtml.length ? rowsHtml.join('') : '<tr><td colspan="9" class="center" style="padding:20px;color:var(--muted);">등록된 제품이 없습니다.</td></tr>') +
+         (rowsHtml.length ? rowsHtml.join('') : '<tr><td colspan="' + (showCost ? 10 : 9) + '" class="center" style="padding:20px;color:var(--muted);">등록된 제품이 없습니다.</td></tr>') +
          '</tbody></table></div>' +
          '<div class="mobile-cards" id="pm-cards">' +
            (cardsHtml.length ? cardsHtml.join('') : '<div class="pm-empty">등록된 제품이 없습니다.</div>') +
@@ -9829,14 +9888,15 @@
        기준단가: Number(document.getElementById('p-price').value || 0),
        수수료율: Number(document.getElementById('p-rate').value || 0),
        급여구분: document.getElementById('p-gubun').value,
-       시장가: Number(document.getElementById('p-market').value || 0)
+       시장가: Number(document.getElementById('p-market').value || 0),
+       원가: Number(document.getElementById('p-cost').value || 0)     // v1.55 — 도매 매입가(MASTER 전용 표시)
      };
      if (!payload.제품명) { showToast('제품명을 입력해 주세요.'); return; }
      const res = await runServer('saveProduct', [payload]);
      STATE.products = res.products;
      STATE.tpGroups = null;          // v1.42 — 우리 품목이 바뀌면 타사단가표 비교를 다시 만듭니다
      closeModal('product-modal');
-     ['p-code','p-name','p-spec','p-price','p-rate','p-gubun','p-market'].forEach(function(id){ document.getElementById(id).value = ''; });
+     ['p-code','p-name','p-spec','p-price','p-rate','p-gubun','p-market','p-cost'].forEach(function(id){ document.getElementById(id).value = ''; });
      toggleProductMarket();
      showToast('제품이 등록되었습니다.');
      renderActiveMenu();
