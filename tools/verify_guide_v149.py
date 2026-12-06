@@ -354,7 +354,8 @@ def main():
         pc.wait_for_timeout(400)
         title = pc.evaluate("() => (document.querySelector('.guide-view-title') || {}).textContent")
         check(title.startswith('피부과'), '진료과 선택 제목이 틀렸습니다: %s' % title)
-        subs = pc.evaluate("() => Array.from(document.querySelectorAll('.gcc-sub-row .gcc-chip')).map(x => x.textContent)")
+        # v1.54 — 칩에 성분 수 배지(<small>)가 붙으므로 라벨만 봅니다
+        subs = pc.evaluate("() => Array.from(document.querySelectorAll('.gcc-sub-row .gcc-chip')).map(x => (x.childNodes[0] ? x.childNodes[0].textContent : '').trim())")
         check(len(subs) == 5 and subs[0] == '전체', '피부과 세부 질환군 칩(전체+4)이 없습니다: %s' % subs)
         check(len(pc.evaluate(ROW_TITLES)) == 19, '피부과 전체 성분이 19가 아닙니다')
         pc.evaluate("() => guideSetSub('여드름')")
