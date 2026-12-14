@@ -87,6 +87,32 @@ PRODUCTS = """
       급여구분: '비급여', 시장가: 25000, 성분명: 'Ibuprofen 400mg', 제약사: '중외제약', 원가: 7260 } ]
 """
 
+# 주사 프로토콜·배합금기·참고제품 카드 — 주사 셋팅 안의 나머지 블록(폰 390 넘침 확인)
+INJ_PROTO = """
+{ protocols: [
+    { 분류: '백옥·미용', 케이스: '백옥 주사 (글루타치온 + 라이넥)', 참고제품: '글루타치온주600mg · 라이넥주/2ml (참고제품 예시)',
+      성분: 'Glutathione+Thioctic Acid', 수액: '생리식염수 250ml', 용법: '주 1~2회 천천히 IV', 추천: '글루타치온 1200mg + 라이넥 1A',
+      기대효과: '항산화·피부 톤 개선 목적의 비급여 주사 조합입니다. 환자 상태에 따라 용량을 조절합니다.',
+      주의: '고용량 투여 시 드물게 알레르기·저혈압 보고가 있어 첫 투여는 천천히 관찰합니다.',
+      우리제품: [ { 보험코드: '640000001', 품목명: '글루타치온주600mg(백옥주사)', 수수료율: 75 },
+                 { 보험코드: '640000002', 품목명: '리마프로주100ml(라임증)', 수수료율: 70 } ],
+      출처: '비급여 주사제·수액 프로토콜 PPT' },
+    { 분류: '통증·해열', 케이스: '통증·발열 (프리브로펜 단독)', 참고제품: '프리브로펜주208ml(백)',
+      성분: 'Ibuprofen 400mg', 수액: '단독 투여', 용법: '1일 1~2백', 추천: '프리브로펜 208ml',
+      기대효과: '해열·진통 목적', 주의: '신기능 저하·위장관 출혈 위험 환자 주의',
+      우리제품: [ { 보험코드: '678901282', 품목명: '프리브로펜주208ml(백)', 수수료율: 71 } ],
+      출처: '실무 기준' }
+  ],
+  cautions: [
+    { 케이스: '글루타치온 + 비타민C 고용량 혼합 금지', 주의: '같은 라인에서 혼합 투여하지 않습니다.', 출처: '비치라이트 프로토콜 PDF' },
+    { 케이스: '칼슘 + 세프트리악손 혼합 금지', 주의: '세프트리악손과 칼슘 함유 수액을 같은 라인에서 섞지 않습니다.', 출처: '허가사항' }
+  ],
+  rules: [ { keys: ['glutathione'], with: ['ascorbic'], 케이스: '글루타치온+비타민C', 주의: '혼합 금지', 출처: '실무 기준' } ],
+  cards: [ { 케이스: '백옥 주사', 참고제품: '글루타치온주 600mg', 출처: '허가사항', 기대효과: '항산화', 추천: '주 1~2회', 주의: '',
+             우리제품: [ { 보험코드: '640000001', 품목명: '글루타치온주600mg(백옥주사)', 수수료율: 75 } ] } ]
+}
+"""
+
 
 def mock_js(is_master, with_cost=True):
     products = PRODUCTS
@@ -234,6 +260,55 @@ def run_phone(browser, base, w, h, tag, shots, is_master=True):
 
     if shots:
         pg.screenshot(path=str(SHOTS / ('CRM-v1.57-주사셋팅-' + tag + '.png')), full_page=True)
+
+    # 프로토콜·배합금기 · 참고제품 카드 — 주사 셋팅 안의 나머지 블록도 펼쳐서 넘침 0
+    pg.evaluate("""(proto) => {
+      STATE.injProto = eval('(' + proto + ')');
+      STATE.injCautionsOpen = true; STATE.injProtoOpen = { '백옥·미용': true, '통증·해열': true };
+      const c = document.getElementById('inj-cautions');
+      if (c) c.outerHTML = injCautionsHtml_();
+      renderInjectProtocols();
+    }""", INJ_PROTO)
+    pg.wait_for_timeout(400)
+    proto_txt = pg.evaluate("() => ((document.getElementById('inj-protocol') || {}).innerText || '') + ' ' + ((document.getElementById('inj-cautions') || {}).innerText || '') + ' ' + ((document.getElementById('inj-cards') || {}).innerText || '')")
+    check('글루타치온' in proto_txt, '%s: 프로토콜 카드가 비었습니다' % tag)
+    check('칼슘' in proto_txt, '%s: 배합금기(주의) 카드가 비었습니다' % tag)
+    check('참고제품' in proto_txt, '%s: 참고제품 카드가 비었습니다' % tag)
+    ofp = pg.evaluate(OVERFLOW)
+    check(ofp['badCount'] == 0, '%s: 프로토콜 펼친 뒤 화면 밖 요소 %s개 — %s' % (tag, ofp['badCount'], ofp['bad']))
+    check(ofp['doc'] <= ofp['win'] + 2, '%s: 프로토콜 펼친 뒤 가로 스크롤 (doc=%s win=%s)' % (tag, ofp['doc'], ofp['win']))
+    if shots:
+        pg.screenshot(path=str(SHOTS / ('CRM-v1.57-주사셋팅-프로토콜-' + tag + '.png')), full_page=True)
+
+    # [🛒 매출] 실제 클릭 — 그 품목이 주문 등록란에 채워지고 탭이 바뀌는가
+    got = pg.evaluate("""() => {
+      try {
+        document.querySelector('.inj-list .inj-mi .inj-cart').click();
+      } catch (e) { return { err: String(e) }; }
+      const name = (document.getElementById('tx-prodname') || {}).value || '';
+      const code = (document.getElementById('tx-inscode') || {}).value || '';
+      return { code: code, name: name, tab: STATE.orderTab, menu: STATE.activeMenu };
+    }""")
+    check(got.get('code') == '647202372', '%s: [🛒 매출] 클릭이 품목을 담지 못했습니다 (%s)' % (tag, got))
+    check(got.get('tab') == 'entry', '%s: 주문 등록 탭으로 가지 않았습니다 (%s)' % (tag, got.get('tab')))
+    pg.wait_for_timeout(400)
+
+    # 다시 주사 셋팅으로 돌아와 두 품목 체크 → «선택 항목 매출 등록» 일괄
+    pg.evaluate("() => { STATE.pendingOrderProducts = []; }")
+    pg.evaluate(mock_js(is_master))
+    pg.wait_for_timeout(400)
+    pg.evaluate("() => { document.querySelectorAll('.inj-list .inj-mi .mi-chk')[0].click(); }")
+    pg.wait_for_timeout(250)
+    pg.evaluate("() => { document.querySelectorAll('.inj-list .inj-mi .mi-chk')[1].click(); }")
+    pg.wait_for_timeout(250)
+    bulk = pg.evaluate("""() => {
+      const label = (document.getElementById('inj-bulk-order') || {}).innerText || '';
+      try { document.getElementById('inj-bulk-order').click(); } catch (e) { return { err: String(e), label: label }; }
+      return { label: label, n: (STATE.pendingOrderProducts || []).length, tab: STATE.orderTab };
+    }""")
+    check('(2)' in (bulk.get('label') or ''), '%s: «선택 항목 매출 등록 (2)» 라벨이 아닙니다 (%s)' % (tag, bulk.get('label')))
+    check(bulk.get('n') == 2, '%s: 선택 항목 일괄 담기가 2건이 아닙니다 (%s)' % (tag, bulk.get('n')))
+    check(bulk.get('tab') == 'entry', '%s: 일괄 담기 뒤 주문 등록 탭이 아닙니다 (%s)' % (tag, bulk.get('tab')))
 
     # STAFF — 같은 화면 원가 없음 (데이터에 원가가 있어도)
     pg.evaluate(mock_js(False))
