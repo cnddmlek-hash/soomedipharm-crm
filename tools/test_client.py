@@ -134,9 +134,9 @@ def main():
         print('(esprima 없음 — 문법 검사 생략: pip install esprima)')
 
     # 2) v1.14 요소
-    check("const APP_VERSION = 'v1.55'" in js, 'APP_VERSION 이 v1.55 가 아닙니다')
-    check('<title>수메디팜 미니 CRM v1.55</title>' in html, '브라우저 탭 제목의 버전이 v1.55 가 아닙니다')
-    check('ver-chip">v1.55' in html and 'ver-chip dark">v1.55' in html, '로그인 화면·상단 바의 버전 칩이 v1.55 가 아닙니다')
+    check("const APP_VERSION = 'v1.56'" in js, 'APP_VERSION 이 v1.56 이 아닙니다')
+    check('<title>수메디팜 미니 CRM v1.56</title>' in html, '브라우저 탭 제목의 버전이 v1.56 이 아닙니다')
+    check('ver-chip">v1.56' in html and 'ver-chip dark">v1.56' in html, '로그인 화면·상단 바의 버전 칩이 v1.56 이 아닙니다')
     check('id: \'drug\'' in js and 'renderDrugPage' in js, '약 검색 메뉴가 없습니다')
     check("id: 'guide'" in js and 'renderGuidePage' in js, '처방 셋팅 메뉴가 없습니다')
     # v1.11 — 🧭 처방 셋팅은 경구제 전용 · 💉 주사제 셋팅은 💉 주사제 주문 메뉴 안 탭
@@ -324,7 +324,7 @@ def main():
         check('style=' not in m.group(0), '합계 행에 인라인 스타일이 붙어 인쇄 색상 규칙을 덮습니다: %s' % m.group(0))
     # 서비스워커 캐시·배포 사본
     _sw = open(os.path.join(PROJECT, 'sw.js'), encoding='utf-8').read()
-    check("'soomedipharm-crm-v48'" in _sw, '서비스워커 캐시가 v48 이 아닙니다')
+    check("'soomedipharm-crm-v49'" in _sw, '서비스워커 캐시가 v49 가 아닙니다')
     check('soomedipharm-crm-v40' not in _sw, '서비스워커 캐시 이름이 v40 으로 남아 있습니다')
     check('soomedipharm-crm-v39' not in _sw, '서비스워커 캐시 이름이 v39 로 남아 있습니다')
     check('soomedipharm-crm-v35' not in _sw, '서비스워커 캐시 이름이 v35 로 남아 있습니다')
@@ -1836,6 +1836,7 @@ def main():
                   'guideViewTitle_', 'guideViewSub_', 'guideIngMeta_', 'guideIngSubline_',
                   'guideRankViewHtml_', 'guideRankDetailHtml_', 'guideProductRowHtml_', 'guideSetViewHtml_',
                   'injPickedProducts_', 'injBulkOrderLabel_', 'injWarnHtml_', 'injectPickTable_',
+                  'productCostOf_', 'injProductCostOf_', 'costSlashHtml_',
                   'renderInjectRecommend']
         if load(c6, names6, '셋팅 화면'):
             c6.eval('renderGuideBody();')
