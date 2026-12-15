@@ -12897,7 +12897,7 @@
      let resCls = 'isrc-even';
      if (c.diff) {
        const won = fmtNum(Math.abs(c.diff)) + '원';
-       const pct = ' (' + (c.diff > 0 ? '-' : '+') + Math.abs(c.pct).toFixed(1) + '%)';
+       const pct = ' (-' + Math.abs(c.pct).toFixed(1) + '%)';   // 더 싼 쪽 기준 — «-» 는 그만큼 싸다는 뜻
        res = (cheaper === 'tp' ? '팜서스가 ' + won + ' 저렴' : '우리가 ' + won + ' 저렴') + pct;
        resCls = cheaper === 'tp' ? 'isrc-blue' : 'isrc-red';
      }
