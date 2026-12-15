@@ -12707,7 +12707,7 @@
      return '<div class="isrc-card">' +
        '<div class="isrc-card-top"><span class="isrc-nm">' + esc(name) + '</span>' + payTypeBadge(p.급여구분) + '</div>' +
        '<div class="isrc-meta">' + esc(p.규격 || '-') + (p.성분명 ? ' · ' + esc(p.성분명) : '') + (p.제약사 ? ' · ' + esc(p.제약사) : '') + '</div>' +
-       '<div class="isrc-price-line"><b class="isrc-px">' + fmtNum(price) + '원</b>' + costSlashHtml_(m ? m.cost : 0) +
+       '<div class="isrc-price-line"><b class="isrc-px">' + fmtNum(price) + '원</b>' + costSlashHtml_(productCostOf_(p)) +
          isrcMarginBadge_(m) + '<span class="isrc-rate">수수료 ' + (p.수수료율 || 0) + '%</span></div>' +
        (unit > 0 && unit !== price ? '<div class="isrc-meta">낱개 ' + fmtNum(unit) + '원</div>' : '') +
        (p.보험코드 ? '<div class="isrc-meta">' + esc(p.보험코드) + '</div>' : '') +
@@ -12739,7 +12739,7 @@
            (p.보험코드 ? ' <small style="color:var(--muted);">' + esc(p.보험코드) + '</small>' : '') + '</td>' +
          '<td>' + esc(p.규격 || '-') + '</td>' +
          '<td>' + esc(p.성분명 || '-') + '</td>' +
-         '<td class="num"><strong>' + fmtNum(price) + '원</strong>' + costSlashHtml_(m ? m.cost : 0) +
+         '<td class="num"><strong>' + fmtNum(price) + '원</strong>' + costSlashHtml_(productCostOf_(p)) +
            (unit > 0 && unit !== price ? '<br /><small style="color:var(--muted);">낱개 ' + fmtNum(unit) + '원</small>' : '') + '</td>' +
          (master ? '<td class="num">' + (m ? isrcMarginBadge_(m) : '<span class="isrc-none">-</span>') + '</td>' : '') +
          '<td class="num">' + (p.수수료율 || 0) + '%</td>' +
@@ -12906,7 +12906,7 @@
        '<div class="tp-line"><span class="tp-tag our">페이서</span>' +
          '<span class="tp-nm">' + esc(x.our.품목명 || x.our.제품명 || '') + '</span>' +
          '<span class="tp-meta">' + esc(x.our.규격 || '-') + '</span>' +
-         '<span class="isrc-pxline' + ourCls + '">낱개 ' + fmtNum(x.ourUnit) + '원' + costSlashHtml_(m ? m.cost : 0) + '</span></div>' +
+         '<span class="isrc-pxline' + ourCls + '">낱개 ' + fmtNum(x.ourUnit) + '원' + costSlashHtml_(productCostOf_(x.our)) + '</span></div>' +
        '<div class="tp-line"><span class="tp-tag tp">팜서스</span>' +
          '<span class="tp-nm">' + esc(x.farm.제품명) + '</span>' +
          '<span class="tp-meta">' + esc(x.farm.규격 || '-') + ' · 최저 ' + esc(cond) + '</span>' +
