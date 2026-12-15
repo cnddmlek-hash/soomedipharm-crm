@@ -12749,7 +12749,7 @@
      el.innerHTML =
        '<div class="card">' +
          '<div class="card-title m-stack"><span>💠 페이서써플라이 주사·수액 ' + fmtNum(hits.length) + '</span>' +
-           '<small style="font-weight:500;color:var(--muted);font-size:12px;">' + (String(q || '').trim() ? '검색 ' : '전체 ') + fmtNum(all.length) + '품목 중</small></div>' +
+           '<small style="font-weight:500;color:var(--muted);font-size:12px;">' + (String(q || '').trim() ? '«' + esc(q) + '» 검색 · 전체 ' + fmtNum(all.length) + '품목' : '전체 ' + fmtNum(all.length) + '품목') + '</small></div>' +
          '<p class="isrc-note">납품단가 = 우리 판매 기준가(급여 <b>기준단가</b> · 비급여 <b>시장가</b>)입니다.' +
            (master ? ' 급여 품목의 <b>이익률</b> = (기준단가 − 원가) ÷ 기준단가 로, MASTER 화면에만 나옵니다.' : '') + '</p>' +
          (hits.length
