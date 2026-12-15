@@ -224,7 +224,7 @@ def run(browser, base, w, h, tag, dsf, shots):
     farm = text_of(pg, '#drug-src')
     check('국제세프트리악손나트륨주1g' in farm, '%s: 팜서스 제품이 안 나옵니다 (%s)' % (tag, farm[:300]))
     check('39,000원' in farm or '3,900원' in farm, '%s: 팜서스 납품단가가 없습니다 (%s)' % (tag, farm[:300]))
-    check('약가차익 45.0%' in farm, '%s: 팜서스 약가차익 45.0%가 없습니다 (%s)' % (tag, farm[:300]))
+    check('약가차익 45%' in farm, '%s: 팜서스 약가차익 45%가 없습니다 (%s)' % (tag, farm[:300]))
     check('휴온스' not in farm, '%s: 팜서스 탭에 휴온스 행이 섞였습니다 (%s)' % (tag, farm[:300]))
     if shots:
         pg.screenshot(path=str(SHOTS / ('CRM-v1.58-팜서스-' + tag + '.png')), full_page=True)
@@ -299,7 +299,7 @@ def run(browser, base, w, h, tag, dsf, shots):
     check('21,840' not in staff_cmp and '7,260' not in staff_cmp and '11,000' not in staff_cmp,
           '%s: STAFF 비교 탭에 원가 금액이 보입니다 (%s)' % (tag, staff_cmp[:400]))
     check('이익률 72' not in staff_cmp, '%s: STAFF 비교 탭에 마스터 이익률이 보입니다 (%s)' % (tag, staff_cmp[:400]))
-    check('약가차익 45.0%' in staff_cmp, '%s: STAFF 비교 탭에 팜서스 약가차익이 없습니다 (%s)' % (tag, staff_cmp[:400]))
+    check('약가차익 45%' in staff_cmp, '%s: STAFF 비교 탭에 팜서스 약가차익이 없습니다 (%s)' % (tag, staff_cmp[:400]))
     check('팜서스가 3,900원 저렴' in staff_cmp, '%s: STAFF 비교 탭 비교 문장이 없습니다 (%s)' % (tag, staff_cmp[:400]))
     if shots:
         pg.screenshot(path=str(SHOTS / ('CRM-v1.58-단가비교-STAFF-' + tag + '.png')), full_page=True)
