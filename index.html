@@ -12695,6 +12695,7 @@
      const qq = String(q || '').trim();
      if (src === 'faicer') { renderSrcOurList_(qq); return; }        // 브라우저에 이미 있는 목록이라 바로
      if (!qq) { STATE.farmData = null; STATE.farmQuery = ''; renderInjectSrc_(); return; }
+     if (STATE.farmQuery === qq && STATE.farmData) { renderInjectSrc_(); return; }   // 같은 검색어는 캐시로 바로
      isrcLoadFarm_(qq);
    }
 
