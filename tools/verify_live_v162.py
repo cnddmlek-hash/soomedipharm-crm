@@ -278,11 +278,27 @@ def run(pg, tag, w, h, dsf, shots):
     check(pm['paidHasConjuran'] and not pm['freeHasConjuran'], '%s: 제품마스터 급여/비급여 필터에 콘쥬란 분류 오류 %s' % (tag, pm))
     check(pm['freeHasNutri'], '%s: 제품마스터 비급여 필터에 뉴트리헥스 없음' % tag)
     check(pm['paidN'] + pm['freeN'] == len(FARM_GROUPS), '%s: 급여+비급여 합 %s (기대 %s)' % (tag, pm['paidN'] + pm['freeN'], len(FARM_GROUPS)))
+    # 실제 검색창(#pm-search)에 «콘쥬란» 을 치면 팜서스 표가 콘쥬란만 남는지
+    pg.evaluate("""() => {
+      const el = document.getElementById('pm-search');
+      if (!el) return;
+      el.value = '콘쥬란';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }""")
+    pg.wait_for_timeout(600)
+    farm_rows = pg.evaluate("() => [...document.querySelectorAll('#pm-farm-table tbody tr')].map(tr => (tr.querySelector('td:nth-child(2) strong') || {}).innerText || '')")
+    check(farm_rows and all('콘쥬란' in x for x in farm_rows), '%s: 제품 검색 «콘쥬란» 팜서스 표가 안 걸러짐 (%s)' % (tag, farm_rows[:4]))
     if shots and w >= 1024:
-        pg.evaluate("() => { STATE.productQuery = '콘쥬란'; applyProductFilter(); const el = document.getElementById('pm-farm'); if (el) el.scrollIntoView({block: 'start'}); }")
-        pg.wait_for_timeout(500)
+        pg.evaluate("() => { const el = document.getElementById('pm-farm'); if (el) el.scrollIntoView({block: 'start'}); }")
+        pg.wait_for_timeout(400)
         pg.screenshot(path=str(SHOTS / ('CRM-v1.62-제품검색-팜서스-의료기기-%s.png' % tag)))
-        pg.evaluate("() => { STATE.productQuery = ''; applyProductFilter(); }")
+    pg.evaluate("""() => {
+      const el = document.getElementById('pm-search');
+      if (!el) return;
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }""")
+    pg.wait_for_timeout(300)
 
     # ② 🏭 팜서스 탭 — 검색 전 약가차익 높은 순 20
     open_inject(pg, 'farm')
