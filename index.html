@@ -1915,7 +1915,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.61</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.62</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2399,7 +2399,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.61</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.62</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2416,7 +2416,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.61</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.62</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2437,7 +2437,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.61';   // v1.61 — 💉 주사 검색 💠페이서·🏭팜서스 기본 요율순 상위 20(+더보기) · 💉 주사 셋팅 페이서+팜서스 투트랙(접기/펼치기) · 주사 검색/셋팅 PC 표 오른쪽 열 잘림 수정(낱개 단가 아랫줄·table-layout fixed), 2026-12-17
+   const APP_VERSION = 'v1.62';   // v1.62 — 팜서스 6개 탭(급여·비급여·기초수액제·영양수액제·의료기기·백신류) 967행 전원 등록 · 의료기기 급여/비급여·할인율 · 성분키 정규화 · 단가 비교 「같은 제품」 우선(제품명·제조사 유사도) · L/cc/IU 함량 토큰 매칭, 2026-12-17
    //                                (v1.55 — 비급여 표시 정리·MASTER 도매 원가 열 · 시트 K열, 서버 v1.46 필요)
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
@@ -9826,33 +9826,85 @@
      return s.trim();
    }
 
-   /** 규격·제품명의 함량/용량 토큰 — 같은 성분 안에서 «같은 규격» 짝을 찾는 데 씁니다 */
+   /** 규격·제품명의 함량/용량 토큰 — 같은 성분 안에서 «같은 규격» 짝을 찾는 데 씁니다
+    *  v1.62 — L(리터)·cc 를 용량으로 읽고, IU ↔ unit 을 같은 단위로 봅니다.
+    *          (예: 청솔에탄올/4L ↔ 그린소독용에탄올 4L, 원더톡스 100unit ↔ 100IU) */
    function tpDoseTokens_(text) {
      const out = {};
      const s = String(text || '');
-     const re = /(\d+(?:[.,]\d+)?)\s*(ml|mg|mcg|ug|g|iu|units?|단위|%)?/gi;
+     const re = /(\d+(?:[.,]\d+)?)\s*(ml|mg|mcg|ug|g|l|cc|iu|units?|단위|%)?/gi;
      let m;
      while ((m = re.exec(s))) {
        const num = String(m[1]).replace(',', '.');
        let unit = String(m[2] || '').toLowerCase();
-       if (unit === '단위') unit = 'unit';            // '100단위' ↔ '100unit' 을 같은 함량으로 봅니다
+       if (unit === '단위' || unit === 'iu') unit = 'unit';   // '100단위'·'100IU' ↔ '100unit'
        if (!unit && num.indexOf('.') === -1) continue;   // 단위 없는 정수는 포장 수량이라 짝 판단에서 뺍니다
        out[num + unit] = 1;
      }
      return Object.keys(out);
    }
 
-   /** 두 제품의 규격 유사도(0~1) — 함량·용량 토큰 자카드 */
+   /** 제품명 비교용 글자 — [생물]·괄호·함량·제형 꼬리표를 떼고 한 글자열로 */
+   const TP_NAME_STOP_ = /^(주|주사|주사액|액|정|시럽|크림|겔|연고|캡슐|정제|프리필드|시린지|바이알|앰플|백|병|관|박스|세트|펜|키트)$/;
+   function tpNameKey_(name) {
+     let s = String(name || '').toLowerCase();
+     s = s.replace(/\[[^\]]*\]/g, ' ');
+     s = s.replace(/\([^)]*\)/g, ' ');
+     s = s.replace(/\d+([.,]\d+)?\s*(mg|g|ml|l|iu|units?|%|mcg|ug|cc|amp|vial|pfs|v|a)\b/g, ' ');
+     s = s.replace(/[0-9.,%]+/g, ' ');
+     return s.split(/[^a-z가-힣]+/).filter(function (t) { return t && !TP_NAME_STOP_.test(t); }).join('');
+   }
+
+   /** 두 제품명의 글자 2-gram 유사도(0~1) — 같은 성분·같은 함량 안에서 «같은 제품»을 고르는 데 씁니다 */
+   function tpNameSim_(a, b) {
+     const A = tpNameKey_(a), B = tpNameKey_(b);
+     if (!A || !B) return 0;
+     if (A === B) return 1;
+     const grams = function (s) {
+       const m = {};
+       for (let i = 0; i < s.length - 1; i++) { const g = s.substr(i, 2); m[g] = (m[g] || 0) + 1; }
+       return m;
+     };
+     const ma = grams(A), mb = grams(B);
+     let inter = 0, total = 0;
+     Object.keys(ma).forEach(function (g) { total += ma[g]; if (mb[g]) inter += Math.min(ma[g], mb[g]); });
+     Object.keys(mb).forEach(function (g) { if (!ma[g]) total += mb[g]; });
+     return total ? (2 * inter) / total : 0;
+   }
+
+   /** 같은 함량 후보 중 «같은 제품»을 고르는 점수 — 제품명 유사도 + 제약사가 같으면 가산 */
+   function tpIdentityScore_(ourP, tpP) {
+     let sc = tpNameSim_(ourP && (ourP.제품명 || ourP.품목명), tpP && tpP.제품명);
+     const ma = String((ourP && (ourP.제약사 || ourP.제조사)) || '').trim();
+     const mb = String((tpP && (tpP.제약사 || tpP.제조사)) || '').trim();
+     if (ma && mb && ma === mb) sc += 0.3;      // 같은 제조사면 «같은 제품»일 가능성이 큽니다
+     return sc;
+   }
+
+   /** 두 제품의 규격 유사도(0~1) — 함량·용량 토큰 자카드
+    *  v1.62 — 양쪽 모두 함량·용량 표기가 없으면 제품명이 같은 때만 짝으로 봅니다(멀티비타주/10V 등) */
    function tpPairScore_(ourP, tpP) {
      const A = tpDoseTokens_([(ourP && ourP.제품명) || '', (ourP && ourP.규격) || ''].join(' '));
      const B = tpDoseTokens_([(tpP && tpP.제품명) || '', (tpP && tpP.성분명) || '', (tpP && tpP.규격) || ''].join(' '));
-     if (!A.length || !B.length) return 0;
+     if (!A.length || !B.length) {
+       return tpNameSim_(ourP && ourP.제품명, tpP && tpP.제품명) >= 0.6 ? 0.5 : 0;
+     }
      const seen = {};
      A.forEach(function (t) { seen[t] = 1; });
      let inter = 0;
      B.forEach(function (t) { if (seen[t]) inter++; });
      if (!inter) return 0;
      return inter / (A.length + B.length - inter);
+   }
+
+   /** 후보 비교 — ① 규격 점수 ② 같은 제품 점수(제품명·제약사) ③ 더 싼 낱개가 순으로 고릅니다 */
+   function tpBetterCandidate_(cand, best) {
+     if (!best) return true;
+     if (cand.score > best.score + 1e-9) return true;
+     if (Math.abs(cand.score - best.score) > 1e-9) return false;
+     if (cand.ident > best.ident + 1e-9) return true;
+     if (Math.abs(cand.ident - best.ident) > 1e-9) return false;
+     return cand.unit < best.unit;
    }
 
    /** v1.60 — 💰 타사단가표는 순수 타사(휴온스·녹십자웰빙 등)만 비교합니다. 팜서스는 우리 거래처(도매상)라
@@ -9910,14 +9962,13 @@
          if (unit > 0) {
            g.products.forEach(function (tp) {
              if (!tp.best) return;
-             const sc = tpPairScore_(o, tp);
-             if (sc > bestScore + 1e-9 || (best && Math.abs(sc - bestScore) < 1e-9 && tp.best.unit < best.best.unit)) {
-               bestScore = sc; best = tp;
-             }
+             const cand = { score: tpPairScore_(o, tp), ident: tpIdentityScore_(o, tp), unit: tp.best.unit, tp: tp };
+             if (tpBetterCandidate_(cand, best)) { best = cand; }
            });
          }
-         // 규격이 아주 다른 짝(점수 0.5 미만)은 억지로 비교하지 않습니다
+         if (best) bestScore = best.score;
          if (best && bestScore >= 0.5) {
+           best = best.tp;
            g.cmps.push({ our: o, ourUnit: unit, tp: best, tier: best.best.tier, tpUnit: best.best.unit, cmp: tpCmpOf_(unit, best.best.unit) });
          } else {
            g.cmps.push({ our: o, ourUnit: unit, tp: null, tier: null, tpUnit: 0, cmp: null });
@@ -13677,15 +13728,15 @@
          let best = null, bestScore = 0;
          g.farms.forEach(function (t) {
            if (!t.best || !(t.best.unit > 0)) return;
-           const sc = tpPairScore_(o, t);
-           if (sc > bestScore + 1e-9 || (best && Math.abs(sc - bestScore) < 1e-9 && t.best.unit < best.best.unit)) {
-             bestScore = sc; best = t;
-           }
+           const cand = { score: tpPairScore_(o, t), ident: tpIdentityScore_(o, t), unit: t.best.unit, src: t };
+           if (tpBetterCandidate_(cand, best)) best = cand;
          });
+         if (best) bestScore = best.score;
          // 규격이 아주 다른 짝(점수 0.5 미만)은 억지로 비교하지 않습니다
          if (best && bestScore >= 0.5) {
-           pairs.push({ ing: g.성분명 || g.key, our: o, ourUnit: unit, farm: best, farmUnit: best.best.unit,
-             tier: best.best.tier, cmp: tpCmpOf_(unit, best.best.unit) });
+           const farm = best.src;
+           pairs.push({ ing: g.성분명 || g.key, our: o, ourUnit: unit, farm: farm, farmUnit: farm.best.unit,
+             tier: farm.best.tier, cmp: tpCmpOf_(unit, farm.best.unit) });
          } else {
            ourOnly.push(o);
          }
