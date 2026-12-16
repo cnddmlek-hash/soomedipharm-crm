@@ -875,7 +875,10 @@
    .ds-row { display: flex; gap: 5px; }
    .ds-row input { flex: 1 1 auto; min-width: 0; }
    .ds-row .btn { flex: 0 0 auto; white-space: nowrap; }
-   @media (max-width: 720px) { .dual-search { flex-direction: column; } }
+   @media (max-width: 720px) {
+     .dual-search { flex-direction: column; }
+     .dual-search .ds-box { flex: 0 0 auto; width: 100%; }   /* 세로 배치 때는 flex-basis(250px)가 높이로 잡히지 않게 */
+   }
 
    /* ---------------- v1.42: 💰 타사단가표 — 전체 목록 · 동일성분 가격 비교 ----------------
       · 비교 대상 중 «더 저렴한 쪽» 금액을 빨간색(.tp-cheap) 굵게 — 기기 다크모드에서도 선명한 #ef4444
