@@ -367,6 +367,8 @@ def test_drug(pg, tag, w, shots):
     boxes = pg.evaluate("""() => ['isrc-q-faicer','isrc-q-farm'].map(id => { const el = document.getElementById(id); return el ? {id, ph: el.getAttribute('placeholder'), shown: el.offsetParent !== null} : null; })""")
     check(boxes[0] and boxes[0]['shown'] and '페이서써플라이' in boxes[0]['ph'], '%s: 페이서써플라이 전용 검색창 없음 (%s)' % (tag, boxes))
     check(boxes[1] and boxes[1]['shown'] and '팜서스' in boxes[1]['ph'], '%s: 팜서스 전용 검색창 없음 (%s)' % (tag, boxes))
+    hs = pg.evaluate("() => [...document.querySelectorAll('.dual-search .ds-box')].map(b => Math.round(b.getBoundingClientRect().height))")
+    check(all(h <= 130 for h in hs), '%s: 전용 검색창 상자가 세로로 늘어남 (%s)' % (tag, hs))
 
     # 💠 페이서써플라이 검색창에 입력 → 우리 목록 + 단가 비교
     pg.evaluate("() => { const el = document.getElementById('isrc-q-faicer'); el.value = '세프트리악손'; isrcDualRun('faicer', el.value); }")
