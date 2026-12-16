@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
- <title>수메디팜 미니 CRM v1.60</title>
+ <title>수메디팜 미니 CRM v1.61</title>
 
  <!-- ---------------- PWA (홈 화면 앱) 설정 ---------------- -->
  <meta name="description" content="수메디팜 미니 CRM — 거래처·주문·수금·회전일을 구글 시트로 실시간 관리하는 영업 앱" />
@@ -958,6 +958,48 @@
      .isrc-rate { margin-left: 0; }
    }
 
+   /* ---------------- v1.61: 💉 주사 검색 · 💉 주사 셋팅 표 — PC 오른쪽 열 잘림 수정 + 요율 높은 순 기본 20 -------------
+      · .isrc-our-table(페이서써플라이) · .isrc-farm-table(팜서스) · .inj-table(주사 셋팅 추천) · .inj-farm-table(주사 셋팅 팜서스 추천)
+      · table-layout: fixed + colgroup % 로 1024px 창모드에서도 마지막 열(이익률·수수료율·약가차익)까지 한 화면에 들어갑니다.
+      · 낱개 단가 «(1바이알 7,800원)» 는 아랫줄(<br /><small class="unit-note">)로 내립니다. */
+   .isrc-our-table, .isrc-farm-table, .inj-table, .inj-farm-table { table-layout: fixed; width: 100%; }
+   .isrc-our-table th, .isrc-our-table td,
+   .isrc-farm-table th, .isrc-farm-table td,
+   .inj-table th, .inj-table td,
+   .inj-farm-table th, .inj-farm-table td { padding: 6px 5px; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; font-size: 11.5px; line-height: 1.4; }
+   .isrc-our-table th, .isrc-farm-table th, .inj-table th, .inj-farm-table th { font-size: 11.5px; white-space: normal; line-height: 1.3; }
+   .inj-table th { font-size: 11px; letter-spacing: -0.2px; }
+   .isrc-our-table td.num, .isrc-farm-table td.num, .inj-table td.num, .inj-farm-table td.num { white-space: normal; }
+   .isrc-our-table .badge, .isrc-farm-table .badge, .inj-table .badge, .inj-farm-table .badge { padding: 2px 6px; font-size: 10.5px; }
+   .isrc-our-table .unit-note, .isrc-farm-table .unit-note, .inj-table .unit-note, .inj-farm-table .unit-note { display: block; white-space: normal; font-size: 10.5px; margin-top: 1px; }
+   .isrc-our-table .cost-slash, .inj-table .cost-slash { display: inline-block; }
+   .isrc-our-table .isrc-mg, .isrc-farm-table .isrc-mg, .inj-farm-table .isrc-mg { margin-left: 0; white-space: normal; }
+   .isrc-farm-table .pmt-dealer, .inj-farm-table .pmt-dealer { display: block; margin-top: 2px; }
+   .isrc-farm-table .dlr-tag, .inj-farm-table .dlr-tag, .inj-table .dlr-tag,
+   .isrc-farm-table .dlr-tag, .inj-farm-table .dlr-tag { margin-left: 0; font-size: 10px; padding: 1px 4px; white-space: normal; word-break: keep-all; max-width: 100%; }
+   .isrc-farm-table .pmt-dealer .dlr-tag, .inj-farm-table .pmt-dealer .dlr-tag { font-size: 9.5px; padding: 1px 3px; }
+   .inj-table .pmt-dealer .dlr-tag { font-size: 9.5px; padding: 1px 3px; overflow-wrap: normal; }
+   .inj-table .maker-tag, .isrc-farm-table .maker-tag { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+   .inj-table .pmt-dealer, .inj-table .inj-dealer { display: block; margin-top: 2px; }
+   .inj-table .btn-sm { padding: 3px 5px; font-size: 10.5px; white-space: normal; line-height: 1.3; }
+   @media (max-width: 1100px) {
+     .isrc-our-table th, .isrc-our-table td,
+     .isrc-farm-table th, .isrc-farm-table td,
+     .inj-table th, .inj-table td,
+     .inj-farm-table th, .inj-farm-table td { padding: 5px 4px; }
+   }
+   /* v1.61 — 💉 주사 셋팅 추천: 💠 페이서써플라이 · 🏭 팜서스 두 섹션(접기/펼치기, 기본 둘 다 펼침) */
+   .inj-sec { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: var(--surface); }
+   .inj-sec-farm { border-color: #bfdbfe; background: #f8fbff; }
+   .inj-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+   .inj-sec-title { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+   .inj-sec-title strong { font-size: 13.5px; color: var(--text); }
+   .inj-sec-farm .inj-sec-title strong { color: #1d4ed8; }
+   .inj-sec-title small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+   .inj-sec-body { margin-top: 8px; }
+   .inj-farm-note { margin: 0 0 8px; font-size: 11.5px; line-height: 1.6; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+   .isrc-more { text-align: center; margin: 8px 0 2px; }
+
    /* ---------------- v1.46: 🧾 정산서 자동 대조 (MASTER 전용) --------------
       · 정산서 엑셀·CSV를 그대로 올리고, 시트의 처방내역과 1:1로 맞춰 봅니다.
       · 폰에서도 좌우 스크롤이 생기지 않게 표는 .table-wrap 안에서만 넘치고,
@@ -1873,7 +1915,7 @@
  <div id="login-overlay" class="login-overlay">
    <div class="login-card">
      <div class="login-brand">
-       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.60</span></div>
+       <div class="t"><img class="brand-mark" src="./icon-192.png" alt="SMP" />수메디팜 미니 CRM<span class="ver-chip dark">v1.61</span></div>
        <div class="s">담당자 아이디로 로그인해 주세요</div>
      </div>
      <div class="form-group" style="margin-bottom:10px;">
@@ -2357,7 +2399,7 @@
    <!-- PC 사이드바 -->
    <aside class="sidebar">
      <div class="sidebar-brand">
-       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.60</span></h1>
+       <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="brand-name">수메디팜</span> 미니 CRM<span class="ver-chip">v1.61</span></h1>
        <div class="sub" id="brand-sub">로딩 중...</div>
      </div>
      <nav class="sidebar-nav" id="sidebar-nav"></nav>
@@ -2374,7 +2416,7 @@
 
    <!-- 모바일 상단 헤더 -->
    <header class="mobile-header">
-     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.60</span></h1>
+     <h1><img class="brand-mark" src="./icon-192.png" alt="SMP" /><span id="mbrand-name">수메디팜</span> CRM<span class="ver-chip">v1.61</span></h1>
      <div style="display:flex;gap:6px;align-items:center;">
        <span id="m-user" class="ver-chip" style="display:none;" onclick="openPasswordModal()" title="내 계정 · 비밀번호 변경"></span>
        <button class="btn btn-sm" id="guest-login-btn" style="display:none;background:rgba(255,255,255,0.16);color:#fff;" onclick="exitGuestPreview()">🔑 로그인</button>
@@ -2395,7 +2437,7 @@
    // =========================================================================
    // 0. 전역 상수 & 상태
    // =========================================================================
-   const APP_VERSION = 'v1.60';   // v1.60 — PC 표 잘림 수정 · 제품마스터 투트랙(페이서써플라이+팜서스 항상 함께) · 타사단가표에서 팜서스 분리 · 약 검색 전용 검색창 2개 · 우리보다 더 싼 타사만 표시, 2026-12-17
+   const APP_VERSION = 'v1.61';   // v1.61 — 💉 주사 검색 💠페이서·🏭팜서스 기본 요율순 상위 20(+더보기) · 💉 주사 셋팅 페이서+팜서스 투트랙(접기/펼치기) · 주사 검색/셋팅 PC 표 오른쪽 열 잘림 수정(낱개 단가 아랫줄·table-layout fixed), 2026-12-17
    //                                (v1.55 — 비급여 표시 정리·MASTER 도매 원가 열 · 시트 K열, 서버 v1.46 필요)
   /* KCD_START — v1.50 🏷️ 성분별 추천 상병코드
      근거: 건강보험심사평가원 「배포용 상병마스터_251216」(KCD-9, 2026-01-01 시행)
@@ -2662,6 +2704,10 @@
      pmFarmAllError: '',
      pmFarmAllProg: '',
      pmFarmShow: 60,                // v1.60 — 팜서스 «더 보기» 로 그린 개수
+     isrcOurShow: 20,               // v1.61 — 💉 주사 검색 💠 페이서써플라이 기본 목록(이익률 높은 순) 표시 개수 · «더 보기» +20
+     isrcFarmShow: 20,              // v1.61 — 💉 주사 검색 🏭 팜서스 기본 목록(약가차익 높은 순) 표시 개수 · «더 보기» +20
+     injFaiOpen: true,              // v1.61 — 💉 주사 셋팅 💠 페이서써플라이 추천 섹션 펼침(기본 펼침)
+     injFarmOpen: true,             // v1.61 — 💉 주사 셋팅 🏭 팜서스 추천 섹션 펼침(기본 펼침)
      turnoverData: null,
      turnoverOnlyWarn: false,
      recentTxs: [],
@@ -9547,6 +9593,10 @@
      renderPmFarm();
      updatePmCounts_();
      pmRefreshThirdBlocks_();
+     /* v1.61 — 💉 주사 검색 🏭 팜서스 · 💉 주사 셋팅 🏭 팜서스 추천도 같은 팜서스 전체 캐시(pmFarmAll)를 쓰므로
+      *        도착하면 그 화면을 다시 그립니다 (제품마스터 화면이 아니어도). */
+     if (STATE.activeMenu === 'injectsearch' && document.getElementById('drug-src') && isrcMode_()) { try { renderInjectSrc_(); } catch (e) {} }
+     if (STATE.activeMenu === 'injectset' && document.getElementById('inj-recommend')) { try { renderInjectRecommend(); } catch (e) {} }
    }
 
    /** 🏭 팜서스 — 구 서버(v1.47 이하 · limit 200품목 상한 · dealer 인자 없음)용 임시 폴백.
@@ -12881,6 +12931,7 @@
    function isrcDualRun(src, val) {
      if (_isrcDualTimer) { clearTimeout(_isrcDualTimer); _isrcDualTimer = null; }
      const q = String(val || '').trim();
+     STATE.isrcOurShow = 20; STATE.isrcFarmShow = 20;   // v1.61 — 새 검색이면 기본 20개부터
      STATE.drugScope = '주사·수액';
      STATE.drugSrc = src;
      STATE.drugQuery = q;
@@ -13388,49 +13439,99 @@
      '</div>';
    }
 
-   /** 💠 페이서써플라이 탭 — 제품마스터 주사·수액만 */
+   /** v1.61 — 팜서스 약가차익(할인율) 숫자 (0~100, 없으면 -1) — 요율 높은 순 정렬용 */
+   function isrcRateNum_(v) {
+     const d = tpDiscount_(v || '');
+     if (!d || d === '협의' || d === '-') return -1;
+     const n = parseFloat(String(d).replace('%', ''));
+     return isFinite(n) ? n : -1;
+   }
+   function isrcFarmRateNum_(p) { return isrcRateNum_(p && p.할인율); }
+   function isrcOurMarginNum_(p) { const m = isrcMargin_(p); return m ? m.rate : -1; }
+
+   /** 💠 페이서써플라이 — 검색 전 기본 목록: 이익률 높은 순(없으면 수수료율 높은 순 → 품목명) */
+   function isrcOurDefaultSorted_(all) {
+     return all.slice().sort(function (a, b) {
+       const ma = isrcOurMarginNum_(a), mb = isrcOurMarginNum_(b);
+       if (mb !== ma) return mb - ma;
+       const sa = Number(a.수수료율) || 0, sb = Number(b.수수료율) || 0;
+       if (sb !== sa) return sb - sa;
+       const na = String(a.품목명 || a.제품명 || ''), nb = String(b.품목명 || b.제품명 || '');
+       return na < nb ? -1 : (na > nb ? 1 : 0);
+     });
+   }
+   /** v1.61 — «더 보기» (+20개) */
+   function isrcOurMore_() {
+     STATE.isrcOurShow = (Number(STATE.isrcOurShow) || 20) + 20;
+     renderInjectSrc_();
+   }
+   function isrcFarmMore_() {
+     STATE.isrcFarmShow = (Number(STATE.isrcFarmShow) || 20) + 20;
+     renderInjectSrc_();
+   }
+
+   /** 💠 페이서써플라이 탭 — 제품마스터 주사·수액만
+    *  v1.61 — 검색어가 없으면 이익률 높은 순 상위 20 + «더 보기» (검색어가 있으면 기존처럼 급여→품목명 순, 80개 상한) */
    function renderSrcOurList_(q) {
      const el = document.getElementById('drug-src');
      if (!el) return;
+     const qq = String(q || '').trim();
+     const searching = !!qq;
      const all = (STATE.products || []).filter(function (p) { return p && (p.품목명 || p.제품명); });
-     const hits = all.filter(function (p) { return isrcHit_(p, q); });
-     hits.sort(function (a, b) {
-       const pa = a.급여구분 === '급여' ? 0 : 1, pb = b.급여구분 === '급여' ? 0 : 1;
-       if (pa !== pb) return pa - pb;
-       const na = String(a.품목명 || ''), nb = String(b.품목명 || '');
-       return na < nb ? -1 : (na > nb ? 1 : 0);
-     });
+     let hits;
+     if (searching) {
+       hits = all.filter(function (p) { return isrcHit_(p, qq); });
+       hits.sort(function (a, b) {
+         const pa = a.급여구분 === '급여' ? 0 : 1, pb = b.급여구분 === '급여' ? 0 : 1;
+         if (pa !== pb) return pa - pb;
+         const na = String(a.품목명 || ''), nb = String(b.품목명 || '');
+         return na < nb ? -1 : (na > nb ? 1 : 0);
+       });
+     } else {
+       hits = isrcOurDefaultSorted_(all);
+     }
      const master = canSeeCost_();   // v1.59 — 로그인 담당자 전체에게 이익률 열
-     const cap = 80;
+     const cap = searching ? 80 : Math.max(1, Number(STATE.isrcOurShow) || 20);
      const list = hits.slice(0, cap);
      const rows = list.map(function (p) {
        const price = isrcOurPrice_(p);
        const m = isrcMargin_(p);
+       const unitTxt = packUnitPriceText_(price, p.규격);
        return '<tr>' +
          '<td>' + payTypeBadge(p.급여구분) + '</td>' +
          '<td><strong>' + esc(p.품목명 || p.제품명 || '') + '</strong>' +
-           (p.보험코드 ? ' <small style="color:var(--muted);">' + esc(p.보험코드) + '</small>' : '') + '</td>' +
+           (p.보험코드 ? '<br /><small style="color:var(--muted);">' + esc(p.보험코드) + '</small>' : '') + '</td>' +
          '<td>' + esc(p.규격 || '-') + '</td>' +
          '<td>' + esc(p.성분명 || '-') + '</td>' +
          '<td class="num"><strong>' + fmtNum(price) + '원</strong>' + costSlashHtml_(productCostOf_(p)) +
-           packUnitNoteHtml_(price, p.규격) + '</td>' +
+           (unitTxt ? '<br /><small class="unit-note">(' + unitTxt + ')</small>' : '') + '</td>' +
          (master ? '<td class="num">' + (m ? isrcMarginBadge_(m) : '<span class="isrc-none">-</span>') + '</td>' : '') +
          '<td class="num">' + (p.수수료율 || 0) + '%</td>' +
        '</tr>';
      }).join('');
+     const cols = master
+       ? '<colgroup><col style="width:7%"><col style="width:24%"><col style="width:8%"><col style="width:19%"><col style="width:18%"><col style="width:13%"><col style="width:11%"></colgroup>'
+       : '<colgroup><col style="width:8%"><col style="width:29%"><col style="width:9%"><col style="width:23%"><col style="width:19%"><col style="width:12%"></colgroup>';
      el.innerHTML =
        '<div class="card">' +
-         '<div class="card-title m-stack"><span>💠 페이서써플라이 주사·수액 ' + fmtNum(hits.length) + '</span>' +
-           '<small style="font-weight:500;color:var(--muted);font-size:12px;">' + (String(q || '').trim() ? '«' + esc(q) + '» 검색 · 전체 ' + fmtNum(all.length) + '품목' : '전체 ' + fmtNum(all.length) + '품목') + '</small></div>' +
+         '<div class="card-title m-stack"><span>💠 페이서써플라이 주사·수액 ' + fmtNum(searching ? hits.length : all.length) + '</span>' +
+           '<small style="font-weight:500;color:var(--muted);font-size:12px;">' +
+             (searching ? '«' + esc(qq) + '» 검색 · 전체 ' + fmtNum(all.length) + '품목'
+                        : '이익률 높은 순 · 상위 ' + fmtNum(list.length) + ' / 전체 ' + fmtNum(all.length) + '품목') +
+           '</small></div>' +
          '<p class="isrc-note">납품단가 = 우리 판매 기준가(급여 <b>기준단가</b> · 비급여 <b>시장가</b>)입니다. 괄호 안은 규격의 포장 수량으로 나눈 <b>낱개 단가</b>(예: <b>10V</b> → 1바이알)입니다.' +
            (master ? ' 급여 품목의 <b>이익률</b> = (기준단가 − 원가) ÷ 기준단가 로, <b>로그인한 담당자</b>에게 표시됩니다(비회원·원장님 안내용에는 나오지 않음).' : '') + '</p>' +
          (hits.length
-           ? '<div class="table-wrap desktop-table"><table><thead><tr><th>구분</th><th>제품명</th><th>규격</th><th>성분</th><th class="num">납품단가</th>' +
+           ? '<div class="table-wrap desktop-table"><table class="isrc-our-table">' + cols +
+               '<thead><tr><th>구분</th><th>제품명</th><th>규격</th><th>성분</th><th class="num">납품단가</th>' +
                (master ? '<th class="num">이익률</th>' : '') + '<th class="num">수수료율</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
              '<div class="mobile-cards">' + list.map(isrcOurCardHtml_).join('') + '</div>'
-           : '<div class="isrc-empty">' + (String(q || '').trim() ? '«' + esc(q) + '» 로 우리 취급 주사·수액에서 찾지 못했습니다.' : '우리 취급 제품이 없습니다.') +
-               (String(q || '').trim() ? '<br />' + isrcChipsHtml_() : '') + '</div>') +
-         (hits.length > cap ? '<p class="isrc-note">' + fmtNum(hits.length - cap) + '건이 더 있습니다 — 검색어를 좁혀 주세요.</p>' : '') +
+           : '<div class="isrc-empty">' + (searching ? '«' + esc(qq) + '» 로 우리 취급 주사·수액에서 찾지 못했습니다.' : '우리 취급 제품이 없습니다.') +
+               (searching ? '<br />' + isrcChipsHtml_() : '') + '</div>') +
+         (!searching && hits.length > list.length
+           ? '<div class="isrc-more"><button class="btn btn-outline btn-sm" onclick="isrcOurMore_()">더 보기 (' + fmtNum(list.length) + ' / ' + fmtNum(hits.length) + ' · ' + fmtNum(hits.length - list.length) + '개 더)</button></div>'
+           : '') +
+         (searching && hits.length > cap ? '<p class="isrc-note">' + fmtNum(hits.length - cap) + '건이 더 있습니다 — 검색어를 좁혀 주세요.</p>' : '') +
        '</div>';
    }
 
@@ -13453,21 +13554,77 @@
      '</div>';
    }
 
-   /** 🏭 팜서스 탭 — 우리 거래처(도매상) «팜서스» 주사제만 (타사가 아닙니다) */
+   /** 🏭 팜서스 한 줄 — 표 (납품단가는 아랫줄에 낱개 단가 · 약가차익은 배지) */
+   function isrcFarmRowHtml_(p) {
+     const cond = (p.best && p.best.tier && p.best.tier.수량조건) || '기준가';
+     const boxAmt = p.best ? Math.round(Number(p.best.tier.단가 || 0)) : 0;
+     const unitLbl = packUnitLabel_(p.규격) || '낱개';
+     const unitTxt = (p.best && p.best.unit && p.best.unit !== boxAmt)
+       ? esc(cond) + ' · ' + esc(unitLbl) + ' ' + fmtNum(p.best.unit) + '원'
+       : esc(cond);
+     return '<tr>' +
+       '<td>' + (isrcTpPaid_(p) ? '<span class="badge badge-green">급여</span>' : '<span class="badge badge-amber">비급여</span>') + '</td>' +
+       '<td><strong>' + esc(p.제품명) + '</strong></td>' +
+       '<td>' + esc(p.제약사 || '-') + '<span class="pmt-dealer">' + dealerBadgeHtml_(dealerOf_(p) || '팜서스') + '</span></td>' +
+       '<td>' + esc(p.규격 || '-') + '</td>' +
+       '<td>' + esc(p.성분명 || '-') + '</td>' +
+       '<td class="num">' + (p.best ? '<strong>' + fmtNum(boxAmt) + '원</strong><br /><small class="unit-note">' + unitTxt + '</small>' : '<span class="isrc-none">-</span>') + '</td>' +
+       '<td class="num">' + (isrcTpMarginBadge_(p.할인율) || '<span class="isrc-none">-</span>') + '</td>' +
+     '</tr>';
+   }
+
+   /** 🏭 팜서스 탭 — 우리 거래처(도매상) «팜서스» 주사제만 (타사가 아닙니다)
+    *  v1.61 — 검색어가 없어도 팜서스 전체(제품마스터와 같은 캐시 STATE.pmFarmAll)를 불러와
+    *          급여 약가차익(할인율) 높은 순 상위 20개 + «더 보기» 를 바로 보여 줍니다. */
    function renderSrcFarmList_(q) {
      const el = document.getElementById('drug-src');
      if (!el) return;
      const qq = String(q || '').trim();
-     const d = STATE.farmData;
+     const cols = '<colgroup><col style="width:6%"><col style="width:23%"><col style="width:15%"><col style="width:9%"><col style="width:19%"><col style="width:15%"><col style="width:13%"></colgroup>';
+     const tableOpen = '<div class="table-wrap desktop-table"><table class="isrc-farm-table">' + cols +
+       '<thead><tr><th>구분</th><th>제품명</th><th>제약사 · 도매상</th><th>규격</th><th>성분</th><th class="num">납품단가(낱개)</th><th class="num">약가차익</th></tr></thead><tbody>';
+
+     /* v1.61 — 검색 전 기본: 팜서스 전체 로드(1회 캐시) → 약가차익 높은 순 상위 20 */
      if (!qq) {
+       if (!STATE.pmFarmAllLoaded) {
+         if (!STATE.pmFarmAllError && !STATE.pmFarmAllLoading) { try { loadPmFarmAll_(); } catch (e) {} }
+         if (STATE.pmFarmAllError && !(STATE.pmFarmAll && STATE.pmFarmAll.length)) {
+           el.innerHTML = '<div class="card" style="color:var(--danger);">🏭 팜서스 품목을 불러오지 못했습니다: ' + esc(STATE.pmFarmAllError) +
+             ' <button class="btn btn-outline btn-sm" onclick="loadPmFarmAll_(true)">🔄 다시 불러오기</button></div>';
+         } else {
+           el.innerHTML = '<div class="card"><span style="color:var(--muted);">🏭 팜서스 품목을 불러오는 중... ' + esc(STATE.pmFarmAllProg || '') + '</span></div>';
+         }
+         return;
+       }
+       const allFarm = (STATE.pmFarmAll || []).slice();
+       allFarm.sort(function (a, b) {
+         const ra = isrcFarmRateNum_(a), rb = isrcFarmRateNum_(b);
+         if (rb !== ra) return rb - ra;
+         const ua = (a.best && a.best.unit) || 0, ub = (b.best && b.best.unit) || 0;
+         if (ua !== ub) return ua - ub;
+         const na = String(a.제품명 || ''), nb = String(b.제품명 || '');
+         return na < nb ? -1 : (na > nb ? 1 : 0);
+       });
+       const cap = Math.max(1, Number(STATE.isrcFarmShow) || 20);
+       const list = allFarm.slice(0, cap);
        el.innerHTML =
          '<div class="card">' +
-           '<div class="card-title"><span>🏭 팜서스 주사제 단가표</span></div>' +
-           '<p class="isrc-note">우리 거래처(도매상) <b>팜서스</b> 주사제(966행)에서 납품단가(입고가)·낱개가·급여 약가차익을 보여 줍니다. <b>제약사</b>는 실제 제조사이고, 그 옆 <b>도매상</b> 배지가 어디서 파는지(페이서써플라이·팜서스)를 보여 줍니다. 제품명·성분명을 입력해 주세요.</p>' +
-           isrcChipsHtml_() +
+           '<div class="card-title m-stack"><span>🏭 팜서스 주사제 ' + fmtNum(allFarm.length) + '</span>' +
+             '<small style="font-weight:500;color:var(--muted);font-size:12px;">약가차익 높은 순 · 상위 ' + fmtNum(list.length) + ' / 전체 ' + fmtNum(allFarm.length) + '품목</small>' +
+             '<button class="btn btn-outline btn-sm" onclick="loadPmFarmAll_(true)">🔄 새로고침</button></div>' +
+           '<p class="isrc-note">우리 거래처(도매상) <b>팜서스</b> 주사제의 납품단가(입고가)·낱개가·급여 <b>약가차익</b>(단가표 할인율)을 <b>높은 순</b>으로 보여 줍니다. <b>제약사</b>는 실제 제조사, <b>도매상</b> 배지는 어디서 파는지(팜서스)를 나타냅니다.</p>' +
+           (list.length
+             ? tableOpen + list.map(isrcFarmRowHtml_).join('') + '</tbody></table></div>' +
+               '<div class="mobile-cards">' + list.map(isrcFarmCardHtml_).join('') + '</div>'
+             : '<div class="isrc-empty">팜서스 주사제 단가표가 비어 있습니다. 🔄 새로고침을 눌러 보세요.</div>') +
+           (allFarm.length > list.length
+             ? '<div class="isrc-more"><button class="btn btn-outline btn-sm" onclick="isrcFarmMore_()">더 보기 (' + fmtNum(list.length) + ' / ' + fmtNum(allFarm.length) + ' · ' + fmtNum(allFarm.length - list.length) + '개 더)</button></div>'
+             : '') +
          '</div>';
        return;
      }
+
+     const d = STATE.farmData;
      if (STATE.farmBusy && !d) {
        el.innerHTML = '<div class="card"><span style="color:var(--muted);">🏭 "' + esc(qq) + '" 팜서스 단가를 찾는 중...</span></div>';
        return;
@@ -13483,18 +13640,6 @@
      const rowsAll = (d && d.rows) || [];
      const cap = 60;
      const list = rowsAll.slice(0, cap);
-     const rows = list.map(function (p) {
-       const cond = (p.best && p.best.tier && p.best.tier.수량조건) || '기준가';
-       return '<tr>' +
-         '<td>' + (isrcTpPaid_(p) ? '<span class="badge badge-green">급여</span>' : '<span class="badge badge-amber">비급여</span>') + '</td>' +
-         '<td><strong>' + esc(p.제품명) + '</strong></td>' +
-         '<td>' + esc(p.제약사 || '-') + dealerBadgeHtml_(dealerOf_(p) || '팜서스') + '</td>' +
-         '<td>' + esc(p.규격 || '-') + '</td>' +
-         '<td>' + esc(p.성분명 || '-') + '</td>' +
-         '<td class="num">' + (p.best ? '<strong>' + fmtNum(Math.round(Number(p.best.tier.단가 || 0))) + '원</strong><br /><small style="color:var(--muted);">' + esc(cond) + ' · ' + (packUnitLabel_(p.규격) || '낱개') + ' ' + fmtNum(p.best.unit) + '원</small>' : '<span class="isrc-none">-</span>') + '</td>' +
-         '<td class="num">' + (isrcTpMarginBadge_(p.할인율) || '<span class="isrc-none">-</span>') + '</td>' +
-       '</tr>';
-     }).join('');
      el.innerHTML =
        '<div class="card">' +
          '<div class="card-title m-stack"><span>🏭 팜서스 주사제 ' + fmtNum(rowsAll.length) + '</span>' +
@@ -13502,7 +13647,7 @@
            '<button class="btn btn-outline btn-sm" onclick="isrcLoadFarm_(STATE.drugQuery, true)">🔄 새로고침</button></div>' +
          '<p class="isrc-note">납품단가 = 팜서스가 병·의원에 공급하는 <b>입고가</b>입니다. <b>제약사</b>는 실제 제조사, <b>도매상</b>은 이 단가를 낸 곳(팜서스)입니다. <b>약가차익</b>은 급여가 대비 병원 마진(단가표 할인율)입니다.</p>' +
          (rowsAll.length
-           ? '<div class="table-wrap desktop-table"><table><thead><tr><th>구분</th><th>제품명</th><th>제약사 · 도매상</th><th>규격</th><th>성분</th><th class="num">납품단가(낱개)</th><th class="num">약가차익</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+           ? tableOpen + list.map(isrcFarmRowHtml_).join('') + '</tbody></table></div>' +
              '<div class="mobile-cards">' + list.map(isrcFarmCardHtml_).join('') + '</div>'
            : '<div class="isrc-empty">«' + esc(qq) + '» 로 팜서스 단가표에서 찾지 못했습니다. 제품명을 조금 줄여 보세요.' + isrcChipsHtml_() + '</div>') +
          (rowsAll.length > cap ? '<p class="isrc-note">' + fmtNum(rowsAll.length - cap) + '건이 더 있습니다 — 검색어를 좁혀 주세요.</p>' : '') +
@@ -16680,7 +16825,68 @@
      }
    }
 
-   /** 주사제 셋팅 추천 결과 카드 */
+   /** v1.61 — 💉 주사 셋팅 🏭 팜서스 추천 후보 — STATE.pmFarmAll(팜서스 전체 캐시)에서
+    *        급여구분 · 카테고리(성분키/성분명) · 검색어 필터를 적용하고 약가차익(할인율) 높은 순으로 정렬 */
+   function injFarmCandidates_() {
+     const all = STATE.pmFarmAll || [];
+     if (!all.length) return [];
+     const pay = STATE.injPay || '';
+     const q = String(STATE.injQuery || '').trim();
+     let catKeys = null, catNames = null;
+     if (STATE.injCat) {
+       catKeys = {}; catNames = {};
+       ((STATE.injData && STATE.injData.items) || []).forEach(function (g) {
+         const k = String(g.영문키 || '').trim().toLowerCase();
+         if (k) catKeys[k] = 1;
+         const nm = String(g.성분명 || '').trim().toLowerCase();
+         if (nm) catNames[nm] = 1;
+       });
+     }
+     const out = all.filter(function (p) {
+       const paid = isrcTpPaid_(p);
+       if (pay === '급여' && !paid) return false;
+       if (pay === '비급여' && paid) return false;
+       if (q && !isrcHit_(p, q)) return false;
+       if (catKeys) {
+         const k = String(p.성분키 || '').trim().toLowerCase();
+         const nm = String(p.성분명 || '').trim().toLowerCase();
+         if (!catKeys[k] && !catNames[nm]) return false;
+       }
+       return true;
+     });
+     out.sort(function (a, b) {
+       const ra = isrcFarmRateNum_(a), rb = isrcFarmRateNum_(b);
+       if (rb !== ra) return rb - ra;
+       const ua = (a.best && a.best.unit) || 0, ub = (b.best && b.best.unit) || 0;
+       if (ua !== ub) return ua - ub;
+       const na = String(a.제품명 || ''), nb = String(b.제품명 || '');
+       return na < nb ? -1 : (na > nb ? 1 : 0);
+     });
+     return out;
+   }
+
+   /** v1.61 — 💉 주사 셋팅 추천 섹션 접기/펼치기 (기본 둘 다 펼침) */
+   function toggleInjFaiSection() {
+     STATE.injFaiOpen = (STATE.injFaiOpen === false);
+     renderInjectRecommend();
+   }
+   function toggleInjFarmSection() {
+     STATE.injFarmOpen = (STATE.injFarmOpen === false);
+     renderInjectRecommend();
+   }
+
+   /** v1.61 — 💉 주사 셋팅 🏭 팜서스 추천 표 (PC: inj-farm-table · 폰: isrcFarmCardHtml_) */
+   function injectFarmTable_(list) {
+     const cols = '<colgroup><col style="width:6%"><col style="width:23%"><col style="width:15%"><col style="width:9%"><col style="width:19%"><col style="width:15%"><col style="width:13%"></colgroup>';
+     return '<div class="table-wrap desktop-table"><table class="inj-farm-table">' + cols +
+       '<thead><tr><th>구분</th><th>제품명</th><th>제약사 · 도매상</th><th>규격</th><th>성분</th><th class="num">납품단가(낱개)</th><th class="num">약가차익</th></tr></thead><tbody>' +
+       list.map(isrcFarmRowHtml_).join('') + '</tbody></table></div>' +
+       '<div class="mobile-cards">' + list.map(isrcFarmCardHtml_).join('') + '</div>';
+   }
+
+   /** 주사제 셋팅 추천 결과 카드
+    *  v1.61 — 페이서써플라이 + 팜서스 투트랙: 두 섹션을 기본으로 함께 띄우고 각각 접기/펼치기(기본 펼침).
+    *          팜서스 쪽은 약가차익(할인율) 높은 순 · 납품단가(입고가) 표시, 로그인 담당자에게만(비회원 맛보기·원장님 출력 제외). */
    function renderInjectRecommend() {
      const el = document.getElementById('inj-recommend');
      if (!el) return;
@@ -16688,12 +16894,45 @@
      if (!d) { el.innerHTML = ''; return; }
      const modeLabel = { maxrate: '요율 최우선', margin: '수수료 금액 우선', category: '카테고리별 균형' }[d.mode] || d.mode;
      const s = d.summary || {};
-     if (!d.picks || !d.picks.length) {
-       el.innerHTML = '<div class="card"><div class="card-title"><span>💉 추천 세팅 — ' + esc(modeLabel) + '</span></div>' +
-         '<p style="color:var(--muted);font-size:12.5px;margin:4px 0;">조건에 맞는 주사·수액 품목이 없습니다. 급여/비급여·카테고리·검색어를 바꿔 보세요.</p></div>';
-       return;
+     const picks = d.picks || [];
+     const faiOpen = STATE.injFaiOpen !== false;
+     const farmOpen = STATE.injFarmOpen !== false;
+     const showFarm = canSeeCost_();       // v1.59 안전선 — 로그인 담당자에게만 (비회원 맛보기·원장님 출력 제외)
+
+     /* 팜서스 전체 목록 — 제품마스터와 같은 캐시(STATE.pmFarmAll) · Code.gs v1.48 이면 1회 호출 */
+     if (showFarm && !STATE.pmFarmAllLoaded && !STATE.pmFarmAllError && !STATE.pmFarmAllLoading) {
+       try { loadPmFarmAll_(); } catch (e) {}
      }
-     el.innerHTML =
+     const farmLoaded = showFarm && STATE.pmFarmAllLoaded;
+     const farmCand = farmLoaded ? injFarmCandidates_() : [];
+     const farmLimit = Math.max(1, Number(STATE.injLimit) || 20);
+     const farmList = farmCand.slice(0, farmLimit);
+
+     /* 💠 페이서써플라이 섹션 */
+     const faiBody = !faiOpen ? '' : (picks.length
+       ? injectPickTable_(picks, true) + injWarnHtml_()
+       : '<div class="isrc-empty">조건에 맞는 페이서써플라이 주사·수액 품목이 없습니다.</div>');
+
+     /* 🏭 팜서스 섹션 */
+     let farmBody = '';
+     if (showFarm && farmOpen) {
+       if (!STATE.pmFarmAllLoaded) {
+         if (STATE.pmFarmAllError && !(STATE.pmFarmAll && STATE.pmFarmAll.length)) {
+           farmBody = '<div style="color:var(--danger);font-size:12.5px;">🏭 팜서스 품목을 불러오지 못했습니다: ' + esc(STATE.pmFarmAllError) +
+             ' <button class="btn btn-outline btn-sm" onclick="loadPmFarmAll_(true)">🔄 다시 불러오기</button></div>';
+         } else {
+           farmBody = '<div class="inj-farm-note">🏭 팜서스 품목을 불러오는 중... ' + esc(STATE.pmFarmAllProg || '') + '</div>';
+         }
+       } else if (!farmCand.length) {
+         farmBody = '<div class="isrc-empty">조건에 맞는 팜서스 주사제가 없습니다. 급여/비급여·카테고리·검색어를 바꿔 보세요.</div>';
+       } else {
+         farmBody = '<p class="inj-farm-note">납품단가 = 팜서스가 병·의원에 공급하는 <b>입고가</b>, <b>약가차익</b> = 급여가 대비 병원 마진(단가표 할인율)입니다. <b>약가차익 높은 순</b> 상위 ' + fmtNum(farmList.length) + ' / 조건에 맞는 ' + fmtNum(farmCand.length) + '품목</p>' +
+           injectFarmTable_(farmList) +
+           (farmCand.length > farmList.length ? '<p class="inj-farm-note" style="margin-top:6px;">상위 ' + fmtNum(farmList.length) + '품목만 표시합니다 — 품목 수(10/20/30/50)를 늘리거나 검색어·카테고리로 좁혀 보세요.</p>' : '');
+       }
+     }
+
+     let html =
        '<div class="card">' +
          '<div class="card-title"><span>💉 추천 세팅 — ' + esc(modeLabel) + '</span>' +
            '<span style="display:flex;gap:6px;flex-wrap:wrap;">' +
@@ -16713,9 +16952,28 @@
            '<button class="btn btn-accent btn-sm pick-bulk-btn" id="inj-bulk-order" onclick="injectSendSelectedToOrder()">' + injBulkOrderLabel_() + '</button>' +
            '<small style="align-self:center;color:var(--muted);">체크한 품목끼리 배합금기가 있으면 아래에 바로 경고합니다.</small>' +
          '</div>' +
-         injectPickTable_(d.picks, true) +
-         injWarnHtml_() +
+         /* 💠 페이서써플라이 추천 (접기/펼치기, 기본 펼침) */
+         '<div class="inj-sec" id="inj-sec-fai">' +
+           '<div class="inj-sec-head" role="button" tabindex="0" onclick="toggleInjFaiSection()" aria-expanded="' + (faiOpen ? 'true' : 'false') + '">' +
+             '<div class="inj-sec-title"><strong>💠 페이서써플라이 추천 ' + fmtNum(picks.length) + '</strong>' +
+               '<small>우리 제품마스터(주사·수액) · ' + esc(modeLabel) + ' · 수수료율 기준</small></div>' +
+             '<span class="collapse-caret">' + (faiOpen ? '접기 ▲' : '펼치기 ▼') + '</span>' +
+           '</div>' +
+           (faiOpen ? '<div class="inj-sec-body">' + faiBody + '</div>' : '') +
+         '</div>' +
+         /* 🏭 팜서스 추천 (접기/펼치기, 기본 펼침) — 약가차익 높은 순 */
+         (showFarm
+           ? '<div class="inj-sec inj-sec-farm" id="inj-sec-farm">' +
+               '<div class="inj-sec-head" role="button" tabindex="0" onclick="toggleInjFarmSection()" aria-expanded="' + (farmOpen ? 'true' : 'false') + '">' +
+                 '<div class="inj-sec-title"><strong>🏭 팜서스 추천' + (farmLoaded ? ' ' + fmtNum(farmList.length) : '') + '</strong>' +
+                   '<small>우리 거래처(도매상) 팜서스 · 약가차익 높은 순 · 납품단가(입고가)</small></div>' +
+                 '<span class="collapse-caret">' + (farmOpen ? '접기 ▲' : '펼치기 ▼') + '</span>' +
+               '</div>' +
+               (farmOpen ? '<div class="inj-sec-body">' + farmBody + '</div>' : '') +
+             '</div>'
+           : '') +
        '</div>';
+     el.innerHTML = html;
    }
 
    /** 체크한 품목 — 주사 프로토콜 배합금기 자동 경고 */
@@ -16796,22 +17054,29 @@
     *  v1.57 — 폰(≤768px)에서는 표 대신 카드(.inj-mi)로: 한 화면 폭에 체크·카테고리·품목명·성분·제약사·규격·보험코드·급여구분·약가(/원가)·수수료율·수수료액·[🛒 매출]이 다 보입니다(가로 스크롤 0).
     *  데스크톱(>768px)은 기존 9열 표(.desktop-table) 그대로입니다. */
    function injectPickTable_(picks, withSend) {
-     return '<div class="table-wrap desktop-table"><table><thead><tr>' +
+     /* v1.61 — PC 표 오른쪽 수수료율 열 잘림 수정: table-layout fixed + 열 너비 %(colgroup)
+      *        낱개 단가 «(1바이알 7,800원)» 는 아랫줄(<br /><small class="unit-note">)로 내립니다. */
+     const cols = withSend
+       ? '<colgroup><col style="width:5%"><col style="width:8.5%"><col style="width:10.5%"><col style="width:19%"><col style="width:11.5%"><col style="width:6.5%"><col style="width:14.5%"><col style="width:8%"><col style="width:8.5%"><col style="width:8%"></colgroup>'
+       : '<colgroup><col style="width:7%"><col style="width:12%"><col style="width:27%"><col style="width:14%"><col style="width:8%"><col style="width:15%"><col style="width:8%"><col style="width:9%"></colgroup>';
+     return '<div class="table-wrap desktop-table"><table class="inj-table">' + cols + '<thead><tr>' +
        (withSend ? '<th class="center">선택</th>' : '') +
        '<th>카테고리</th><th>성분</th><th>품목</th><th>제약사</th><th class="center">급여</th><th class="num">약가</th><th class="num">수수료율</th><th class="num">수수료액</th>' +
        (withSend ? '<th class="center">담기</th>' : '') +
      '</tr></thead><tbody>' +
        picks.map(function (p) {
          const code = esc(p.보험코드);
+         const unitTxt = packUnitPriceText_(p.약가, p.규격);
          return '<tr>' +
            (withSend ? '<td class="center"><input type="checkbox" style="width:auto;" ' + (STATE.injSelected[p.보험코드] ? 'checked' : '') +
              ' onchange="toggleInjPick(\'' + code + '\', this.checked)" /></td>' : '') +
            '<td><span class="badge badge-muted">' + esc(p.카테고리 || '기타') + '</span></td>' +
            '<td>' + (p.성분 ? ingLabel_(p.성분) : '-') + '</td>' +
-           '<td><strong>' + esc(p.품목명) + '</strong> <small style="color:var(--muted);">' + esc(p.규격 || '') + (p.보험코드 ? ' · ' + esc(p.보험코드) : '') + '</small></td>' +
-           '<td>' + makerCellHtml_(p, 'inject') + dealerBadgeHtml_(OUR_DEALER_) + '</td>' +
+           '<td><strong>' + esc(p.품목명) + '</strong><br /><small style="color:var(--muted);">' + esc(p.규격 || '') + (p.보험코드 ? ' · ' + esc(p.보험코드) : '') + '</small></td>' +
+           '<td>' + makerCellHtml_(p, 'inject') + '<span class="pmt-dealer">' + dealerBadgeHtml_(OUR_DEALER_) + '</span></td>' +
            '<td class="center">' + payTypeBadge(p.급여구분) + '</td>' +
-           '<td class="num">' + fmtNum(p.약가) + '원' + costSlashHtml_(injProductCostOf_(p)) + packUnitNoteHtml_(p.약가, p.규격) + '</td>' +
+           '<td class="num">' + fmtNum(p.약가) + '원' + costSlashHtml_(injProductCostOf_(p)) +
+             (unitTxt ? '<br /><small class="unit-note">(' + unitTxt + ')</small>' : '') + '</td>' +
            '<td class="num"><strong style="color:var(--primary);">' + (p.수수료율 || 0) + '%</strong></td>' +
            '<td class="num">' + fmtNum(Math.round(p.수수료액 || 0)) + '원</td>' +
            (withSend ? '<td class="center"><button class="btn btn-outline btn-sm" onclick="injectSendToOrder(\'' + code + '\')">🛒 매출 등록</button></td>' : '') +
