@@ -343,6 +343,13 @@ def run(pg, tag, w, h, dsf, shots):
         pg.wait_for_timeout(900)
         pg.screenshot(path=str(SHOTS / ('CRM-v1.62-하트만-단가비교-%s.png' % tag)))
 
+    # ④-2 보툴리눔 톡신 — 100unit ↔ 100IU 를 같은 함량으로 읽는지
+    pf = {x['our']: x['farm'] for x in pairs_for(pg, '원더톡스')}
+    check('(생)원더톡스주/100unit/1V' in pf, '%s: 원더톡스 100unit 짝 없음 (%s)' % (tag, pf))
+    if '(생)원더톡스주/100unit/1V' in pf:
+        check('원더톡스' in pf['(생)원더톡스주/100unit/1V'] and '100IU' in pf['(생)원더톡스주/100unit/1V'],
+              '%s: 원더톡스 100unit 이 다른 함량(%s)과 붙음' % (tag, pf['(생)원더톡스주/100unit/1V']))
+
     # ⑤ 뉴트리헥스 — 영양수액제(비급여)가 우리 제품과 짝
     p = pairs_for(pg, '뉴트리헥스')
     check(len(p) >= 3, '%s: 뉴트리헥스 비교 짝 %s건 (기대 3건)' % (tag, len(p)))
