@@ -256,6 +256,34 @@ def run(pg, tag, w, h, dsf, shots):
     check(paid.get('뉴트리헥스') is False, '%s: 뉴트리헥스 비급여 판정 %s' % (tag, paid.get('뉴트리헥스')))
     check(paid.get('테트락심') is False, '%s: 테트락심(백신 비급여) 판정 %s' % (tag, paid.get('테트락심')))
 
+    # ①-2 제품 검색(제품마스터)에서 의료기기·수액·백신이 검색되는지
+    for q, want in [('아테본', '아테본프리필드30mg'), ('뉴트리헥스', '뉴트리헥스주100ml (1bx20병)'),
+                    ('콘쥬란', '콘쥬란'), ('박타', '[생물]박타PFS주(성인용)')]:
+        n = pg.evaluate("""(q) => {
+          STATE.productQuery = q;
+          const list = pmFarmFiltered_();
+          return list.map(p => p.제품명);
+        }""", q)
+        check(want in n, '%s: 제품 검색 «%s» 에서 팜서스 %s 안 나옴 (%s)' % (tag, q, want, n[:5]))
+    pm = pg.evaluate("""() => {
+      STATE.productQuery = '';
+      STATE.productFilter = '급여';
+      const paid = pmFarmFiltered_().map(p => p.제품명);
+      STATE.productFilter = '비급여';
+      const free = pmFarmFiltered_().map(p => p.제품명);
+      STATE.productFilter = '';
+      return { paidN: paid.length, freeN: free.length, paidHasConjuran: paid.indexOf('콘쥬란') !== -1,
+               freeHasNutri: free.indexOf('뉴트리헥스주100ml (1bx20병)') !== -1, freeHasConjuran: free.indexOf('콘쥬란') !== -1 };
+    }""")
+    check(pm['paidHasConjuran'] and not pm['freeHasConjuran'], '%s: 제품마스터 급여/비급여 필터에 콘쥬란 분류 오류 %s' % (tag, pm))
+    check(pm['freeHasNutri'], '%s: 제품마스터 비급여 필터에 뉴트리헥스 없음' % tag)
+    check(pm['paidN'] + pm['freeN'] == len(FARM_GROUPS), '%s: 급여+비급여 합 %s (기대 %s)' % (tag, pm['paidN'] + pm['freeN'], len(FARM_GROUPS)))
+    if shots and w >= 1024:
+        pg.evaluate("() => { STATE.productQuery = '콘쥬란'; applyProductFilter(); const el = document.getElementById('pm-farm'); if (el) el.scrollIntoView({block: 'start'}); }")
+        pg.wait_for_timeout(500)
+        pg.screenshot(path=str(SHOTS / ('CRM-v1.62-제품검색-팜서스-의료기기-%s.png' % tag)))
+        pg.evaluate("() => { STATE.productQuery = ''; applyProductFilter(); }")
+
     # ② 🏭 팜서스 탭 — 검색 전 약가차익 높은 순 20
     open_inject(pg, 'farm')
     pg.wait_for_timeout(1600)
@@ -264,7 +292,7 @@ def run(pg, tag, w, h, dsf, shots):
     check(rows == farm_top(20), '%s: 🏭 팜서스 약가차익 순서 불일치 (%s vs %s)' % (tag, rows[:4], farm_top(4)))
     top_txt = text_of(pg, '#drug-src')
     check('약가차익' in top_txt, '%s: 🏭 팜서스 기본 목록에 약가차익 배지 없음' % tag)
-    if shots and w >= 1024:
+    if shots:
         pg.screenshot(path=str(SHOTS / ('CRM-v1.62-주사검색-팜서스-기본20-%s.png' % tag)))
 
     # ③ 콘쥬란 — 의료기기 급여가 검색·비교에 나오고 «같은 제품»끼리 붙는지
@@ -281,7 +309,7 @@ def run(pg, tag, w, h, dsf, shots):
         check(cj[0]['ourUnit'] == 63540 and cj[0]['farmUnit'] == 34947,
               '%s: 콘쥬란 낱개단가 %s/%s (기대 63540/34947)' % (tag, cj[0]['ourUnit'], cj[0]['farmUnit']))
         check(cj[0]['cheaper'] == 'tp', '%s: 콘쥬란 더 싼 쪽 표시 %s' % (tag, cj[0]['cheaper']))
-    if shots and w >= 1024:
+    if shots:
         pg.wait_for_timeout(300)
         pg.screenshot(path=str(SHOTS / ('CRM-v1.62-콘쥬란-단가비교-%s.png' % tag)))
 
