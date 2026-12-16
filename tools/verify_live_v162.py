@@ -242,6 +242,19 @@ def run(pg, tag, w, h, dsf, shots):
     check(bool(dev) and dev[0][1] == '급여', '%s: 콘쥬란 구분이 급여가 아님 (%s)' % (tag, dev))
     check(bool(dev) and rate(dev[0][2]) == 45.0, '%s: 콘쥬란 할인율 %s (기대 45.0)' % (tag, dev and dev[0][2]))
     check(not any(str(x[1]).find('타사') != -1 for x in allf), '%s: 팜서스 목록에 «타사» 구분이 남음' % tag)
+    # v1.62 — «비급여»에 «급여»가 들어 있어 모두 급여로 보이던 배지 수정 확인
+    paid = pg.evaluate("""() => {
+      const f = STATE.pmFarmAll || [];
+      const g = (n) => { const p = f.find(x => x.제품명 === n); return p ? isrcTpPaid_(p) : null; };
+      return { 콘쥬란: g('콘쥬란'), 뉴트리헥스: g('뉴트리헥스주100ml (1bx20병)'),
+               테트락심: g('[생물]테트락심주'), 하트만: g('중외하트만용액500ml (1bx20백)'),
+               후라바솔: g('이노엔8.5%후라바솔주 250ml (1bx20백)') };
+    }""")
+    check(paid.get('콘쥬란') is True, '%s: 콘쥬란 급여 판정 %s' % (tag, paid.get('콘쥬란')))
+    check(paid.get('하트만') is True, '%s: 하트만 급여 판정 %s' % (tag, paid.get('하트만')))
+    check(paid.get('후라바솔') is True, '%s: 후라바솔(영양수액 급여) 판정 %s' % (tag, paid.get('후라바솔')))
+    check(paid.get('뉴트리헥스') is False, '%s: 뉴트리헥스 비급여 판정 %s' % (tag, paid.get('뉴트리헥스')))
+    check(paid.get('테트락심') is False, '%s: 테트락심(백신 비급여) 판정 %s' % (tag, paid.get('테트락심')))
 
     # ② 🏭 팜서스 탭 — 검색 전 약가차익 높은 순 20
     open_inject(pg, 'farm')

@@ -13367,8 +13367,12 @@
    }
 
    /** 팜서스 한 줄이 급여인지 — 구분 «급여 주사제» 이거나 단가표 할인율이 숫자로 있는 경우 */
+   /** 팜서스 한 줄이 급여인지 — 구분이 «급여»/«비급여» 이거나 단가표 할인율이 숫자로 있는 경우
+    *  v1.62 — '비급여'에 '급여'가 들어 있어 정규식 /급여/ 가 모두 급여로 잡히던 것을 바로잡았습니다. */
    function isrcTpPaid_(p) {
-     if (/급여/.test(String((p && p.구분) || ''))) return true;
+     const g = String((p && p.구분) || '').replace(/\s+/g, '');
+     if (g.indexOf('비급여') !== -1) return false;
+     if (g.indexOf('급여') !== -1) return true;
      const d = tpDiscount_((p && p.할인율) || '');
      return !!d && d !== '-' && d !== '협의';
    }
